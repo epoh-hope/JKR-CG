@@ -40,8 +40,8 @@ function trackAppEvent(eventName, params = {}) {}
     '5-11': 'Ling 🎂',
     '5-27': 'Orm 🎂',
     '6-9': '端午節',
-    '8-8': '父親節',
-    '8-16': '七夕',
+    '8-8': '父親節·七夕',
+    '8-16': '中元節',
     '9-15': '中秋節',
     '9-28': '教師節',
     '10-10': '國慶日',
@@ -138,6 +138,8 @@ function trackAppEvent(eventName, params = {}) {}
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
     fontFamily: "'Noto Sans TC', sans-serif",
     theme: 'minimal',
+    customPrimaryColor: '#2563eb',
+    customBgColor: '#ffffff',
     weekStart: 'sun',
     viewMode: 'single',
     zoomFactor: 1.0,
@@ -214,8 +216,8 @@ function trackAppEvent(eventName, params = {}) {}
 
   function getThemeColors(themeName = state.theme) {
     if (themeName === 'custom') {
-      const primary = document.getElementById('customPrimaryColor')?.value || '#2563eb';
-      const bg = document.getElementById('customBgColor')?.value || '#ffffff';
+      const primary = state.customPrimaryColor || document.getElementById('customPrimaryColor')?.value || '#2563eb';
+      const bg = state.customBgColor || document.getElementById('customBgColor')?.value || '#ffffff';
       return {
         bg: bg,
         text: getContrastColor(bg),
@@ -274,7 +276,7 @@ function trackAppEvent(eventName, params = {}) {}
       let isPersonalMemorial = false;
 
       if (holidayName) {
-        if (['2-25', '3-8', '3-12', '9-28', '5-11', '5-27', '12-22'].includes(holidayKey)) {
+        if (['2-25', '3-8', '3-12', '5-9', '5-11', '5-27', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
           isPersonalMemorial = true;
         } else {
           isNationalHoliday = true;
@@ -615,8 +617,13 @@ function trackAppEvent(eventName, params = {}) {}
     const customColorPanel = document.getElementById('customColorPanel');
     if (state.theme === 'custom') {
       customColorPanel.style.display = 'block';
-      const primaryColor = document.getElementById('customPrimaryColor').value;
-      const bgColor = document.getElementById('customBgColor').value;
+      const primaryColor = state.customPrimaryColor || '#2563eb';
+      const bgColor = state.customBgColor || '#ffffff';
+
+      const primaryInput = document.getElementById('customPrimaryColor');
+      const bgInput = document.getElementById('customBgColor');
+      if (primaryInput && primaryInput.value.toLowerCase() !== primaryColor.toLowerCase()) primaryInput.value = primaryColor;
+      if (bgInput && bgInput.value.toLowerCase() !== bgColor.toLowerCase()) bgInput.value = bgColor;
 
       document.getElementById('customPrimaryText').textContent = primaryColor.toUpperCase();
       document.getElementById('customBgText').textContent = bgColor.toUpperCase();
@@ -632,9 +639,44 @@ function trackAppEvent(eventName, params = {}) {}
       document.documentElement.style.setProperty('--theme-holiday', '#ef4444');
     } else {
       customColorPanel.style.display = 'none';
+      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday'].forEach(prop => {
+        document.documentElement.style.removeProperty(prop);
+      });
     }
 
     syncStickerUi();
+  }
+
+  function syncFormInputsFromState() {
+    if (DOM.coverTitleInput) DOM.coverTitleInput.value = state.cover.title ?? '';
+    if (DOM.coverSubtitleInput) DOM.coverSubtitleInput.value = state.cover.subtitle ?? '';
+    if (DOM.coverFooterInput) DOM.coverFooterInput.value = state.cover.footer ?? '';
+    if (DOM.coverHeroMonthSelect) {
+      const heroIdx = state.cover.heroMonthIndex !== undefined
+        ? state.cover.heroMonthIndex
+        : DEFAULT_COVER_HERO_MONTH_INDEX;
+      DOM.coverHeroMonthSelect.value = String(heroIdx);
+    }
+
+    const bleedCheckbox = document.getElementById('bleedCheckbox');
+    if (bleedCheckbox) bleedCheckbox.checked = !!state.hasBleed;
+
+    const primaryColor = state.customPrimaryColor || '#2563eb';
+    const bgColor = state.customBgColor || '#ffffff';
+    const primaryInput = document.getElementById('customPrimaryColor');
+    const bgInput = document.getElementById('customBgColor');
+    if (primaryInput) primaryInput.value = primaryColor;
+    if (bgInput) bgInput.value = bgColor;
+
+    const primaryText = document.getElementById('customPrimaryText');
+    const bgText = document.getElementById('customBgText');
+    if (primaryText) primaryText.textContent = primaryColor.toUpperCase();
+    if (bgText) bgText.textContent = bgColor.toUpperCase();
+
+    const preview1 = document.getElementById('customThemePreview1');
+    const preview2 = document.getElementById('customThemePreview2');
+    if (preview1) preview1.style.backgroundColor = bgColor;
+    if (preview2) preview2.style.backgroundColor = primaryColor;
   }
 
   function findStickerById(id) {
@@ -685,18 +727,21 @@ function trackAppEvent(eventName, params = {}) {}
       widthMm: 190,
       heightMm: 130,
       orientation: 'landscape',
+      previewWidthPx: 570,
       name: '190×130mm 橫式桌曆'
     },
     portrait: {
       widthMm: 110,
       heightMm: 150,
       orientation: 'portrait',
+      previewWidthPx: 420,
       name: '110×150mm 直式桌曆'
     },
     postcard: {
       widthMm: 100,
       heightMm: 148,
       orientation: 'portrait',
+      previewWidthPx: 400,
       name: '100×148mm 明信片'
     }
   };
@@ -912,7 +957,7 @@ function trackAppEvent(eventName, params = {}) {}
       }
       ctx.restore();
 
-      // 4. 11-Month Filmstrip Grid
+      // 4. 12-Month Filmstrip Grid (WYSIWYG parity with preview)
       const filmY = heroY + heroH + filmGap;
       const filmW = heroW;
       ctx.fillStyle = theme.secondary;
@@ -920,30 +965,29 @@ function trackAppEvent(eventName, params = {}) {}
       drawRoundRect(ctx, heroX, filmY, filmW, filmH, mm2px(2.5));
       ctx.fill();
 
-      const stripPad = mm2px(1.6);
-      const itemGap = mm2px(1.2);
-      const availableW = filmW - stripPad * 2 - itemGap * 10;
-      const itemW = availableW / 11;
+      const stripPad = mm2px(1.4);
+      const itemGap = mm2px(spec.orientation === 'landscape' ? 1.2 : 0.85);
+      const availableW = filmW - stripPad * 2 - itemGap * (TOTAL_MONTH_PAGES - 1);
+      const itemW = availableW / TOTAL_MONTH_PAGES;
       const itemH = filmH - stripPad * 2;
       const enShortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const labelFontPx = mm2px(spec.orientation === 'landscape' ? 2.2 : 1.75);
 
-      let colIdx = 0;
       for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
-        if (i === heroIdx) continue;
         const m = srcState.months[i];
-        const itemX = heroX + stripPad + colIdx * (itemW + itemGap);
+        const itemX = heroX + stripPad + i * (itemW + itemGap);
         const itemY = filmY + stripPad;
 
-        await drawPhotoCover(ctx, m.photo, itemX, itemY, itemW, itemH, m.objectPositionX, m.objectPositionY, m.photoZoom, mm2px(1.6));
+        await drawPhotoCover(ctx, m.photo, itemX, itemY, itemW, itemH, m.objectPositionX, m.objectPositionY, m.photoZoom, mm2px(1.4));
 
-        ctx.font = `700 ${mm2px(2.2)}px -apple-system, sans-serif`;
+        ctx.font = `700 ${labelFontPx}px -apple-system, sans-serif`;
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
         ctx.shadowBlur = mm2px(1.2);
-        ctx.fillText(enShortMonths[i], itemX + mm2px(1.2), itemY + itemH - mm2px(1.2));
+        ctx.fillText(enShortMonths[i], itemX + itemW / 2, itemY + itemH - mm2px(1.1));
         ctx.shadowColor = 'transparent';
-
-        colIdx++;
+        ctx.textAlign = 'left';
       }
 
       // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled)
@@ -1247,7 +1291,7 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.save();
         const cx = (s.x / 100) * widthPx;
         const cy = (s.y / 100) * heightPx;
-        const scaleFactor = widthPx / (spec.orientation === 'landscape' ? 570 : 420);
+        const scaleFactor = widthPx / (spec.previewWidthPx || 420);
         const sw = s.width * scaleFactor;
         const sh = (img.height / img.width) * sw;
 
@@ -2050,10 +2094,12 @@ function trackAppEvent(eventName, params = {}) {}
     });
   });
 
-  document.getElementById('customPrimaryColor').addEventListener('input', () => {
+  document.getElementById('customPrimaryColor').addEventListener('input', (e) => {
+    state.customPrimaryColor = e.target.value;
     if (state.theme === 'custom') renderApp();
   });
-  document.getElementById('customBgColor').addEventListener('input', () => {
+  document.getElementById('customBgColor').addEventListener('input', (e) => {
+    state.customBgColor = e.target.value;
     if (state.theme === 'custom') renderApp();
   });
 
@@ -2063,7 +2109,9 @@ function trackAppEvent(eventName, params = {}) {}
       e.preventDefault();
       const primary = btn.getAttribute('data-swatch-primary');
       const bg = btn.getAttribute('data-swatch-bg');
-      
+
+      state.customPrimaryColor = primary;
+      state.customBgColor = bg;
       const inputPrimary = document.getElementById('customPrimaryColor');
       const inputBg = document.getElementById('customBgColor');
       if (inputPrimary) inputPrimary.value = primary;
@@ -2264,14 +2312,18 @@ function trackAppEvent(eventName, params = {}) {}
     img.src = base64OrUrl;
   }
 
-  function resizeImage(file, maxSide, callback) {
+  function resizeImage(file, maxSide, callback, options = {}) {
     const img = new Image();
     const blobUrl = URL.createObjectURL(file);
-    
+    const keepAlpha = !!options.preserveAlpha && (
+      ['image/png', 'image/webp', 'image/gif', 'image/svg+xml'].includes((file.type || '').toLowerCase()) ||
+      /\.(png|webp|gif|svg)$/i.test(file.name || '')
+    );
+
     img.onload = function() {
       let width = img.width;
       let height = img.height;
-      
+
       if (width > maxSide || height > maxSide) {
         if (width > height) {
           height = Math.round((height * maxSide) / width);
@@ -2281,19 +2333,24 @@ function trackAppEvent(eventName, params = {}) {}
           height = maxSide;
         }
       }
-      
+
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
-      
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+
+      const dataUrl = keepAlpha
+        ? canvas.toDataURL('image/png')
+        : canvas.toDataURL('image/jpeg', 0.90);
+      canvas.width = 0;
+      canvas.height = 0;
       URL.revokeObjectURL(blobUrl);
       callback(dataUrl);
     };
 
     img.onerror = function() {
+      URL.revokeObjectURL(blobUrl);
       const reader = new FileReader();
       reader.onload = function(event) {
         callback(event.target.result);
@@ -2782,7 +2839,7 @@ function trackAppEvent(eventName, params = {}) {}
           showToast("🎉 已成功上傳自訂貼圖！");
           triggerAutoSave();
         }
-      });
+      }, { preserveAlpha: true });
     });
   });
 
@@ -3369,7 +3426,7 @@ function trackAppEvent(eventName, params = {}) {}
     DOM.customMemorialList.innerHTML = state.customMemorials.map((m, idx) => `
       <div style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 12px;">
         <span style="font-weight: 500;">
-          ${m.month}月${m.day}日: ${m.label} ${m.emoji || ''}
+          ${m.month}月${m.day}日: ${escapeHtml(m.label)} ${escapeHtml(m.emoji || '')}
         </span>
         <button class="btn btn-outline btn-sm delete-memorial-btn" data-index="${idx}" style="padding: 2px 6px; font-size: 11px; color: var(--theme-holiday);">
           刪除
@@ -3538,6 +3595,8 @@ function trackAppEvent(eventName, params = {}) {}
           theme: state.theme,
           weekStart: state.weekStart,
           layout: state.layout,
+          customPrimaryColor: state.customPrimaryColor,
+          customBgColor: state.customBgColor,
           cover: { ...state.cover },
           months: monthsToSave,
           customMemorials: [...state.customMemorials],
@@ -3588,6 +3647,8 @@ function trackAppEvent(eventName, params = {}) {}
         state.theme = projectData.theme || 'minimal';
         state.weekStart = projectData.weekStart || 'sun';
         state.layout = projectData.layout || 'classic';
+        state.customPrimaryColor = projectData.customPrimaryColor || '#2563eb';
+        state.customBgColor = projectData.customBgColor || '#ffffff';
         if (projectData.cover) state.cover = { ...projectData.cover };
         if (Array.isArray(projectData.customMemorials)) state.customMemorials = [...projectData.customMemorials];
 
@@ -3637,6 +3698,7 @@ function trackAppEvent(eventName, params = {}) {}
           });
         }
 
+        syncFormInputsFromState();
         updateCustomMemorialList();
         updateMemorialDayDropdown();
         autoFitZoom();
@@ -3768,6 +3830,8 @@ function trackAppEvent(eventName, params = {}) {}
       state.size = 'portrait';
       state.fontFamily = "'Noto Sans TC', sans-serif";
       state.theme = 'minimal';
+      state.customPrimaryColor = '#2563eb';
+      state.customBgColor = '#ffffff';
       state.weekStart = 'sun';
       state.currentPageIndex = 0;
       state.layout = 'classic';
@@ -3804,6 +3868,7 @@ function trackAppEvent(eventName, params = {}) {}
         localStorage.removeItem('JKR_LAST_SAVE_TIME');
       } catch (e) {}
 
+      syncFormInputsFromState();
       updateCustomMemorialList();
       updateMemorialDayDropdown();
       autoFitZoom();
@@ -3832,6 +3897,7 @@ function trackAppEvent(eventName, params = {}) {}
     try {
       const restored = await ProjectStorage.loadProject(true);
       if (!restored) {
+        syncFormInputsFromState();
         updateCustomMemorialList();
         updateMemorialDayDropdown();
         autoFitZoom();
