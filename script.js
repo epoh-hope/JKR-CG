@@ -229,16 +229,18 @@ function trackAppEvent(eventName, params = {}) {}
         secondary: hexToRgba(primary, 0.08),
         border: hexToRgba(primary, 0.15),
         holiday: '#ef4444',
-        saturday: primary
+        saturday: primary,
+        paper: bg.toLowerCase() === '#ffffff' ? '#f2f1ed' : bg,
+        tape: hexToRgba(primary, 0.34)
       };
     }
     const themes = {
-      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#b45309' },
-      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#3b82f6' },
-      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#2d6a4f' },
-      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#9d174d' },
-      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#0284c7' },
-      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#663399' }
+      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#b45309', paper: '#f4ebe0', tape: 'rgba(231, 159, 130, 0.58)' },
+      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#3b82f6', paper: '#f2f1ed', tape: 'rgba(212, 196, 172, 0.74)' },
+      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#2d6a4f', paper: '#e8f0eb', tape: 'rgba(141, 184, 160, 0.58)' },
+      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#9d174d', paper: '#f9eaf0', tape: 'rgba(235, 168, 196, 0.62)' },
+      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#0284c7', paper: '#e6eff4', tape: 'rgba(138, 183, 210, 0.58)' },
+      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#663399', paper: '#efe6fa', tape: 'rgba(186, 152, 224, 0.60)' }
     };
     return themes[themeName] || themes.minimal;
   }
@@ -444,8 +446,7 @@ function trackAppEvent(eventName, params = {}) {}
     const hasSelectedOnMonth = !isPure && state.selectedStickerId !== null &&
       state.stickers.some(s => s.month === monthNum && String(s.id) === String(state.selectedStickerId));
 
-    return `
-      <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnMonth ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}" data-page-index="${monthNum}">
+    const photoSectionHtml = `
         <div class="sheet-photo-section">
           <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
           ${!isPure ? `
@@ -462,6 +463,25 @@ function trackAppEvent(eventName, params = {}) {}
           </div>
           ` : ''}
         </div>
+    `;
+
+    const photoContainerHtml = state.layout === 'polaroid' ? `
+        <div class="polaroid-frame-card">
+          <div class="polaroid-washi-tape" aria-hidden="true"></div>
+          ${photoSectionHtml}
+          <div class="polaroid-chin" aria-hidden="true">
+            <span class="polaroid-chin-num">${String(monthNum).padStart(2, '0')}</span>
+            <span class="polaroid-chin-sep">·</span>
+            <span class="polaroid-chin-month">${enName}</span>
+            <span class="polaroid-chin-sep">·</span>
+            <span class="polaroid-chin-year">2027</span>
+          </div>
+        </div>
+    ` : photoSectionHtml;
+
+    return `
+      <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnMonth ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}" data-page-index="${monthNum}">
+        ${photoContainerHtml}
 
         <div class="sheet-cal-section">
           <div class="month-header-row">
@@ -666,9 +686,11 @@ function trackAppEvent(eventName, params = {}) {}
       document.documentElement.style.setProperty('--theme-saturday', primaryColor);
       document.documentElement.style.setProperty('--theme-holiday-bg', 'rgba(239, 68, 68, 0.07)');
       document.documentElement.style.setProperty('--theme-glass', hexToRgba(bgColor, 0.84));
+      document.documentElement.style.setProperty('--theme-paper', bgColor.toLowerCase() === '#ffffff' ? '#f2f1ed' : bgColor);
+      document.documentElement.style.setProperty('--theme-tape', hexToRgba(primaryColor, 0.34));
     } else {
       customColorPanel.style.display = 'none';
-      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday', '--theme-saturday', '--theme-holiday-bg', '--theme-glass'].forEach(prop => {
+      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday', '--theme-saturday', '--theme-holiday-bg', '--theme-glass', '--theme-paper', '--theme-tape'].forEach(prop => {
         document.documentElement.style.removeProperty(prop);
       });
     }
@@ -1076,15 +1098,15 @@ function trackAppEvent(eventName, params = {}) {}
       canvas.height = heightPx;
       const ctx = canvas.getContext('2d');
 
-      // Sheet background
-      ctx.fillStyle = theme.bg;
-      ctx.fillRect(0, 0, widthPx, heightPx);
-
       const idx = monthNum - 1;
       const monthData = srcState.months[idx];
       const layout = srcState.layout || 'classic';
       const isLandscape = spec.orientation === 'landscape';
       const isPostcard = srcState.size === 'postcard';
+
+      // Sheet background (Polaroid uses tinted archival paper backdrop to contrast pure white instant print)
+      ctx.fillStyle = (layout === 'polaroid' && theme.paper) ? theme.paper : theme.bg;
+      ctx.fillRect(0, 0, widthPx, heightPx);
 
       let photoX, photoY, photoW, photoH;
       let calX, calY, calW, calH;
@@ -1114,21 +1136,17 @@ function trackAppEvent(eventName, params = {}) {}
         padTop = mm2px(3.5);
         padBottom = mm2px(3.5);
       } else if (layout === 'polaroid') {
-        // L7: 拍立得留白畫框（橫式左右展框、直式／明信片上下展框，自動預留線圈裝訂安全空間）
+        // L7 Upgraded: 手帳微傾角純白拍立得相紙 ＋ 和紙膠帶 ＋ 寬白下巴內嵌月份印記
         if (isLandscape) {
-          const marginTop = mm2px(16);
-          const marginBottom = mm2px(8);
-          const marginX = mm2px(8);
-          const gapX = mm2px(7);
+          const marginTop = mm2px(17.5);
+          const marginBottom = mm2px(9.5);
+          const marginX = mm2px(9);
+          const gapX = mm2px(8);
           const framePad = mm2px(3.2);
-          const frameChin = mm2px(6.5);
-          const frameW = (widthPx - marginX * 2 - gapX) * 0.48;
+          const chinH = mm2px(12);
+          const frameW = (widthPx - marginX * 2 - gapX) * 0.47;
           const frameH = heightPx - marginTop - marginBottom;
-          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, radius: mm2px(1.5) };
-          photoX = marginX + framePad;
-          photoY = marginTop + framePad;
-          photoW = frameW - framePad * 2;
-          photoH = frameH - framePad - frameChin;
+          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, pad: framePad, chinH, tiltDeg: -1.5, radius: mm2px(0.9) };
           calX = marginX + frameW + gapX;
           calW = widthPx - marginX - calX;
           calY = marginTop;
@@ -1137,24 +1155,20 @@ function trackAppEvent(eventName, params = {}) {}
           padTop = mm2px(2);
           padBottom = mm2px(1);
         } else {
-          const marginTop = mm2px(isPostcard ? 8.5 : 15.5);
+          const marginTop = mm2px(isPostcard ? 10.5 : 16.5);
           const marginBottom = mm2px(5.5);
-          const marginX = mm2px(7.5);
-          const framePad = mm2px(2.6);
-          const frameChin = mm2px(4.2);
+          const marginX = mm2px(9);
+          const framePad = mm2px(3.0);
+          const chinH = mm2px(10.5);
           const frameW = widthPx - marginX * 2;
-          const frameH = mm2px(isPostcard ? 68 : 63);
-          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, radius: mm2px(1.5) };
-          photoX = marginX + framePad;
-          photoY = marginTop + framePad;
-          photoW = frameW - framePad * 2;
-          photoH = frameH - framePad - frameChin;
+          const frameH = mm2px(isPostcard ? 74 : 70);
+          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, pad: framePad, chinH, tiltDeg: -1.5, radius: mm2px(0.9) };
           calX = marginX;
           calW = frameW;
-          calY = marginTop + frameH + mm2px(3);
+          calY = marginTop + frameH + mm2px(4);
           calH = heightPx - marginBottom - calY;
           padX = 0;
-          padTop = mm2px(1);
+          padTop = mm2px(0.5);
           padBottom = mm2px(0.5);
         }
       } else {
@@ -1167,25 +1181,94 @@ function trackAppEvent(eventName, params = {}) {}
         padBottom = mm2px(isLandscape ? 4 : 5);
       }
 
-      // L7: Polaroid White Gallery Card Backdrop (drawn beneath photo)
+      const monthNumStr = String(monthNum).padStart(2, '0');
+      const monthEnStr = MONTH_NAMES_EN[idx];
+
+      // Layer 1: High-Res Photo Direct Injection (or Tilted Polaroid Print + Washi Tape + Embedded Chin Stamp)
       if (polaroidFrame) {
+        const cx = polaroidFrame.x + polaroidFrame.w / 2;
+        const cy = polaroidFrame.y + polaroidFrame.h / 2;
+        const localX = -polaroidFrame.w / 2;
+        const localY = -polaroidFrame.h / 2;
+
         ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.13)';
-        ctx.shadowBlur = mm2px(2.4);
-        ctx.shadowOffsetY = mm2px(0.9);
+        ctx.translate(cx, cy);
+        ctx.rotate((polaroidFrame.tiltDeg * Math.PI) / 180);
+
+        // White Polaroid instant-print card with realistic drop shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.17)';
+        ctx.shadowBlur = mm2px(3.2);
+        ctx.shadowOffsetY = mm2px(1.2);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        drawRoundRect(ctx, polaroidFrame.x, polaroidFrame.y, polaroidFrame.w, polaroidFrame.h, polaroidFrame.radius);
+        drawRoundRect(ctx, localX, localY, polaroidFrame.w, polaroidFrame.h, polaroidFrame.radius);
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.09)';
         ctx.lineWidth = mm2px(0.25);
         ctx.stroke();
         ctx.restore();
-      }
 
-      // Layer 1: High-Res Photo Direct Injection
-      await drawPhotoCover(ctx, monthData.photo, photoX, photoY, photoW, photoH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, polaroidFrame ? mm2px(0.5) : 0);
+        // Inner high-res photo window
+        const pX = localX + polaroidFrame.pad;
+        const pY = localY + polaroidFrame.pad;
+        const pW = polaroidFrame.w - polaroidFrame.pad * 2;
+        const pH = polaroidFrame.h - polaroidFrame.pad - polaroidFrame.chinH;
+        await drawPhotoCover(ctx, monthData.photo, pX, pY, pW, pH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, mm2px(0.4));
+
+        // Subtle inner photo window hairline
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.06)';
+        ctx.lineWidth = mm2px(0.2);
+        ctx.strokeRect(pX, pY, pW, pH);
+
+        // Embedded Month Stamp inside Polaroid White Chin (01 · JANUARY · 2027)
+        const chinCenterY = localY + polaroidFrame.h - polaroidFrame.chinH / 2;
+        const chinNumSize = mm2px(isLandscape ? 3.8 : 4.8);
+        const chinTextSize = mm2px(isLandscape ? 2.5 : 2.8);
+        const sepStr = '  ·  ';
+        const enUpper = monthEnStr.toUpperCase();
+
+        ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; const wNum = ctx.measureText(monthNumStr).width;
+        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wSep = ctx.measureText(sepStr).width;
+        ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wEn = ctx.measureText(enUpper).width;
+        ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wYr = ctx.measureText('2027').width;
+
+        const totalChinW = wNum + wSep + wEn + wSep + wYr;
+        let chx = -totalChinW / 2;
+        const chinBaseY = chinCenterY + chinNumSize * 0.34;
+
+        ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, chx, chinBaseY); chx += wNum;
+        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+        ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.88; ctx.fillText(enUpper, chx, chinBaseY - chinNumSize * 0.06); chx += wEn;
+        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+        ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.75; ctx.fillText('2027', chx, chinBaseY - chinNumSize * 0.06);
+        ctx.globalAlpha = 1.0;
+
+        // Translucent Washi Tape pinned across top center of the Polaroid card
+        const tapeW = mm2px(isLandscape ? 20 : 19);
+        const tapeH = mm2px(5.2);
+        ctx.save();
+        ctx.translate(0, localY);
+        ctx.rotate((2.6 * Math.PI) / 180);
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+        ctx.shadowBlur = mm2px(0.8);
+        ctx.shadowOffsetY = mm2px(0.3);
+        ctx.fillStyle = theme.tape || 'rgba(212, 196, 172, 0.72)';
+        ctx.fillRect(-tapeW / 2, -tapeH / 2, tapeW, tapeH);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = mm2px(0.2);
+        ctx.beginPath();
+        ctx.moveTo(-tapeW / 2, -tapeH / 2);
+        ctx.lineTo(tapeW / 2, -tapeH / 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      } else {
+        await drawPhotoCover(ctx, monthData.photo, photoX, photoY, photoW, photoH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, 0);
+      }
 
       // Full Layout Floating Rounded Glassmorphism Card (L4)
       if (layout === 'full') {
@@ -1211,8 +1294,6 @@ function trackAppEvent(eventName, params = {}) {}
       let curY = calY + padTop;
 
       // Header Row
-      const monthNumStr = String(monthNum).padStart(2, '0');
-      const monthEnStr = MONTH_NAMES_EN[idx];
       const isNarrowSplit = (layout === 'split' && !isLandscape);
       const headerH = mm2px(
         layout === 'polaroid' ? (isLandscape ? 6.8 : 6.4) :
@@ -1222,40 +1303,41 @@ function trackAppEvent(eventName, params = {}) {}
       );
 
       if (layout === 'polaroid') {
-        // L7: 拍立得置中美學標題（01 · JANUARY · 2027）＋ 置中細分割線
-        const sepStr = '  ·  ';
-        const numFont = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
-        const sepFont = `400 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
-        const enFont = `700 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
-        const yearFont = `600 ${headerH * 0.50}px ${srcState.fontFamily}, sans-serif`;
-        const enUpper = monthEnStr.toUpperCase();
+        // 直式／明信片的月份印記已直接嵌入拍立得白下巴，僅橫式右側保留置中藝廊標題
+        if (isLandscape) {
+          const sepStr = '  ·  ';
+          const numFont = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+          const sepFont = `400 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+          const enFont = `700 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+          const yearFont = `600 ${headerH * 0.50}px ${srcState.fontFamily}, sans-serif`;
+          const enUpper = monthEnStr.toUpperCase();
 
-        ctx.font = numFont; const wNum = ctx.measureText(monthNumStr).width;
-        ctx.font = sepFont; const wSep = ctx.measureText(sepStr).width;
-        ctx.font = enFont;  const wEn = ctx.measureText(enUpper).width;
-        ctx.font = yearFont; const wYr = ctx.measureText('2027').width;
+          ctx.font = numFont; const wNum = ctx.measureText(monthNumStr).width;
+          ctx.font = sepFont; const wSep = ctx.measureText(sepStr).width;
+          ctx.font = enFont;  const wEn = ctx.measureText(enUpper).width;
+          ctx.font = yearFont; const wYr = ctx.measureText('2027').width;
 
-        const totalHeaderW = wNum + wSep + wEn + wSep + wYr;
-        let hx = contentX + (contentW - totalHeaderW) / 2;
-        const baseY = curY + headerH * 0.85;
+          const totalHeaderW = wNum + wSep + wEn + wSep + wYr;
+          let hx = contentX + (contentW - totalHeaderW) / 2;
+          const baseY = curY + headerH * 0.85;
 
-        ctx.font = numFont; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, hx, baseY); hx += wNum;
-        ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
-        ctx.font = enFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.92; ctx.fillText(enUpper, hx, baseY - headerH * 0.04); hx += wEn;
-        ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
-        ctx.font = yearFont; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.78; ctx.fillText('2027', hx, baseY - headerH * 0.04);
-        ctx.globalAlpha = 1.0;
+          ctx.font = numFont; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, hx, baseY); hx += wNum;
+          ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
+          ctx.font = enFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.92; ctx.fillText(enUpper, hx, baseY - headerH * 0.04); hx += wEn;
+          ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
+          ctx.font = yearFont; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.78; ctx.fillText('2027', hx, baseY - headerH * 0.04);
+          ctx.globalAlpha = 1.0;
 
-        curY += headerH + mm2px(1.6);
+          curY += headerH + mm2px(1.6);
 
-        // Centered gallery hairline
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = mm2px(0.28);
-        ctx.beginPath();
-        ctx.moveTo(contentX + contentW * 0.12, curY);
-        ctx.lineTo(contentX + contentW * 0.88, curY);
-        ctx.stroke();
-        curY += mm2px(1.8);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = mm2px(0.28);
+          ctx.beginPath();
+          ctx.moveTo(contentX + contentW * 0.12, curY);
+          ctx.lineTo(contentX + contentW * 0.88, curY);
+          ctx.stroke();
+          curY += mm2px(1.8);
+        }
       } else if (isNarrowSplit) {
         // L1: 直式／明信片 Split 採用兩行標題（第 1 行：月份數字＋2027，第 2 行：英文月份），徹底避免撞字
         ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
