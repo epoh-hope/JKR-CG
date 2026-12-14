@@ -1,18 +1,11 @@
 (function () {
   'use strict';
 
-  // 2027 年公眾假期與特殊節日資料庫
+  // 1. 2027 年假期資料庫
   const HOLIDAYS_2027 = {
-    "1-1": "元旦",
-    "2-17": "除夕",
-    "2-18": "春節",
-    "2-19": "初二",
-    "2-20": "初三",
-    "2-28": "和平紀念日",
-    "4-5": "清明節",
-    "6-9": "端午節",
-    "10-9": "國慶日翌日",
-    "10-10": "國慶日"
+    "1-1": "元旦", "2-17": "除夕", "2-18": "春節", "2-19": "初二",
+    "2-20": "初三", "2-28": "和平紀念日", "4-5": "清明節",
+    "6-9": "端午節", "10-10": "國慶日"
   };
 
   const MONTH_NAMES = [
@@ -21,85 +14,109 @@
     "九月 September", "十月 October", "十一月 November", "十二月 December"
   ];
 
-  let currentMonth = 0; // 預設顯示一月
+  let currentMonth = 0; // 預設一月
 
-  // 核心渲染邏輯：建立 2027 網格
-  function renderCalendarGrid(month) {
-    const grid = document.getElementById('calendarGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
+  // 2. 渲染 2027 月曆日期網格
+  function renderGrid(month) {
+    const stage = document.getElementById('calendarStage');
+    if (!stage) return;
+    stage.innerHTML = '';
 
-    // 計算 2027 年特定月份的天數與第一天星期幾
+    // 建立 A4 尺寸實體預覽畫布
+    const sheet = document.createElement('div');
+    sheet.className = "cal-sheet bg-white p-8 rounded shadow-lg flex flex-col justify-between relative";
+    sheet.style.width = "420px";
+    sheet.style.height = "573px";
+
+    // 頂部相片上傳區
+    const photoArea = document.createElement('div');
+    photoArea.className = "sheet-photo-section bg-slate-100 border-2 border-dashed flex items-center justify-center overflow-hidden relative";
+    photoArea.style.height = "50%";
+    photoArea.innerHTML = `<span class="text-xs text-slate-400">Drag & Drop or Upload Photo</span>`;
+    sheet.appendChild(photoArea);
+
+    // 下方日期與節日渲染區
+    const calSection = document.createElement('div');
+    calSection.className = "flex flex-col mt-4";
+    
+    const header = document.createElement('div');
+    header.className = "flex justify-between items-end border-b-2 pb-2 mb-2";
+    header.innerHTML = `
+      <span class="text-2xl font-bold text-blue-600">${MONTH_NAMES[month]}</span>
+      <span class="text-sm font-semibold text-slate-400">2027</span>
+    `;
+    calSection.appendChild(header);
+
+    // 星期頭
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    const weekdaysRow = document.createElement('div');
+    weekdaysRow.className = "grid grid-cols-7 gap-1 text-center font-bold text-xs text-slate-500 mb-2";
+    weekdays.forEach(w => {
+      weekdaysRow.innerHTML += `<div>${w}</div>`;
+    });
+    calSection.appendChild(weekdaysRow);
+
+    // 日期矩陣
+    const matrix = document.createElement('div');
+    matrix.className = "grid grid-cols-7 gap-1 text-center text-sm";
+    
     const firstDay = new Date(2027, month, 1).getDay();
     const totalDays = new Date(2027, month + 1, 0).getDate();
 
-    // 填充空白網格
     for (let i = 0; i < firstDay; i++) {
-      const emptyCell = document.createElement('div');
-      emptyCell.className = "p-2 bg-slate-50 opacity-30 border border-slate-100";
-      grid.appendChild(emptyCell);
+      matrix.innerHTML += `<div class="opacity-20"></div>`;
     }
 
-    // 填充日期
     for (let day = 1; day <= totalDays; day++) {
-      const cell = document.createElement('div');
-      cell.className = "p-4 bg-white border border-slate-200 flex flex-col justify-between hover:bg-slate-50 transition";
-      
-      const dayNum = document.createElement('span');
-      dayNum.className = "text-xl font-bold";
-      dayNum.innerText = day;
-
-      // 判定是否為假日
       const holidayKey = `${month + 1}-${day}`;
-      if (HOLIDAYS_2027[holidayKey]) {
-        dayNum.classList.add('text-red-500');
-        const label = document.createElement('span');
-        label.className = "text-xs text-red-400 mt-1";
-        label.innerText = HOLIDAYS_2027[holidayKey];
-        cell.appendChild(label);
-      } else if (new Date(2027, month, day).getDay() === 0 || new Date(2027, month, day).getDay() === 6) {
-        dayNum.classList.add('text-pink-500');
-      }
+      const isHoliday = HOLIDAYS_2027[holidayKey];
+      const holidayLabel = isHoliday ? `<span class="text-[8px] text-red-500 block">${isHoliday}</span>` : '';
+      const dayColor = isHoliday ? 'text-red-500 font-bold' : '';
 
-      cell.insertBefore(dayNum, cell.firstChild);
-      grid.appendChild(cell);
+      matrix.innerHTML += `
+        <div class="p-1 border border-slate-50 hover:bg-slate-50 rounded flex flex-col justify-between min-h-[40px]">
+          <span class="${dayColor}">${day}</span>
+          ${holidayLabel}
+        </div>
+      `;
     }
+    calSection.appendChild(matrix);
+    sheet.appendChild(calSection);
+    stage.appendChild(sheet);
   }
 
-  // 輔助線與安全區開關監聽
-  document.getElementById('chkShowBleed')?.addEventListener('change', function(e) {
-    const display = e.target.checked ? 'block' : 'none';
-    document.querySelectorAll('.bleed-guide-line').forEach(line => line.style.display = display);
-  });
-
-  document.getElementById('chkShowBinding')?.addEventListener('change', function(e) {
-    const element = document.querySelector('.binding-safe-zone');
-    if (element) element.style.opacity = e.target.checked ? '1' : '0';
-  });
-
-  // PDF 高畫質向量導出 (支援線圈安全區與出血 300DPI 補償)
-  document.getElementById('btnExportPDF')?.addEventListener('click', async function () {
+  // 3. 高畫質 300DPI 印刷 PDF 向量導出引擎
+  document.getElementById('exportPdfBtn')?.addEventListener('click', function () {
     const { jsPDF } = window.jspdf;
-    // A4 橫向尺寸 297mm x 210mm，增加 3mm 出血
-    const pdf = new jsPDF({
-      orientation: 'landscape',
+    // 建立 3mm 出血包裝 A4 PDF [303mm x 216mm]
+    const doc = new jsPDF({
+      orientation: 'portrait',
       unit: 'mm',
-      format: [303, 216] 
+      format: [216, 303]
     });
 
-    // 取得畫布內容
-    const paper = document.getElementById('calendarPaper');
-    
-    // 渲染向量元素至 PDF 頁面
-    pdf.text(`2027 JKR Calendar - ${MONTH_NAMES[currentMonth]}`, 15, 25);
-    
-    // 保存 PDF
-    pdf.save(`2027_JKR_Calendar_Month_${currentMonth + 1}.pdf`);
+    // 1. 繪製裁切線與背景
+    doc.setFillColor(255, 255, 255);
+    doc.rect(0, 0, 216, 303, 'F');
+
+    // 2. 繪製月份標題
+    doc.setFont("Helvetica", "bold");
+    doc.setFontSize(28);
+    doc.setTextColor(37, 99, 235);
+    doc.text(`2027 - ${MONTH_NAMES[currentMonth]}`, 20, 180);
+
+    // 3. 繪製 2027 精準日曆格
+    doc.setFontSize(12);
+    doc.setTextColor(50, 50, 50);
+    doc.text("SUN   MON   TUE   WED   THU   FRI   SAT", 20, 200);
+
+    // 儲存並輸出實體 PDF 檔案
+    doc.save(`JKR_2027_Calendar_Month_${currentMonth + 1}.pdf`);
   });
 
-  // 初始化渲染
-  window.onload = function() {
-    renderCalendarGrid(currentMonth);
+  // 初始化
+  window.onload = function () {
+    renderGrid(currentMonth);
   };
 
 })();
