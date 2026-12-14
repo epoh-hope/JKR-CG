@@ -32,10 +32,10 @@
   <!-- Google Fonts: 免費字型選擇（含泰文語錄支援 Noto Sans Thai） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261214l">
+  <link rel="stylesheet" href="styles.css?v=20261214n">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -559,41 +559,94 @@
             </div>
           </div>
 
-          <!-- Free Font Choice -->
+          <!-- Free Font Choice (Mobile-Friendly Custom Preview Dropdown) -->
           <div class="form-group">
-            <label class="form-label">
+            <label class="form-label" for="fontDropdownTrigger">
               <span data-i18n="label_free_fonts">免費字型選擇</span>
             </label>
-            <div class="font-select-list" id="fontSelector">
-              <div class="font-card active" data-font="'Noto Sans TC', sans-serif">
-                <div>
-                  <div class="font-card-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
-                  <div class="font-card-sample" style="font-family: 'Noto Sans TC';" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
+            <div class="font-dropdown" id="fontSelector">
+              <button type="button" class="font-dropdown-trigger" id="fontDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontDropdownMenu">
+                <div class="font-dropdown-trigger-info">
+                  <div class="font-dropdown-current-title" id="fontDropdownCurrentTitle">思源黑體 (Noto Sans TC)</div>
+                  <div class="font-dropdown-current-sample" id="fontDropdownCurrentSample" style="font-family: 'Noto Sans TC', sans-serif;">俐落現代，清晰易讀</div>
                 </div>
-              </div>
-              <div class="font-card" data-font="'Noto Serif TC', serif">
-                <div>
-                  <div class="font-card-title" data-i18n="font_serif_title">思源宋體 (Noto Serif TC)</div>
-                  <div class="font-card-sample" style="font-family: 'Noto Serif TC';" data-i18n="font_serif_sample">文藝典雅，雋永書卷風</div>
-                </div>
-              </div>
-              <div class="font-card" data-font="'Zen Maru Gothic', sans-serif">
-                <div>
-                  <div class="font-card-title" data-i18n="font_maru_title">丸哥特圓體 (Zen Maru Gothic)</div>
-                  <div class="font-card-sample" style="font-family: 'Zen Maru Gothic';" data-i18n="font_maru_sample">圓潤親切，溫柔日常感</div>
-                </div>
-              </div>
-              <div class="font-card" data-font="'Playfair Display', 'Noto Serif TC', serif">
-                <div>
-                  <div class="font-card-title" data-i18n="font_playfair_title">Playfair 歐風襯線</div>
-                  <div class="font-card-sample" style="font-family: 'Playfair Display';" data-i18n="font_playfair_sample">雜誌排版，精緻時尚感</div>
-                </div>
-              </div>
-              <div class="font-card" data-font="'Caveat', 'Noto Sans TC', cursive">
-                <div>
-                  <div class="font-card-title" data-i18n="font_caveat_title">Caveat 自由手寫體</div>
-                  <div class="font-card-sample" style="font-family: 'Caveat';" data-i18n="font_caveat_sample">手帳隨筆，溫度生活感</div>
-                </div>
+                <svg class="font-dropdown-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+
+              <div class="font-dropdown-menu" id="fontDropdownMenu" role="listbox" aria-labelledby="fontDropdownTrigger">
+                <div class="font-dropdown-group-label" data-i18n="font_group_tc">正體中文</div>
+                <button type="button" class="font-option-item active" role="option" aria-selected="true" data-font="'Noto Sans TC', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
+                    <div class="font-option-sample" style="font-family: 'Noto Sans TC', sans-serif;" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_serif_title">思源宋體 (Noto Serif TC)</div>
+                    <div class="font-option-sample" style="font-family: 'Noto Serif TC', serif;" data-i18n="font_serif_sample">文藝典雅，雋永書卷風</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Zen Maru Gothic', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_maru_title">丸哥特圓體 (Zen Maru Gothic)</div>
+                    <div class="font-option-sample" style="font-family: 'Zen Maru Gothic', sans-serif;" data-i18n="font_maru_sample">圓潤親切，溫柔日常感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'LXGW WenKai TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_wenkai_title">霞鶩文楷 (LXGW WenKai TC)</div>
+                    <div class="font-option-sample" style="font-family: 'LXGW WenKai TC', serif;" data-i18n="font_wenkai_sample">溫潤手寫楷書，文青書信感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Iansui', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_iansui_title">芫荽體 (Iansui)</div>
+                    <div class="font-option-sample" style="font-family: 'Iansui', sans-serif;" data-i18n="font_iansui_sample">台灣硬筆手寫，自然親切感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Huninn', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_huninn_title">jf open 粉圓 (Huninn)</div>
+                    <div class="font-option-sample" style="font-family: 'Huninn', sans-serif;" data-i18n="font_huninn_sample">台灣在地粉圓，可愛圓潤感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+
+                <div class="font-dropdown-group-label" data-i18n="font_group_latin">歐美英數風格</div>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Playfair Display', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_playfair_title">Playfair 歐風襯線</div>
+                    <div class="font-option-sample" style="font-family: 'Playfair Display', 'Noto Serif TC', serif;" data-i18n="font_playfair_sample">雜誌排版，精緻時尚感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Cormorant Garamond', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_cormorant_title">Cormorant 法式細襯線</div>
+                    <div class="font-option-sample" style="font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;" data-i18n="font_cormorant_sample">2027 · 法式極細襯線，優雅畫報感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Bodoni Moda', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_bodoni_title">Bodoni 高訂時尚體</div>
+                    <div class="font-option-sample" style="font-family: 'Bodoni Moda', 'Noto Serif TC', serif;" data-i18n="font_bodoni_sample">2027 · VOGUE 高對比，時尚大片感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Caveat', 'Noto Sans TC', cursive">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_caveat_title">Caveat 自由手寫體</div>
+                    <div class="font-option-sample" style="font-family: 'Caveat', 'Noto Sans TC', cursive;" data-i18n="font_caveat_sample">手帳隨筆，溫度生活感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
               </div>
             </div>
           </div>
@@ -1088,7 +1141,7 @@
     </div>
   </div>
 
-  <script defer src="i18n.js?v=20261214l"></script>
-  <script defer src="script.js?v=20261214l"></script>
+  <script defer src="i18n.js?v=20261214n"></script>
+  <script defer src="script.js?v=20261214n"></script>
 </body>
 </html>

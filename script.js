@@ -351,9 +351,6 @@
       .split(',')
       .map(f => f.trim().replace(/^['"]|['"]$/g, ''))
       .filter(f => f && !genericSet.has(f.toLowerCase()));
-    if (srcState.cover && srcState.cover.style === 'editorial' && !families.includes('Playfair Display')) {
-      families.push('Playfair Display');
-    }
 
     // 收集月曆實際文字樣本（含封面、語錄、紀念日），讓瀏覽器精準預載所需的 CJK／泰文子集
     const sampleParts = ['2027 JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER', '一二三四五六日週元旦春節紀念日'];
@@ -374,11 +371,13 @@
     const loadPromises = [];
     families.forEach((fam) => {
       if (fam === 'Noto Sans Thai' && !hasThai) return;
-      const weights = fam === 'Caveat'
-        ? ['600']
-        : fam === 'Playfair Display'
-          ? ['italic 400', '600']
-          : ['400', '500', '600', '700'];
+      let weights = ['400', '500', '600', '700'];
+      if (fam === 'Caveat') weights = ['600'];
+      else if (fam === 'Playfair Display') weights = ['italic 400', '600'];
+      else if (fam === 'Cormorant Garamond' || fam === 'Bodoni Moda') weights = ['400', '600', '700', 'italic 400'];
+      else if (fam === 'Iansui' || fam === 'Huninn') weights = ['400'];
+      else if (fam === 'LXGW WenKai TC') weights = ['300', '400', '700'];
+      else if (fam === 'Zen Maru Gothic') weights = ['400', '700'];
       weights.forEach((w) => {
         loadPromises.push(document.fonts.load(`${w} 24px "${fam}"`, sampleText).catch(() => null));
       });
@@ -869,9 +868,7 @@
       chip.classList.toggle('active', chip.getAttribute('data-theme') === state.theme);
     });
 
-    document.querySelectorAll('#fontSelector .font-card').forEach(card => {
-      card.classList.toggle('active', card.getAttribute('data-font') === state.fontFamily);
-    });
+    syncFontDropdownUi();
 
     document.querySelectorAll('#layoutSelector .font-card').forEach(card => {
       card.classList.toggle('active', card.getAttribute('data-layout') === state.layout);
@@ -1261,7 +1258,7 @@
       // ================================================================
       if (coverStyle === 'editorial') {
         const yearStr = String(srcState.year || 2027);
-        const editorialDisplayFont = `'Playfair Display', ${fontStack}, Georgia, serif`;
+        const yearWeight = /^\s*['"]?(Playfair Display|Caveat)['"]?/i.test(fontStack) ? 600 : 700;
         ctx.fillStyle = '#18181b';
         ctx.fillRect(0, 0, widthPx, heightPx);
 
@@ -1292,7 +1289,7 @@
           ctx.fillRect(0, 0, widthPx, heightPx);
         }
 
-        // 3. Bottom Editorial Typography Block (Single 2027 + stripped Title/Subtitle only)
+        // 3. Bottom Editorial Typography Block (Single 2027 + stripped Title/Subtitle only, following selected font)
         const padX = mm2px(isLandscapeCover ? 9.5 : (isPostcardCover ? 6.5 : 7));
         const contentW = widthPx - padX * 2;
         const bottomPadY = mm2px(isLandscapeCover ? 7.2 : 6.5);
@@ -1306,11 +1303,11 @@
         let cursorBottomY = heightPx - bottomPadY;
         const maxTitleW = isLandscapeCover ? contentW * 0.76 : contentW;
 
-        // Subtitle (italic serif)
+        // Subtitle (italic, follows selected font)
         if (rawSubtitle) {
           const subFontPx = mm2px(isLandscapeCover ? 3.8 : 3.5);
           ctx.save();
-          ctx.font = `italic 400 ${subFontPx}px ${editorialDisplayFont}`;
+          ctx.font = `italic 400 ${subFontPx}px ${fontStack}`;
           ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
           ctx.textAlign = 'left';
           ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
@@ -1343,10 +1340,10 @@
           ctx.restore();
         }
 
-        // Centerpiece Giant "2027" (The single 2027 on the cover)
+        // Centerpiece Giant "2027" (follows selected font)
         const yearFontPx = mm2px(isLandscapeCover ? 17.5 : (isPostcardCover ? 16.5 : 18.5));
         ctx.save();
-        ctx.font = `600 ${yearFontPx}px ${editorialDisplayFont}`;
+        ctx.font = `${yearWeight} ${yearFontPx}px ${fontStack}`;
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
@@ -3029,15 +3026,105 @@
     });
   });
 
-  document.querySelectorAll('.font-card').forEach(card => {
-    if (card.parentElement.id === 'fontSelector') {
-      card.addEventListener('click', () => {
-        state.fontFamily = card.getAttribute('data-font');
-        renderApp();
-        triggerAutoSave();
-      });
+  // Custom Mobile-Friendly Font Preview Dropdown
+  function syncFontDropdownUi() {
+    const options = Array.from(document.querySelectorAll('#fontSelector .font-option-item'));
+    if (options.length === 0) return;
+
+    let activeOpt = null;
+    options.forEach((opt) => {
+      const isActive = opt.getAttribute('data-font') === state.fontFamily;
+      opt.classList.toggle('active', isActive);
+      opt.setAttribute('aria-selected', String(isActive));
+      if (isActive) activeOpt = opt;
+    });
+    if (!activeOpt) {
+      activeOpt = options[0];
+      activeOpt.classList.add('active');
+      activeOpt.setAttribute('aria-selected', 'true');
     }
-  });
+
+    const titleEl = document.getElementById('fontDropdownCurrentTitle');
+    const sampleEl = document.getElementById('fontDropdownCurrentSample');
+    const optTitle = activeOpt.querySelector('.font-option-title');
+    const optSample = activeOpt.querySelector('.font-option-sample');
+    if (titleEl && optTitle) titleEl.textContent = optTitle.textContent;
+    if (sampleEl && optSample) {
+      sampleEl.textContent = optSample.textContent;
+      sampleEl.style.fontFamily = activeOpt.getAttribute('data-font') || state.fontFamily;
+    }
+  }
+
+  function setFontDropdownOpen(isOpen) {
+    const dropdown = document.getElementById('fontSelector');
+    const trigger = document.getElementById('fontDropdownTrigger');
+    if (!dropdown || !trigger) return;
+    dropdown.classList.toggle('is-open', !!isOpen);
+    trigger.setAttribute('aria-expanded', String(!!isOpen));
+    if (isOpen) {
+      const activeOpt = dropdown.querySelector('.font-option-item.active');
+      if (activeOpt && typeof activeOpt.scrollIntoView === 'function') {
+        activeOpt.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  const fontDropdownEl = document.getElementById('fontSelector');
+  const fontDropdownTriggerEl = document.getElementById('fontDropdownTrigger');
+  if (fontDropdownEl && fontDropdownTriggerEl) {
+    fontDropdownTriggerEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFontDropdownOpen(!fontDropdownEl.classList.contains('is-open'));
+    });
+
+    fontDropdownEl.querySelectorAll('.font-option-item').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const chosenFont = opt.getAttribute('data-font');
+        if (chosenFont) {
+          state.fontFamily = chosenFont;
+          setFontDropdownOpen(false);
+          renderApp();
+          triggerAutoSave();
+        }
+      });
+    });
+
+    fontDropdownEl.addEventListener('keydown', (e) => {
+      const options = Array.from(fontDropdownEl.querySelectorAll('.font-option-item'));
+      if (options.length === 0) return;
+      const isOpen = fontDropdownEl.classList.contains('is-open');
+
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        setFontDropdownOpen(false);
+        fontDropdownTriggerEl.focus();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen) setFontDropdownOpen(true);
+        const curIdx = Math.max(0, options.findIndex(o => o.getAttribute('data-font') === state.fontFamily));
+        const nextIdx = e.key === 'ArrowDown'
+          ? (curIdx + 1) % options.length
+          : (curIdx - 1 + options.length) % options.length;
+        const nextOpt = options[nextIdx];
+        if (nextOpt) {
+          state.fontFamily = nextOpt.getAttribute('data-font');
+          renderApp();
+          triggerAutoSave();
+          if (typeof nextOpt.scrollIntoView === 'function') {
+            nextOpt.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (fontDropdownEl.classList.contains('is-open') && !fontDropdownEl.contains(e.target)) {
+        setFontDropdownOpen(false);
+      }
+    });
+  }
 
   document.querySelectorAll('.theme-chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -5735,6 +5822,11 @@
   window.addEventListener('keydown', (e) => {
     // Esc 優先關閉任何開啟中的可關閉彈窗或新手導覽（不關閉 loadingSpinnerOverlay）
     if (e.key === 'Escape') {
+      if (fontDropdownEl && fontDropdownEl.classList.contains('is-open')) {
+        e.preventDefault();
+        setFontDropdownOpen(false);
+        return;
+      }
       const tourOverlayEl = document.getElementById('tourOverlay');
       if (tourOverlayEl && tourOverlayEl.classList.contains('open')) {
         e.preventDefault();
@@ -5903,6 +5995,7 @@
     updateMemorialDayDropdown();
     updateCustomMemorialList();
     syncMobilePreviewPane();
+    syncFontDropdownUi();
     updateFeedbackEnvPreview();
 
     if (quickDayModal && quickDayModal.classList.contains('open') && quickModalDateText) {
