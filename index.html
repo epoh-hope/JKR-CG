@@ -60,10 +60,10 @@
       <div class="sidebar-month-selector" style="padding: 18px 18px 0 18px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label" for="monthPillsSelect">
-            <span>選擇編輯頁面</span>
+            <span>選擇編輯月份</span>
           </label>
           <div class="month-pills-grid" id="monthPillsSelect">
-            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月圖片精選合集)</button>
+            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (全年合集)</button>
             <button class="month-pill" data-month-target="1">1 月</button>
             <button class="month-pill" data-month-target="2">2 月</button>
             <button class="month-pill" data-month-target="3">3 月</button>
@@ -83,11 +83,11 @@
       <div class="sidebar-tabs">
         <button class="sidebar-tab active" data-tab="tab-monthly">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          每月圖文設定
+          圖文設定
         </button>
         <button class="sidebar-tab" data-tab="tab-style">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-          規格與字型
+          版型色彩
         </button>
       </div>
 
@@ -186,7 +186,7 @@
                     <option value="現在有權利啦！">現在有權利啦！ (Ling)</option>
                   </optgroup>
 
-                  <optgroup label="🅰️ 英文翻譯 (English Translation)">
+                  <optgroup label="🅰️ 英文 (English)">
                     <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great things ahead. (Ling)</option>
                     <option value="Many good things are waiting in the future.">Many good things are waiting in the future. (Ling)</option>
                     <option value="Don't be afraid, just keep moving forward.">Don't be afraid, just keep moving forward. (Ling)</option>
@@ -310,7 +310,7 @@
             <!-- Active Sticker Controls -->
             <div id="activeStickerControls" style="display: none; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
               <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
-                <span>🎯 調整選定貼圖</span>
+                <span>調整貼圖</span>
                 <div style="display: flex; gap: 4px;">
                   <button class="btn btn-sm btn-outline" id="resetStickerBtn" style="padding: 1px 6px; font-size: 10px;">回復</button>
                   <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" style="padding: 1px 6px; font-size: 10px;">複製</button>
@@ -590,7 +590,7 @@
       <div class="preview-toolbar">
         <div class="view-mode-toggle">
           <button class="view-btn active" id="singlePageViewBtn">單頁檢視</button>
-          <button class="view-btn" id="allPagesViewBtn">全冊總覽 (13 頁)</button>
+          <button class="view-btn" id="allPagesViewBtn">全年預覽 (13 頁)</button>
         </div>
 
         <!-- Zoom Controller -->
@@ -649,7 +649,7 @@
         </div>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
+        <button class="btn btn-outline" id="closeModalBtn">返回</button>
         <button class="btn btn-outline" id="confirmPrintPdfBtn">進階設定後下載（最佳）</button>
         <button class="btn btn-primary" id="downloadPdfDirectBtn">直接下載 PDF</button>
       </div>
@@ -708,7 +708,7 @@
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
       <div class="loading-spinner" style="width: 48px; height: 48px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
       <div>
-        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 300 DPI PDF</h3>
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 PDF</h3>
         <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 220px;" id="loadingOverlayProgress">正在處理高畫質照片與向量排版...</p>
       </div>
     </div>
