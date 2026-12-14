@@ -10,6 +10,13 @@ function trackAppEvent(eventName, params = {}) {}
   const TOTAL_MONTH_PAGES = 12;
   const DEFAULT_COVER_HERO_MONTH_INDEX = 4; // May (index 4)
 
+  // =====================================================================
+  // 意見回饋收件網址（請貼上 Google Apps Script 部署後的「網頁應用程式」網址）
+  // 範例：'https://script.google.com/macros/s/AKfycb.../exec'
+  // =====================================================================
+  const FEEDBACK_ENDPOINT = 'const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwwbrCsNZn-gEV6_h_nugA5UW2Lj7y3pIPh-cnurzovdiI4AaXQWWs3wWoZor4pzXrnRg/exec';';
+  const FEEDBACK_COOLDOWN_MS = 30000;
+
   const MONTH_NAMES_EN = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
@@ -4788,6 +4795,208 @@ function trackAppEvent(eventName, params = {}) {}
   window.addEventListener('scroll', handleTourViewportChange, { passive: true });
 
   /* =====================================================================
+     In-App User Feedback Engine (Google Apps Script -> Google Sheet)
+     ===================================================================== */
+  const feedbackModal = document.getElementById('feedbackModal');
+  const feedbackBtn = document.getElementById('feedbackBtn');
+  const sidebarFeedbackBtn = document.getElementById('sidebarFeedbackBtn');
+  const closeFeedbackModalBtn = document.getElementById('closeFeedbackModalBtn');
+  const submitFeedbackBtn = document.getElementById('submitFeedbackBtn');
+  const feedbackMessageInput = document.getElementById('feedbackMessage');
+  const feedbackContactInput = document.getElementById('feedbackContact');
+  const feedbackIncludeEnvCheckbox = document.getElementById('feedbackIncludeEnv');
+  const feedbackEnvPreview = document.getElementById('feedbackEnvPreview');
+  const feedbackCharCount = document.getElementById('feedbackCharCount');
+  const feedbackWebsiteInput = document.getElementById('feedbackWebsite');
+  const feedbackCatPills = Array.from(document.querySelectorAll('#feedbackCategoryGroup .feedback-cat-pill'));
+
+  let selectedFeedbackCategory = '功能許願';
+  let isSubmittingFeedback = false;
+  let lastFeedbackSubmitAt = 0;
+
+  function buildFeedbackEnvSummary() {
+    const sizeMap = { landscape: '橫式', portrait: '直式', postcard: '明信片' };
+    const layoutMap = { classic: '版型 A (Classic)', split: '版型 B (Split)', full: '版型 C (Full)', polaroid: '版型 D (Polaroid)' };
+    const viewLabel = state.viewMode === 'all' ? '全年預覽' : `單頁(${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + '月'})`;
+    const deviceLabel = isMobileDevice() ? '行動裝置' : '桌面裝置';
+    return `${sizeMap[state.size] || state.size} · ${layoutMap[state.layout] || state.layout} · 主題:${state.theme} · ${viewLabel} · ${deviceLabel} ${window.innerWidth}×${window.innerHeight}`;
+  }
+
+  function updateFeedbackEnvPreview() {
+    if (!feedbackEnvPreview) return;
+    if (feedbackIncludeEnvCheckbox && !feedbackIncludeEnvCheckbox.checked) {
+      feedbackEnvPreview.textContent = '（不附帶裝置與版面資訊）';
+      return;
+    }
+    feedbackEnvPreview.textContent = buildFeedbackEnvSummary();
+  }
+
+  function openFeedbackModal() {
+    if (!feedbackModal) return;
+    updateFeedbackEnvPreview();
+    if (feedbackCharCount && feedbackMessageInput) {
+      feedbackCharCount.textContent = `${feedbackMessageInput.value.length} / 1000`;
+    }
+    feedbackModal.classList.add('open');
+    if (feedbackMessageInput) {
+      setTimeout(() => feedbackMessageInput.focus(), 80);
+    }
+  }
+
+  function closeFeedbackModal() {
+    if (!feedbackModal || isSubmittingFeedback) return;
+    feedbackModal.classList.remove('open');
+  }
+
+  if (feedbackBtn) feedbackBtn.addEventListener('click', openFeedbackModal);
+  if (sidebarFeedbackBtn) sidebarFeedbackBtn.addEventListener('click', openFeedbackModal);
+  if (closeFeedbackModalBtn) closeFeedbackModalBtn.addEventListener('click', closeFeedbackModal);
+  if (feedbackModal) {
+    feedbackModal.addEventListener('click', (e) => {
+      if (e.target === feedbackModal) closeFeedbackModal();
+    });
+  }
+
+  feedbackCatPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      selectedFeedbackCategory = pill.getAttribute('data-category') || '功能許願';
+      feedbackCatPills.forEach(btn => {
+        const isActive = (btn === pill);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-checked', String(isActive));
+      });
+    });
+  });
+
+  if (feedbackMessageInput && feedbackCharCount) {
+    feedbackMessageInput.addEventListener('input', () => {
+      feedbackCharCount.textContent = `${feedbackMessageInput.value.length} / 1000`;
+    });
+  }
+  if (feedbackIncludeEnvCheckbox) {
+    feedbackIncludeEnvCheckbox.addEventListener('change', updateFeedbackEnvPreview);
+  }
+
+  if (submitFeedbackBtn) {
+    submitFeedbackBtn.addEventListener('click', async () => {
+      if (isSubmittingFeedback) return;
+
+      // Honeypot check: silently ignore automated bot submissions
+      if (feedbackWebsiteInput && feedbackWebsiteInput.value.trim() !== '') {
+        closeFeedbackModal();
+        showToast('💌 感謝您的回饋！');
+        return;
+      }
+
+      const message = feedbackMessageInput ? feedbackMessageInput.value.trim() : '';
+      if (!message) {
+        showToast('⚠️ 請先填寫您的回饋內容！');
+        if (feedbackMessageInput) feedbackMessageInput.focus();
+        return;
+      }
+
+      const now = Date.now();
+      if (lastFeedbackSubmitAt > 0 && now - lastFeedbackSubmitAt < FEEDBACK_COOLDOWN_MS) {
+        const waitSec = Math.ceil((FEEDBACK_COOLDOWN_MS - (now - lastFeedbackSubmitAt)) / 1000);
+        showToast(`⏳ 請稍候 ${waitSec} 秒後再送出下一則回饋`);
+        return;
+      }
+
+      const endpoint = (FEEDBACK_ENDPOINT || '').trim();
+      if (!endpoint) {
+        showToast('ℹ️ 尚未設定回饋收件網址，請先於 script.js 填入 FEEDBACK_ENDPOINT');
+        return;
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showToast('⚠️ 目前無網路連線，請連網後再試！');
+        return;
+      }
+
+      const includeEnv = !feedbackIncludeEnvCheckbox || feedbackIncludeEnvCheckbox.checked;
+      const payload = {
+        submissionId: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+        category: selectedFeedbackCategory,
+        message: message.slice(0, 1000),
+        contact: feedbackContactInput ? feedbackContactInput.value.trim().slice(0, 120) : '',
+        env: includeEnv ? buildFeedbackEnvSummary() : '',
+        userAgent: includeEnv ? (navigator.userAgent || '').slice(0, 240) : '',
+        pageUrl: includeEnv ? (window.location.href || '').slice(0, 200) : '',
+        website: ''
+      };
+
+      isSubmittingFeedback = true;
+      const origText = submitFeedbackBtn.textContent;
+      submitFeedbackBtn.disabled = true;
+      submitFeedbackBtn.textContent = '送出中...';
+      if (closeFeedbackModalBtn) closeFeedbackModalBtn.disabled = true;
+
+      try {
+        let delivered = false;
+        try {
+          // text/plain 屬於 CORS Simple Request，可避開 Google Apps Script 不支援 OPTIONS preflight 的限制
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            mode: 'cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const text = await res.text();
+          if (text) {
+            try {
+              const parsed = JSON.parse(text);
+              if (parsed && parsed.ok === false) {
+                throw new Error(parsed.error || 'Server rejected feedback');
+              }
+            } catch (jsonErr) {
+              if (jsonErr instanceof SyntaxError) {
+                // Non-JSON 200 response still indicates successful receipt
+              } else {
+                throw jsonErr;
+              }
+            }
+          }
+          delivered = true;
+        } catch (corsErr) {
+          // 部分行動內嵌瀏覽器若阻擋跨網域轉址標頭，以 no-cors 備援（Apps Script 端依 submissionId 去重防重複寫入）
+          if (corsErr instanceof TypeError && navigator.onLine !== false) {
+            await fetch(endpoint, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            delivered = true;
+          } else {
+            throw corsErr;
+          }
+        }
+
+        if (delivered) {
+          lastFeedbackSubmitAt = Date.now();
+          if (feedbackMessageInput) feedbackMessageInput.value = '';
+          if (feedbackCharCount) feedbackCharCount.textContent = '0 / 1000';
+          isSubmittingFeedback = false;
+          closeFeedbackModal();
+          showToast('💌 感謝你的回饋，我們已收到！');
+        }
+      } catch (err) {
+        console.error('Feedback submission failed:', err);
+        showToast('⚠️ 送出失敗，請確認網路連線或稍後再試！');
+      } finally {
+        isSubmittingFeedback = false;
+        submitFeedbackBtn.disabled = false;
+        submitFeedbackBtn.textContent = origText;
+        if (closeFeedbackModalBtn) closeFeedbackModalBtn.disabled = false;
+      }
+    });
+  }
+
+  /* =====================================================================
      Keyboard Shortcuts Engine (項目 10：選中貼圖時鍵盤微調與刪除)
      ===================================================================== */
   window.addEventListener('keydown', (e) => {
@@ -4797,6 +5006,11 @@ function trackAppEvent(eventName, params = {}) {}
       if (tourOverlayEl && tourOverlayEl.classList.contains('open')) {
         e.preventDefault();
         endGuidedTour();
+        return;
+      }
+      if (feedbackModal && feedbackModal.classList.contains('open')) {
+        e.preventDefault();
+        closeFeedbackModal();
         return;
       }
       if (quickDayModal && quickDayModal.classList.contains('open')) {
