@@ -418,6 +418,21 @@ body {
   background: var(--primary-light);
   border-color: var(--primary);
 }
+.sidebar-legal-link {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 6px 4px 2px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.sidebar-legal-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
 .tab-pane {
   display: none;
 }
@@ -2389,6 +2404,66 @@ textarea.form-control {
   height: 1px !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+.feedback-legal-link {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-size: 11.5px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.feedback-legal-link:hover {
+  text-decoration: underline;
+}
+
+/* Privacy Policy & Legal Disclaimer Modal */
+.legal-modal-card {
+  max-width: 540px;
+  max-height: 86vh;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+}
+.legal-modal-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+.legal-section {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 13px;
+}
+.legal-section h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.legal-section p,
+.legal-section li {
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+.legal-section ul {
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.legal-section code {
+  font-size: 11px;
+  background: #e2e8f0;
+  color: var(--ink);
+  padding: 1px 4px;
+  border-radius: 4px;
 }
 
 /* Toast Notifications */

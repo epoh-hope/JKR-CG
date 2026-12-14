@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' blob: https://images.unsplash.com https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>2027_JKR_Calendar</title>
   <!-- Custom Favicon (Butterfly Icon) -->
   <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTE4IDE2LjVDMTUgMTAuNSA3IDUgMy41IDcuNSAwLjUgOS42IDIuNSAxOCA3LjUgMTkuNWMzIC45IDYuNS4yIDkuNS0xLjV2LjVjLTMuNSAxLjgtNi41IDUtNS41IDkgMC43IDIuOCA0IDMuOCA2LjUgMS41eiIvPjxwYXRoIGZpbGw9IiMxQzYzOTkiIGQ9Ik0xOCAxNi41QzIxIDEwLjUgMjkgNSAzMi41IDcuNSAzNS41IDkuNiAzMy41IDE4IDI4LjUgMTkuNWMtMyAuOS02LjUuMi05LjUtMS41di41YzMuNSAxLjggNi41IDUgNS41IDktMC43IDIuOC00IDMuOC02LjUgMS41eiIvPjxyZWN0IHg9IjE2LjgiIHk9IjEyIiB3aWR0aD0iMi40IiBoZWlnaHQ9IjE2IiByeD0iMS4yIiBmaWxsPSIjMGYzZDVlIi8+PHBhdGggc3Ryb2tlPSIjMGYzZDVlIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBkPSJNMTcuMiAxMi41TDE0IDhNMTguOCAxMi41TDIyIDgiLz48L3N2Zz4=">
@@ -15,9 +17,9 @@
   <link rel="stylesheet" href="styles.css">
 
   <!-- jsPDF & tracking.js for rendering and face detection -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js" integrity="sha256-tTzggcG45kvlQd/lMp1iI1SR4R0vC4Cx9/J1GegZ32A=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body data-theme="minimal">
 
@@ -32,7 +34,7 @@
         </h1>
       </div>
       <!-- Quiet Auto-Save Status Indicator (Google Docs / Figma Pattern) -->
-      <div id="saveStatusIndicator" class="save-status-quiet" title="系統在背景自動儲存所有操作與照片">
+      <div id="saveStatusIndicator" class="save-status-quiet" title="所有照片與設定僅儲存在您的本機瀏覽器中（絕不上傳）。若使用公用電腦，完成後請點左側最下方「重新開始」清除資料。">
         <span id="saveStatusDot" class="save-status-dot"></span>
         <span id="saveStatusText" class="save-status-text">已自動存檔</span>
       </div>
@@ -53,7 +55,7 @@
         <span class="label-full">快速生成月曆</span>
         <span class="label-short">快速生成</span>
       </button>
-      <input type="file" id="quickPdfUploadInput" multiple accept="image/*" style="display: none;">
+      <input type="file" id="quickPdfUploadInput" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
     </div>
   </header>
 
@@ -71,7 +73,7 @@
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               <span>批次上傳圖片</span>
             </button>
-            <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
+            <input type="file" id="batchUploadInput" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
           </div>
           <div class="month-pills-grid" id="monthPillsSelect">
             <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (全年合集)</button>
@@ -117,7 +119,7 @@
                   <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">回復</button>
                 </div>
               </div>
-              <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
+              <input type="file" id="singlePhotoInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
             </div>
 
             <!-- Photo Position Tuning -->
@@ -319,7 +321,7 @@
             </label>
             
             <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px;">
-              <input type="file" id="stickerInput" accept="image/*" multiple>
+              <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
               <div class="upload-box-icon">✨</div>
               <div class="upload-box-title">點擊上傳貼圖圖片</div>
               <div class="upload-box-hint">支援 PNG, JPG (多選上傳)</div>
@@ -655,6 +657,9 @@
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             <span>重新開始 (重置所有變動)</span>
           </button>
+          <button type="button" class="sidebar-legal-link" id="openLegalModalBtn">
+            隱私權政策 · 非官方免責聲明 · 開源致謝
+          </button>
         </div>
       </div>
     </aside>
@@ -742,8 +747,10 @@
           • <strong>背景圖形 (Background graphics)</strong>：請務必<strong>「勾選/啟用」</strong>，確保相片與主題底色能正確印出<br>
           • <strong>比例 (Scale)</strong>：設定為 <strong>100%</strong> 即可輸出實體原尺寸
         </div>
-        <div style="font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
-          • 若點擊直接下載後無反應（常見於 LINE / FB 內嵌瀏覽器），建議使用「新分頁預覽」或右上角「以 Safari/Chrome 開啟」。
+        <div style="font-size: 12px; color: var(--ink-muted); line-height: 1.55;">
+          • 若點擊直接下載後無反應（常見於 LINE / FB 內嵌瀏覽器），建議使用「新分頁預覽」或右上角「以 Safari/Chrome 開啟」。<br>
+          • 內建 2027 年台灣假日與補假僅供參考，實體送印前請依行政院人事行政總處最新公告核對。<br>
+          • 請確認上傳的照片與貼圖均具合法授權，成品建議僅供個人收藏、勿作商業販售。
         </div>
       </div>
       <div class="modal-actions">
@@ -886,10 +893,13 @@
         <div class="feedback-env-box">
           <label class="feedback-env-check">
             <input type="checkbox" id="feedbackIncludeEnv" checked>
-            <span>附帶目前裝置與版面設定（加速排錯，<strong>絕不上傳您的個人照片</strong>）</span>
+            <span>附帶下方精簡裝置與版面設定（加速排錯，<strong>絕不上傳您的個人照片</strong>）</span>
           </label>
           <div class="feedback-env-preview" id="feedbackEnvPreview">直式 · 版型 A · 極黑白</div>
         </div>
+        <button type="button" class="feedback-legal-link" id="feedbackLegalLinkBtn">
+          ℹ️ 查看完整隱私權政策、非官方聲明與資料刪除方式
+        </button>
 
         <!-- Honeypot anti-spam field (hidden from human users) -->
         <input type="text" id="feedbackWebsite" class="feedback-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -898,6 +908,47 @@
       <div class="modal-actions" style="margin-top: 16px;">
         <button type="button" class="btn btn-outline" id="closeFeedbackModalBtn">取消</button>
         <button type="button" class="btn btn-primary" id="submitFeedbackBtn">送出回饋</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy, Unofficial Disclaimer & Open Source Credits Modal -->
+  <div class="modal-backdrop" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card legal-modal-card">
+      <div class="modal-title" id="legalModalTitle" style="color: var(--primary); margin-bottom: 10px;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <span>隱私權政策與免責聲明</span>
+      </div>
+
+      <div class="legal-modal-body">
+        <section class="legal-section">
+          <h4>1. 非官方與著作權免責聲明</h4>
+          <p>本網站為<strong>非官方、免費、非營利之純前端月曆排版工具</strong>，與任何藝人、經紀公司或官方品牌均無從屬或授權關係。您所上傳的照片、貼圖與編輯文字均由您自行負責確認合法授權；成品建議僅供個人收藏使用，請勿用於未經授權之商業印製或販售。</p>
+        </section>
+
+        <section class="legal-section">
+          <h4>2. 隱私權政策與個人資料告知</h4>
+          <ul>
+            <li><strong>照片與人臉對焦全本機離線處理</strong>：您上傳的相片與貼圖 100% 在您的裝置瀏覽器內完成裁切、壓縮（透過畫布重繪自動清除相片 EXIF 與 GPS 拍攝定位）與 PDF 輸出，<strong>絕不會上傳至任何伺服器</strong>。</li>
+            <li><strong>本機自動存檔</strong>：為防誤關分頁遺失進度，專案資料僅保存在您目前裝置瀏覽器的 <code>IndexedDB</code> 中。若使用公用電腦，離開前請點選左側底部「重新開始 (重置所有變動)」即可立即清除所有本機相片與設定。</li>
+            <li><strong>意見回饋資料（選填）</strong>：僅在您主動送出「意見回饋」時，將回饋類型、留言、選填聯絡方式及勾選之精簡版面／裝置類別傳送至站主私密管理之 Google 試算表（Google LLC 服務），僅作為功能改進與回覆聯繫之用，不作其他用途或轉售。若需查詢或刪除您曾提交的回饋與聯絡資訊，可透過意見回饋註明「申請刪除資料」與原留聯絡方式通知站主刪除。</li>
+            <li><strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。</li>
+          </ul>
+        </section>
+
+        <section class="legal-section">
+          <h4>3. 2027 假日資訊免責</h4>
+          <p>內建之 2027 年台灣國定假日、補假與紀念日僅供排版參考，實際放假日期請以行政院人事行政總處正式公告為準；送交印刷廠前建議再次核對。</p>
+        </section>
+
+        <section class="legal-section">
+          <h4>4. 開源元件與素材致謝</h4>
+          <p>PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；人臉對焦採用 <code>tracking.js</code>（BSD-3-Clause License）；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
+        </section>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 14px;">
+        <button type="button" class="btn btn-primary" id="closeLegalModalBtn">我知道了</button>
       </div>
     </div>
   </div>

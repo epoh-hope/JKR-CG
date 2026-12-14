@@ -200,6 +200,23 @@ function trackAppEvent(eventName, params = {}) {}
       .replace(/'/g, '&#039;');
   }
 
+  function sanitizeImageUrl(url) {
+    if (typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    // 嚴格限制僅允許安全點陣圖 Data URL、同源 Blob URL 與預設 Unsplash 圖片（拒絕 SVG 與任何注入字元）
+    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^blob:[A-Za-z0-9\-._~:/?#\[\]@!$&*+,;=%]+$/.test(trimmed)) {
+      return trimmed;
+    }
+    if (/^https:\/\/images\.unsplash\.com\/[A-Za-z0-9\-._~:/?#\[\]@!$&*+,;=%]+$/.test(trimmed)) {
+      return trimmed;
+    }
+    return '';
+  }
+
   function showToast(text) {
     DOM.toastText.textContent = text;
     DOM.toastMessage.classList.add('show');
@@ -366,7 +383,7 @@ function trackAppEvent(eventName, params = {}) {}
       const isHero = (i === heroIdx);
       filmstripItemsHtml += `
         <div class="collage-item ${isHero ? 'is-hero-active' : ''}" data-month-index="${i}" title="${isHero ? '★ 當前封面主圖 (點擊直接編輯該月)' : '單擊：設為封面主圖 / 雙擊或點鉛筆：直接編輯該月'}">
-          <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%; transform: scale(${(m.photoZoom || 100) / 100}); transform-origin: ${m.objectPositionX}% ${m.objectPositionY}%;"></div>
+          <div class="collage-img" style="background-image: url('${sanitizeImageUrl(m.photo)}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%; transform: scale(${(m.photoZoom || 100) / 100}); transform-origin: ${m.objectPositionX}% ${m.objectPositionY}%;"></div>
           <span class="collage-month-badge" style="font-size: 8px; padding: 1px 4px; bottom: 2px; left: 2px;">${enShortMonths[i]}</span>
           <div class="collage-edit-hover-badge" data-action="edit-month" data-month-index="${i}" title="直接編輯此月份">
             <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -382,7 +399,7 @@ function trackAppEvent(eventName, params = {}) {}
     return `
       <div class="cal-sheet cover-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}" data-page-index="0">
         <div class="cover-hero-card">
-          <div class="cover-hero-img" style="background-image: url('${heroMonth.photo}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
+          <div class="cover-hero-img" style="background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
           <div class="cover-hero-overlay"></div>
           <div class="cover-hero-content">
             <div class="cover-year-badge">ANNUAL CALENDAR · 2027</div>
@@ -455,7 +472,7 @@ function trackAppEvent(eventName, params = {}) {}
 
     const photoSectionHtml = `
         <div class="sheet-photo-section">
-          <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
+          <div class="sheet-photo-bg" style="background-image: url('${sanitizeImageUrl(data.photo)}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
           ${!isPure ? `
           <div class="photo-crosshair-guide">
             <div class="crosshair-line-h"></div>
@@ -552,7 +569,7 @@ function trackAppEvent(eventName, params = {}) {}
              data-sticker-id="${s.id}"
              tabindex="0"
              style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; outline: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
-          <img src="${s.src}" draggable="false">
+          <img src="${sanitizeImageUrl(s.src)}" draggable="false">
           ${!isPure ? '<div class="sticker-border-guide"></div>' : ''}
           ${isSelected ? getStickerHandlesHtml() : ''}
         </div>
@@ -2816,11 +2833,17 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   function resizeImage(file, maxSide, callback, options = {}) {
+    if (!isSupportedImageFile(file)) {
+      showToast('⚠️ 僅支援 JPG、PNG、WebP 或 GIF 圖片格式！');
+      if (typeof options.onError === 'function') options.onError(new Error('Unsupported image format'));
+      return;
+    }
+
     const img = new Image();
     const blobUrl = URL.createObjectURL(file);
     const keepAlpha = !!options.preserveAlpha && (
-      ['image/png', 'image/webp', 'image/gif', 'image/svg+xml'].includes((file.type || '').toLowerCase()) ||
-      /\.(png|webp|gif|svg)$/i.test(file.name || '')
+      ['image/png', 'image/webp', 'image/gif'].includes((file.type || '').toLowerCase()) ||
+      /\.(png|webp|gif)$/i.test(file.name || '')
     );
 
     img.onload = function() {
@@ -2843,6 +2866,7 @@ function trackAppEvent(eventName, params = {}) {}
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
 
+      // 強制經由 Canvas 重新編碼，確保自動清除相片 EXIF 與 GPS 拍攝定位資訊
       const dataUrl = keepAlpha
         ? canvas.toDataURL('image/png')
         : canvas.toDataURL('image/jpeg', 0.90);
@@ -2854,11 +2878,9 @@ function trackAppEvent(eventName, params = {}) {}
 
     img.onerror = function() {
       URL.revokeObjectURL(blobUrl);
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        callback(event.target.result);
-      };
-      reader.readAsDataURL(file);
+      // P3: 不退回未去 EXIF 的原始 FileReader 檔案，改提示使用者轉存標準圖片格式
+      showToast('⚠️ 無法讀取此圖片格式（請改用 JPG、PNG 或 WebP）！');
+      if (typeof options.onError === 'function') options.onError(new Error('Failed to decode image'));
     };
 
     img.src = blobUrl;
@@ -2869,6 +2891,10 @@ function trackAppEvent(eventName, params = {}) {}
     const file = e.target.files[0];
     e.target.value = ''; // 允許重新選取同一張圖片
     if (file && state.currentPageIndex > 0) {
+      if (!isSupportedImageFile(file)) {
+        showToast('⚠️ 請選擇 JPG、PNG、WebP 或 GIF 圖片檔案！');
+        return;
+      }
       const idx = state.currentPageIndex - 1;
       const maxDim = isMobileDevice() ? 1800 : 2400; // 300 DPI high-res cap
       resizeImage(file, maxDim, (resizedBase64) => {
@@ -2902,8 +2928,12 @@ function trackAppEvent(eventName, params = {}) {}
 
   function isSupportedImageFile(file) {
     if (!file) return false;
-    if (file.type) return file.type.startsWith('image/');
-    return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|svg)$/i.test(file.name || '');
+    const mime = (file.type || '').toLowerCase();
+    const name = file.name || '';
+    // S3: 明確排除 SVG（避免向量檔夾帶指令碼風險）
+    if (mime === 'image/svg+xml' || /\.svg$/i.test(name)) return false;
+    if (mime) return mime.startsWith('image/');
+    return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(name);
   }
 
   const batchUploadBtn = document.getElementById('batchUploadBtn');
@@ -3049,10 +3079,8 @@ function trackAppEvent(eventName, params = {}) {}
 
       img.onerror = () => {
         URL.revokeObjectURL(blobUrl);
-        const reader = new FileReader();
-        reader.onload = (evt) => resolve(evt.target.result);
-        reader.onerror = () => reject(new Error('無法讀取照片檔案'));
-        reader.readAsDataURL(file);
+        // P3: 拒絕無法經 Canvas 重繪去除 EXIF 的檔案，避免未清理的原始檔留存於本機
+        reject(new Error('無法解碼此圖片格式，請改用 JPG、PNG 或 WebP'));
       };
 
       img.src = blobUrl;
@@ -3412,11 +3440,26 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   document.getElementById('stickerInput').addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
+    const allFiles = Array.from(e.target.files || []);
+    if (allFiles.length === 0) return;
     e.target.value = ''; // 允許刪除後重新上傳同一張貼圖
 
-    let loadedCount = 0;
+    const files = allFiles.filter(isSupportedImageFile);
+    if (files.length === 0) {
+      showToast('⚠️ 請選擇 PNG、JPG、WebP 或 GIF 貼圖檔案（不支援 SVG）！');
+      return;
+    }
+
+    let finishedCount = 0;
+    let addedCount = 0;
+    const finalizeIfDone = () => {
+      if (finishedCount === files.length && addedCount > 0) {
+        renderApp();
+        showToast("🎉 已成功上傳自訂貼圖！");
+        triggerAutoSave();
+      }
+    };
+
     files.forEach((file, index) => {
       resizeImage(file, 400, (resizedBase64) => {
         const initX = 50 + (index * 4);
@@ -3436,13 +3479,16 @@ function trackAppEvent(eventName, params = {}) {}
         };
         state.stickers.push(newSticker);
         state.selectedStickerId = newSticker.id;
-        loadedCount++;
-        if (loadedCount === files.length) {
-          renderApp();
-          showToast("🎉 已成功上傳自訂貼圖！");
-          triggerAutoSave();
+        addedCount++;
+        finishedCount++;
+        finalizeIfDone();
+      }, {
+        preserveAlpha: true,
+        onError: () => {
+          finishedCount++;
+          finalizeIfDone();
         }
-      }, { preserveAlpha: true });
+      });
     });
   });
 
@@ -3649,7 +3695,7 @@ function trackAppEvent(eventName, params = {}) {}
       const files = e.dataTransfer.files;
       if (files && files.length > 0) {
         const file = files[0];
-        if (file.type.startsWith('image/')) {
+        if (isSupportedImageFile(file)) {
           const idx = state.currentPageIndex - 1;
           const maxDim = isMobileDevice() ? 1800 : 2400;
           resizeImage(file, maxDim, (resizedBase64) => {
@@ -3660,7 +3706,7 @@ function trackAppEvent(eventName, params = {}) {}
             });
           });
         } else {
-          showToast('⚠️ 請拖曳圖片檔案（PNG、JPG 或 WebP）！');
+          showToast('⚠️ 請拖曳 JPG、PNG、WebP 或 GIF 圖片檔案！');
         }
       }
     }
@@ -4274,7 +4320,7 @@ function trackAppEvent(eventName, params = {}) {}
             if (m.photo instanceof Blob) {
               photoUrl = URL.createObjectURL(m.photo);
             } else if (typeof m.photo === 'string') {
-              photoUrl = m.photo;
+              photoUrl = sanitizeImageUrl(m.photo) || PRESET_PHOTOS[idx];
             }
             return {
               month: m.month || (idx + 1),
@@ -4293,7 +4339,7 @@ function trackAppEvent(eventName, params = {}) {}
             if (s.src instanceof Blob) {
               srcUrl = URL.createObjectURL(s.src);
             } else if (typeof s.src === 'string') {
-              srcUrl = s.src;
+              srcUrl = sanitizeImageUrl(s.src);
             }
             return {
               id: s.id,
@@ -4816,12 +4862,25 @@ function trackAppEvent(eventName, params = {}) {}
   let isSubmittingFeedback = false;
   let lastFeedbackSubmitAt = 0;
 
+  function getCoarseBrowserLabel() {
+    const ua = navigator.userAgent || '';
+    if (/Line\//i.test(ua)) return 'LINE 瀏覽器';
+    if (/Instagram|FBAN|FBAV|Messenger/i.test(ua)) return 'IG/FB 瀏覽器';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const os = isIOS ? 'iOS' : (isAndroid ? 'Android' : '桌面');
+    if (/Edg/i.test(ua)) return `${os} Edge`;
+    if (/Firefox|FxiOS/i.test(ua)) return `${os} Firefox`;
+    if (/Chrome|CriOS/i.test(ua)) return `${os} Chrome`;
+    if (/Safari/i.test(ua)) return `${os} Safari`;
+    return `${os} 瀏覽器`;
+  }
+
   function buildFeedbackEnvSummary() {
     const sizeMap = { landscape: '橫式', portrait: '直式', postcard: '明信片' };
     const layoutMap = { classic: '版型 A (Classic)', split: '版型 B (Split)', full: '版型 C (Full)', polaroid: '版型 D (Polaroid)' };
     const viewLabel = state.viewMode === 'all' ? '全年預覽' : `單頁(${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + '月'})`;
-    const deviceLabel = isMobileDevice() ? '行動裝置' : '桌面裝置';
-    return `${sizeMap[state.size] || state.size} · ${layoutMap[state.layout] || state.layout} · 主題:${state.theme} · ${viewLabel} · ${deviceLabel} ${window.innerWidth}×${window.innerHeight}`;
+    return `${sizeMap[state.size] || state.size} · ${layoutMap[state.layout] || state.layout} · 主題:${state.theme} · ${viewLabel} · ${getCoarseBrowserLabel()} · ${window.innerWidth}×${window.innerHeight}`;
   }
 
   function updateFeedbackEnvPreview() {
@@ -4916,14 +4975,13 @@ function trackAppEvent(eventName, params = {}) {}
       }
 
       const includeEnv = !feedbackIncludeEnvCheckbox || feedbackIncludeEnvCheckbox.checked;
+      // P2: 資料最小化與透明原則 — 僅送出介面預覽所揭露的精簡摘要，不額外夾帶原始 User-Agent 與完整網址
       const payload = {
         submissionId: `${now}-${Math.random().toString(36).slice(2, 8)}`,
         category: selectedFeedbackCategory,
         message: message.slice(0, 1000),
         contact: feedbackContactInput ? feedbackContactInput.value.trim().slice(0, 120) : '',
         env: includeEnv ? buildFeedbackEnvSummary() : '',
-        userAgent: includeEnv ? (navigator.userAgent || '').slice(0, 240) : '',
-        pageUrl: includeEnv ? (window.location.href || '').slice(0, 200) : '',
         website: ''
       };
 
@@ -4999,6 +5057,30 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   /* =====================================================================
+     Privacy Policy & Legal Disclaimer Modal (P1, L1, L2, L3)
+     ===================================================================== */
+  const legalModal = document.getElementById('legalModal');
+  const openLegalModalBtn = document.getElementById('openLegalModalBtn');
+  const feedbackLegalLinkBtn = document.getElementById('feedbackLegalLinkBtn');
+  const closeLegalModalBtn = document.getElementById('closeLegalModalBtn');
+
+  function openLegalModal() {
+    if (legalModal) legalModal.classList.add('open');
+  }
+  function closeLegalModal() {
+    if (legalModal) legalModal.classList.remove('open');
+  }
+
+  if (openLegalModalBtn) openLegalModalBtn.addEventListener('click', openLegalModal);
+  if (feedbackLegalLinkBtn) feedbackLegalLinkBtn.addEventListener('click', openLegalModal);
+  if (closeLegalModalBtn) closeLegalModalBtn.addEventListener('click', closeLegalModal);
+  if (legalModal) {
+    legalModal.addEventListener('click', (e) => {
+      if (e.target === legalModal) closeLegalModal();
+    });
+  }
+
+  /* =====================================================================
      Keyboard Shortcuts Engine (項目 10：選中貼圖時鍵盤微調與刪除)
      ===================================================================== */
   window.addEventListener('keydown', (e) => {
@@ -5008,6 +5090,11 @@ function trackAppEvent(eventName, params = {}) {}
       if (tourOverlayEl && tourOverlayEl.classList.contains('open')) {
         e.preventDefault();
         endGuidedTour();
+        return;
+      }
+      if (legalModal && legalModal.classList.contains('open')) {
+        e.preventDefault();
+        closeLegalModal();
         return;
       }
       if (feedbackModal && feedbackModal.classList.contains('open')) {
