@@ -753,54 +753,62 @@
   <div id="purePrintHost" class="native-print-host" aria-hidden="true"></div>
 
   <!-- PDF Export Modal (Hybrid Engine) -->
-  <div class="modal-backdrop" id="pdfModal">
-    <div class="modal-card">
-      <div class="modal-title" style="color: var(--primary);">
+  <div class="modal-backdrop" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal-card pdf-modal-card">
+      <div class="modal-title" id="pdfModalTitle" style="color: var(--primary);">
         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>下載與列印月曆</span>
       </div>
       <div class="modal-body">
         <div class="pdf-quality-section">
-          <div class="pdf-quality-heading">📐 PDF 輸出畫質模式（直接下載用）</div>
+          <div class="pdf-quality-heading">PDF 輸出畫質模式</div>
           <div class="pdf-quality-group" id="pdfQualityGroup" role="radiogroup" aria-label="PDF 輸出畫質模式">
             <label class="pdf-quality-option is-active" data-quality="lossless">
               <input type="radio" name="pdfQualityMode" value="lossless" checked>
               <div class="pdf-quality-content">
-                <div class="pdf-quality-title">💎 送印最高品質（無損 PNG · 300 DPI）<span class="pdf-quality-badge">送印推薦</span></div>
-                <div class="pdf-quality-desc">文字、格線與貼圖 100% 零壓縮雜訊，可直接交數位印刷／影印店（檔體較大）</div>
+                <div class="pdf-quality-title">
+                  <span>💎 送印品質（無損 PNG）</span>
+                  <span class="pdf-quality-badge">送印推薦</span>
+                </div>
+                <div class="pdf-quality-desc">300 DPI 零壓縮雜訊，適合印刷廠／影印店</div>
               </div>
             </label>
             <label class="pdf-quality-option" data-quality="lightweight">
               <input type="radio" name="pdfQualityMode" value="lightweight">
               <div class="pdf-quality-content">
-                <div class="pdf-quality-title">📱 輕量高畫質（JPEG 98% · 300 DPI）</div>
-                <div class="pdf-quality-desc">檔案較小約省 65%，適合手機儲存、LINE 分享或較舊裝置</div>
+                <div class="pdf-quality-title"><span>📱 輕量檢視（JPEG 98%）</span></div>
+                <div class="pdf-quality-desc">檔案省約 65%，適合手機保存或 LINE 分享</div>
               </div>
             </label>
           </div>
           <div class="pdf-dpi-banner is-checking" id="pdfDpiCheckBanner" role="status">
-            🔍 正在檢查 12 個月相片印刷解析度...
+            🔍 畫質健檢中...
           </div>
         </div>
 
-        <div style="margin: 0 0 14px 0; padding: 12px 14px; background: #eff6ff; border-left: 3px solid #2563eb; border-radius: 6px; font-size: 12.5px; line-height: 1.6; color: var(--ink);">
-          <div style="font-weight: 700; color: #1e40af; margin-bottom: 6px;">🖨️ 瀏覽器列印建議設定（最佳印刷效果）：</div>
-          • <strong>目標列印機</strong>：選擇「另存為 PDF」或實體印表機<br>
-          • <strong>方向/版面</strong>：與月曆規格一致（選擇橫式或直向）<br>
-          • <strong>邊距</strong>：設定為<strong>「無」 (None)</strong>，以防被強加白邊而縮小比例<br>
-          • <strong>背景圖形</strong>：<strong>「勾選/啟用」</strong>，確保相片與主題底色能正確印出<br>
-          • <strong>比例</strong>：設定為 <strong>100%</strong> 即可輸出實體原尺寸
-        </div>
-        <div style="font-size: 12px; color: var(--ink-muted); line-height: 1.55;">
-          • 若點下載後無反應（常見於 LINE / FB 內嵌瀏覽器），建議使用「新分頁預覽」或右上角「以 Safari/Chrome 開啟」。<br>
-          • 內建 2027 年台灣節假日僅供參考，實體送印前請依行政院人事行政總處最新公告核對。<br>
-          • 請確認上傳的照片與貼圖均具合法授權，成品建議僅供個人收藏、勿作商業販售。
-        </div>
+        <details class="pdf-print-tips">
+          <summary class="pdf-print-tips-summary">
+            <span>🖨️ 自行列印建議設定（家用印表機／另存列印參考）</span>
+            <span class="pdf-print-tips-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <ul class="pdf-print-tips-list">
+            <li><strong>目標</strong>：另存為 PDF 或實體印表機</li>
+            <li><strong>方向</strong>：與月曆規格一致（橫式／直向）</li>
+            <li><strong>邊距</strong>：設為<strong>「無」(None)</strong>，避免被加白邊縮放</li>
+            <li><strong>背景圖形</strong>：<strong>勾選啟用</strong>，確保底色與相片印出</li>
+            <li><strong>比例</strong>：設為 <strong>100%</strong> 輸出實體原尺寸</li>
+          </ul>
+        </details>
+
+        <ul class="pdf-footnotes">
+          <li>LINE／FB 內嵌瀏覽器若無法下載，請改以 Safari／Chrome 開啟。</li>
+          <li>2027 台灣節假日僅供參考，送印前請依人事行政總處公告核對。</li>
+          <li>請確認照片與貼圖具合法授權，成品僅供個人收藏、勿作商業販售。</li>
+        </ul>
       </div>
       <div class="modal-actions">
-        <button class="btn btn-outline" id="closeModalBtn">返回</button>
-        <button class="btn btn-outline" id="confirmPrintPdfBtn">進階設定後下載（最佳）</button>
-        <button class="btn btn-primary" id="downloadPdfDirectBtn">直接下載 PDF</button>
+        <button type="button" class="btn btn-outline" id="closeModalBtn">返回</button>
+        <button type="button" class="btn btn-primary" id="downloadPdfDirectBtn">下載 PDF</button>
       </div>
     </div>
   </div>

@@ -2602,28 +2602,37 @@ textarea.form-control {
   }
 }
 
-/* PDF Print Quality Selector & Pre-Export DPI Check Banner */
+/* PDF Print Quality Selector, DPI Check & Compact Print Tips */
+.pdf-modal-card {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
 .pdf-quality-section {
-  margin: 0 0 14px 0;
+  margin: 0 0 12px 0;
 }
 .pdf-quality-heading {
   font-size: 12px;
   font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 7px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
 }
 .pdf-quality-group {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+@media screen and (max-width: 500px) {
+  .pdf-quality-group {
+    grid-template-columns: 1fr;
+  }
 }
 .pdf-quality-option {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 8px;
+  padding: 10px 11px;
   border: 1.5px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #ffffff;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
@@ -2638,7 +2647,7 @@ textarea.form-control {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
 }
 .pdf-quality-option input[type="radio"] {
-  margin-top: 3px;
+  margin-top: 2px;
   accent-color: var(--primary);
   cursor: pointer;
   flex-shrink: 0;
@@ -2654,7 +2663,7 @@ textarea.form-control {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   line-height: 1.35;
 }
 .pdf-quality-badge {
@@ -2666,17 +2675,17 @@ textarea.form-control {
   color: #1d4ed8;
 }
 .pdf-quality-desc {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-muted);
-  margin-top: 2px;
-  line-height: 1.45;
+  margin-top: 3px;
+  line-height: 1.4;
 }
 .pdf-dpi-banner {
-  margin-top: 9px;
-  padding: 8px 11px;
-  border-radius: 7px;
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 8px;
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   border: 1px solid var(--border);
   background: #f8fafc;
   color: var(--ink-muted);
@@ -2690,6 +2699,55 @@ textarea.form-control {
   background: #fffbeb;
   border-color: #fde68a;
   color: #92400e;
+}
+.pdf-print-tips {
+  margin: 0 0 12px 0;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pdf-print-tips-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e40af;
+  cursor: pointer;
+  user-select: none;
+}
+.pdf-print-tips-summary::-webkit-details-marker {
+  display: none;
+}
+.pdf-print-tips-chevron {
+  font-size: 12px;
+  transition: transform 0.18s ease;
+}
+.pdf-print-tips[open] .pdf-print-tips-chevron {
+  transform: rotate(180deg);
+}
+.pdf-print-tips-list {
+  margin: 0;
+  padding: 0 14px 10px 26px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.pdf-footnotes {
+  margin: 0;
+  padding: 0 0 0 16px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.pdf-footnotes li + li {
+  margin-top: 2px;
 }
 
 /* Mobile Responsive Layout — Sticky Split-Screen Preview (方案 3) */

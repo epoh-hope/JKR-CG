@@ -3524,28 +3524,28 @@ function trackAppEvent(eventName, params = {}) {}
     if (!pdfDpiCheckBanner) return;
     const seq = ++pdfDpiAuditSeq;
     pdfDpiCheckBanner.className = 'pdf-dpi-banner is-checking';
-    pdfDpiCheckBanner.textContent = '🔍 正在檢查 12 個月相片印刷解析度...';
+    pdfDpiCheckBanner.textContent = '🔍 畫質健檢中...';
 
     const { lowDpi, unloaded } = await auditCalendarPrintDpi(state);
     if (seq !== pdfDpiAuditSeq) return; // 避免過期非同步結果蓋掉最新檢查
 
     if (lowDpi.length === 0 && unloaded.length === 0) {
       pdfDpiCheckBanner.className = 'pdf-dpi-banner is-ok';
-      pdfDpiCheckBanner.textContent = '✅ 印前畫質健檢通過：12 個月相片皆達印刷解析度標準（匯出時將自動隱藏輔助紅線）。';
+      pdfDpiCheckBanner.textContent = '✅ 畫質健檢通過：12 個月皆達印刷標準（匯出時自動隱藏輔助紅線）';
       return;
     }
 
     const parts = [];
     if (lowDpi.length > 0) {
-      const listStr = lowDpi.map(item => `${item.month}月（約 ${item.dpi} DPI）`).join('、');
-      parts.push(`以下月份相片有效解析度低於 200 DPI，送印可能略微模糊：${listStr}（建議更換較高畫質原圖或調低縮放比例）`);
+      const listStr = lowDpi.map(item => `${item.month}月（${item.dpi} DPI）`).join('、');
+      parts.push(`${listStr} 解析度偏低，送印可能微糊`);
     }
     if (unloaded.length > 0) {
       const failStr = unloaded.map(item => `${item.month}月`).join('、');
-      parts.push(`以下月份圖片無法跨來源讀取：${failStr}`);
+      parts.push(`${failStr} 圖片無法讀取`);
     }
     pdfDpiCheckBanner.className = 'pdf-dpi-banner is-warn';
-    pdfDpiCheckBanner.textContent = `⚠️ 解析度提醒：${parts.join('；')}。您仍可直接下載 PDF。`;
+    pdfDpiCheckBanner.textContent = `⚠️ 畫質健檢：${parts.join('；')}（仍可直接下載）`;
   }
 
   document.getElementById('exportPdfBtn').addEventListener('click', () => {
@@ -3561,11 +3561,6 @@ function trackAppEvent(eventName, params = {}) {}
     });
   }
 
-  document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
-    pdfModal.classList.remove('open');
-    CalendarExportEngine.triggerNativePrint();
-  });
-
   document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
     const qualityMode = getSelectedPdfQualityMode();
     const isLossless = qualityMode === 'lossless';
@@ -3576,7 +3571,7 @@ function trackAppEvent(eventName, params = {}) {}
 
     const spinner = document.getElementById('loadingSpinnerOverlay');
     const spinnerTitle = document.getElementById('loadingOverlayTitle');
-    if (spinnerTitle) spinnerTitle.textContent = isLossless ? '正在產生送印無損 PDF' : '正在產生輕量高畫質 PDF';
+    if (spinnerTitle) spinnerTitle.textContent = isLossless ? '正在產生送印 PDF' : '正在產生輕量 PDF';
     if (spinner) {
       spinner.style.display = 'flex';
       spinner.classList.add('open');
@@ -3598,7 +3593,7 @@ function trackAppEvent(eventName, params = {}) {}
           onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, '📄 送印級月曆 PDF 已完成')
         }
       );
-      showToast(isLossless ? '💎 300 DPI 無損送印 PDF 下載完成！' : '🎉 輕量高畫質 PDF 下載完成！');
+      showToast(isLossless ? '💎 送印品質 PDF（無損 PNG）下載完成！' : '📱 輕量檢視 PDF（JPEG 98%）下載完成！');
     } catch (err) {
       console.error('PDF generation error:', err);
       showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗備援...');
