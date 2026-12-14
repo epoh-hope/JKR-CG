@@ -5,55 +5,314 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027_JKR_Calendar</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLWuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43N">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLWuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48pGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy4317IDMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjRefIDMyLTIuNDExLTIuMjMxLTIuNDExIi8+PC9zdmc+">
+  <!-- Google Fonts: 免費字型選擇 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
   
-  <!-- Tailwind CSS & CDN Libraries -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF & tracking.js for rendering and face detection -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
-  
-  <script>
-    // Analytics fallback stub
-    function trackAppEvent(eventName, params = {}) {}
-  </script>
+
+  <script src="script.js" defer></script>
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="minimal">
+
+  <!-- Top Bar -->
   <header class="app-header">
     <div class="header-brand">
       <div class="brand-icon">27</div>
       <div class="brand-titles">
-        <h1>JKR 月曆產生器</h1>
+        <h1 style="display: flex; align-items: center;">
+          JKR 月曆產生器
+        </h1>
       </div>
     </div>
     <div class="header-actions">
-      <div id="saveStatusIndicator" style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+      <!-- Auto Save Status Indicator -->
+      <div id="saveStatusIndicator" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); padding: 5px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);" title="系統在背景自動儲存所有操作與照片">
         <span id="saveStatusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
         <span id="saveStatusText">已自動存檔</span>
       </div>
-      <button class="btn btn-primary" id="exportPdfBtn">📥 下載 300DPI PDF</button>
+
+      <!-- Batch Photo Upload Quick Button -->
+      <label for="batchUploadInput" class="btn btn-outline btn-sm" title="批次上傳圖片自動依序填入 1~12 月" style="cursor: pointer;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>批次上傳圖片</span>
+      </label>
+      <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
+
+      <!-- Print to PDF / Export Button -->
+      <button class="btn btn-primary" id="exportPdfBtn" title="下載 300DPI 印刷級高解析 PDF">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>下載 PDF</span>
+      </button>
     </div>
   </header>
 
+  <!-- Workspace Container -->
   <div class="app-workspace">
+    <!-- Left Sidebar: Settings & Month Customization -->
     <aside class="app-sidebar">
-      <div class="sidebar-content">
-        <!-- 設置選項：包含月份選擇、照片上傳、出血輔助線、貼圖與自訂紀念日等控制面板 -->
-        <div id="monthPillsSelect"></div>
-      </div>
-    </aside>
-
-    <main class="app-preview-pane">
-      <div id="previewViewport" class="preview-viewport size-portrait">
-        <div class="calendar-stage" id="calendarStage">
-          <!-- 月曆實際預覽畫布將由 script.js 動態渲染於此 -->
+      <div class="sidebar-month-selector" style="padding: 18px 18px 0 18px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label" for="monthPillsSelect">
+            <span>選擇編輯月份</span>
+          </label>
+          <div class="month-pills-grid" id="monthPillsSelect">
+            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月合集)</button>
+            <button class="month-pill" data-month-target="1">1 月</button>
+            <button class="month-pill" data-month-target="2">2 月</button>
+            <button class="month-pill" data-month-target="3">3 月</button>
+            <button class="month-pill" data-month-target="4">4 月</button>
+            <button class="month-pill" data-month-target="5">5 月</button>
+            <button class="month-pill" data-month-target="6">6 月</button>
+            <button class="month-pill" data-month-target="7">7 月</button>
+            <button class="month-pill" data-month-target="8">8 月</button>
+            <button class="month-pill" data-month-target="9">9 月</button>
+            <button class="month-pill" data-month-target="10">10 月</button>
+            <button class="month-pill" data-month-target="11">11 月</button>
+            <button class="month-pill" data-month-target="12">12 月</button>
+          </div>
         </div>
       </div>
-    </main>
-  </div>
 
-  <!-- 引入外部 JavaScript 邏輯檔 -->
-  <script src="script.js"></script>
-</body>
-</html>
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="tab-monthly">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          圖文設定
+        </button>
+        <button class="sidebar-tab" data-tab="tab-style">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          版型色彩
+        </button>
+      </div>
+
+      <div class="sidebar-content">
+        <!-- Tab 1: Monthly Photo & Quote Editor -->
+        <div class="tab-pane active" id="tab-monthly">
+          <div id="monthEditFields" style="display: block;">
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
+                <span class="form-label" style="margin-bottom: 0;">
+                  月份主圖片設定 
+                  <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary); font-size: 11px; margin-left: 6px;">直式 (110×150mm)</span>
+                </span>
+                <div style="display: flex; gap: 4px;">
+                  <label for="singlePhotoInput" class="btn btn-sm btn-primary" style="cursor: pointer; padding: 5px 10px; font-size: 12px; margin: 0;">更換圖片</label>
+                  <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">回復</button>
+                </div>
+              </div>
+              <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
+            </div>
+
+            <!-- Photo Position Tuning -->
+            <div class="form-group" style="margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+              <label class="form-label" style="font-size: 12px; margin-bottom: 6px; font-weight: 600;">
+                <span>調整主圖片顯示位置</span>
+              </label>
+              
+              <div style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <label for="vOffsetSlider">上下垂直位移</label>
+                  <span id="vOffsetValue">50%</span>
+                </div>
+                <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+
+              <div style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <label for="hOffsetSlider">左右水平位移</label>
+                  <span id="hOffsetValue">50%</span>
+                </div>
+                <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+
+              <div style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <label for="photoZoomSlider">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
+                  <span id="photoZoomValue">100%</span>
+                </div>
+                <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+            </div>
+
+            <!-- Monthly Personal Quote -->
+            <div class="form-group">
+              <label class="form-label" id="quoteSectionHeader" for="monthlyQuoteInput">
+                <span>自訂每月對話</span>
+                <span class="form-hint">自由編修</span>
+              </label>
+              <textarea class="form-control" id="monthlyQuoteInput" rows="3" placeholder="I love my job..."></textarea>
+              <div style="margin-top: 8px;">
+                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;" for="quoteInspirationSelect">靈感推薦：</label>
+                <select class="form-control" id="quoteInspirationSelect" style="font-size: 12px; padding: 6px 10px; height: auto;">
+                  <option value="" disabled selected>— 選擇語錄 —</option>
+                  
+                  <optgroup label="🐘 泰語原版 (Thai Quotes)">
+                    <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย">อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย (Ling)</option>
+                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
+                    <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
+                    <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้">ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้ (Ling)</option>
+                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ">การที่เราจะวิ่งได้ชนะ... (Ling)</option>
+                    <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
+                    <option value="ชีวิตต้องเดินต่อไป (Orm)">ชีวิตต้องเดินต่อไป... (Orm)</option>
+                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
+                    <option value="วันที่เกือบหมดแรง 我們依然เป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง (Orm)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在ใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้在ใจ (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดี (Orm)</option>
+                    <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
+                    <option value="คุณไม่มีสิทธิ์">คุณไม่มีสิทธิ์ (Orm)</option>
+                    <option value="มีสิทธิ์แล้วค่ะ">มีสิทธิ์แล้วค่ะ (Ling)</option>
+                  </optgroup>
+
+                  <optgroup label="🧋 正體中文 (Traditional Chinese)">
+                    <option value="不要執著於過去，未來還有許多美好的事物。">不要執著於過去，未來還有許多美好的事物。 (Ling)</option>
+                    <option value="在未來，還有很多美好的事物正等待著。">在未來，還有很多美好的事物正等待著。 (Ling)</option>
+                    <option value="不要害怕，繼續往前走吧。">不要害怕，繼續往前走吧。 (Ling)</option>
+                    <option value="無論遇到什麼都要加油，不要放棄。">無論遇到什麼都要加油，不要放棄。 (Ling)</option>
+                    <option value="想要跑贏這場比賽，我們就不能偷看旁邊的人。">想要跑贏這場比賽，我們就不能偷看旁邊的人。 (Ling)</option>
+                    <option value="別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。">別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。 (Ling)</option>
+                    <option value="生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。 (Orm)</option>
+                    <option value="有些人走進你的生命，然後成為了很重要的人。">有些人走進你的生命，然後成為了很重要的人。 (Orm)</option>
+                    <option value="在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。">在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。 (Orm)</option>
+                    <option value="我們不應該把負面的事情留在心裡。">我們不應該把負面的事情留在心裡。 (Orm)</option>
+                    <option value="希望大家都能非常愛自己、對自己溫柔一點。">希望大家都能非常愛自己、對自己溫柔一點。 (Orm)</option>
+                    <option value="每一次的改變，都讓我們又向前成長了一步。">每一次的改變，都讓我們又向前成長了一步。 (Orm)</option>
+                    <option value="你沒有權利！">你沒有權利！ (Orm)</option>
+                    <option value="現在有權利啦！">現在有權利啦！ (Ling)</option>
+                  </optgroup>
+
+                  <optgroup label="🅰️ 英文翻譯 (English Translation)">
+                    <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great things ahead. (Ling)</option>
+                    <option value="Many good things are waiting in the future.">Many good things are waiting in the future. (Ling)</option>
+                    <option value="Don't be afraid, just keep moving forward.">Don't be afraid, just keep moving forward. (Ling)</option>
+                    <option value="No matter what happens, keep fighting and never give up.">No matter what happens, keep fighting and never give up. (Ling)</option>
+                    <option value="To win the race, we must not peek sideways.">To win the race, we must not peek sideways. (Ling)</option>
+                    <option value="Don't forget to thank yourself for daring to step through fear.">Don't forget to thank yourself for daring to step through fear. (Ling)</option>
+                    <option value="Life goes on. Therefore, you need to stay strong like this.">Life goes on. Therefore, you need to stay strong like this. (Orm)</option>
+                    <option value="Some people come into your life and become someone important.">Some people come into your life and become someone important. (Orm)</option>
+                    <option value="On the day we were almost completely exhausted, we were still each other's safe haven.">On the day we were almost completely exhausted, we were still each other's safe haven. (Orm)</option>
+                    <option value="We shouldn't keep anything negative in our hearts.">We shouldn't keep anything negative in our hearts. (Orm)</option>
+                    <option value="May everyone love and be very kind to themselves.">May everyone love and be very kind to themselves. (Orm)</option>
+                    <option value="Every change makes us grow one step further.">Every change makes us grow one step further. (Orm)</option>
+                    <option value="You have no right!">You have no right! (Orm)</option>
+                    <option value="I have the right now!">I have the right now! (Ling)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div style="display: flex; gap: 6px; margin-top: 10px;">
+                <button class="btn btn-sm btn-outline" id="applyInspirationalQuoteBtn">隨機更換</button>
+                <button class="btn btn-sm btn-outline" id="clearQuoteBtn">清空文字</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cover Setting Fields -->
+          <div id="coverEditFields" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" for="coverTitleInput">
+                <span>封面主標題</span>
+              </label>
+              <input type="text" class="form-control" id="coverTitleInput" value="2027 MEMORIES">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="coverSubtitleInput">
+                <span>封面副標題</span>
+              </label>
+              <input type="text" class="form-control" id="coverSubtitleInput" value="Jao Kwam Rak">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="coverHeroMonthSelect">
+                <span>選擇封面主視覺展示月份</span>
+              </label>
+              <select class="form-control" id="coverHeroMonthSelect">
+                <option value="0">一月 (January)</option>
+                <option value="1">二月 (February)</option>
+                <option value="2">三月 (March)</option>
+                <option value="3">四月 (April)</option>
+                <option value="4" selected>五月 (May)</option>
+                <option value="5">六月 (June)</option>
+                <option value="6">七月 (July)</option>
+                <option value="7">八月 (August)</option>
+                <option value="8">九月 (September)</option>
+                <option value="9">十月 (October)</option>
+                <option value="10">十一月 (November)</option>
+                <option value="11">十二月 (December)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="coverFooterInput">
+                <span>封面頁尾簽名標誌</span>
+              </label>
+              <input type="text" class="form-control" id="coverFooterInput" value="DESIGNED WITH HEART · 2027 CALENDAR COLLECTION">
+            </div>
+          </div>
+
+          <!-- Custom Memorial Days Manager -->
+          <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <label class="form-label" for="newMemorialMonth">
+              <span>自訂紀念日</span>
+            </label>
+            
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+              <select class="form-control" id="newMemorialMonth" style="flex: 1;" aria-label="選擇紀念月份">
+                <option value="1">1月</option>
+                <option value="2">2月</option>
+                <option value="3">3月</option>
+                <option value="4">4月</option>
+                <option value="5" selected>5月</option>
+                <option value="6">6月</option>
+                <option value="7">7月</option>
+                <option value="8">8月</option>
+                <option value="9">9月</option>
+                <option value="10">10月</option>
+                <option value="11">11月</option>
+                <option value="12">12月</option>
+              </select>
+              <select class="form-control" id="newMemorialDay" style="flex: 1;" aria-label="選擇紀念日期"></select>
+            </div>
+
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+              <input type="text" class="form-control" id="newMemorialLabel" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="6" aria-label="輸入紀念日名稱">
+              <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" aria-label="輸入紀念日Emoji">
+            </div>
+
+            <div id="quickEmojiContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; background: #f8fafc; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);"></div>
+
+            <button class="btn btn-primary btn-sm" id="addMemorialBtn" style="width: 100%; margin-bottom: 12px;">
+              ＋ 新增此紀念日
+            </button>
+
+            <!-- Custom Memorial List -->
+            <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #f8fafc;">
+              <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">尚未新增自訂紀念日</div>
+            </div>
+          </div>
+
+          <!-- Section E: Custom Stickers -->
+          <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <label class="form-label" for="stickerInput">
+              <span>自訂貼圖</span>
+              <span class="form-hint">上傳手繪、Emoji 或裝飾圖</span>
+            </label>
+            
+            <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px;">
+              <input type="file" id="stickerInput" accept="image/*" multiple>
+              <div class="upload-box-icon">✨</div>
+              <div class="upload-box-title">點擊上傳貼圖圖片</div>
+              <div class="upload-box-hint">支援 PNG, JPG (多選上傳)</div>
+            </div>
+
+            <!-- Active Sticker Controls -->
+            <div id="activeStickerControls" style="display: none; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
+              <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
+                <span>調整貼圖</span>
+                <div style="display: flex; gap: 4px;">
+                  <button class="btn btn-sm btn-outline" id="resetStickerBtn" style="padding: 1px 6px; font-size: 10px;">回復</button>
+                  <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" style="padding: 1px 6px; font-size: 10px;">複製</button>
+                  <button class="btn btn-sm btn-outline" id="deleteStickerBtn" style="padding: 1px 6px; font-size: 10px; color: var(--
