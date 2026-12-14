@@ -1767,10 +1767,10 @@ textarea.form-control {
 }
 .polaroid-washi-tape {
   position: absolute;
-  top: -10px;
+  top: -11px;
   left: 50%;
   width: 72px;
-  height: 20px;
+  height: 22px;
   background: var(--theme-tape);
   transform: translateX(-50%) rotate(-10deg);
   border-radius: 1px;

@@ -1296,7 +1296,7 @@ function trackAppEvent(eventName, params = {}) {}
 
         // Translucent Washi Tape pinned across top center of the Polaroid card
         const tapeW = mm2px(isLandscape ? 20 : 19);
-        const tapeH = mm2px(5.2);
+        const tapeH = mm2px(5.7);
         ctx.save();
         ctx.translate(0, localY);
         ctx.rotate((-10 * Math.PI) / 180);
