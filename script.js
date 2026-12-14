@@ -3839,6 +3839,13 @@ function trackAppEvent(eventName, params = {}) {}
       title: '🖨️ 步驟 3：下載 PDF',
       body: '',
       position: 'bottom'
+    },
+    {
+      elementId: 'quickPdfBtn',
+      targetSelector: '#quickPdfBtn',
+      title: '⚡ 給你圖，快點做',
+      body: '直接選取 12 張照片，套用預設規格一鍵產生純圖 PDF（不含封面文字與每月語錄）！',
+      position: 'bottom'
     }
   ];
 
