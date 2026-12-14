@@ -1,6 +1,3 @@
-// 封裝安全自訂事件空追蹤，防止 ReferenceError
-function trackAppEvent(eventName, params = {}) {}
-
 (() => {
   'use strict';
 
@@ -112,7 +109,6 @@ function trackAppEvent(eventName, params = {}) {}
     coverSubtitleInput: document.getElementById('coverSubtitleInput'),
     coverFooterInput: document.getElementById('coverFooterInput'),
     coverHeroMonthSelect: document.getElementById('coverHeroMonthSelect'),
-    quoteSectionHeader: document.getElementById('quoteSectionHeader'),
     currentSizeBadge: document.getElementById('currentSizeBadge'),
     previewViewport: document.getElementById('previewViewport'),
     zoomPercentBadge: document.getElementById('zoomPercentBadge'),
@@ -313,18 +309,17 @@ function trackAppEvent(eventName, params = {}) {}
         secondary: hexToRgba(primary, 0.08),
         border: hexToRgba(primary, 0.15),
         holiday: '#ef4444',
-        saturday: '#ef4444',
         paper: bg.toLowerCase() === '#ffffff' ? '#f2f1ed' : bg,
         tape: hexToRgba(primary, 0.34)
       };
     }
     const themes = {
-      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#dc2626', paper: '#f4ebe0', tape: 'rgba(231, 159, 130, 0.58)' },
-      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#e11d48', paper: '#f2f1ed', tape: 'rgba(212, 196, 172, 0.74)' },
-      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#d94848', paper: '#e8f0eb', tape: 'rgba(141, 184, 160, 0.58)' },
-      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#e11d48', paper: '#f9eaf0', tape: 'rgba(235, 168, 196, 0.62)' },
-      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#ef4444', paper: '#e6eff4', tape: 'rgba(138, 183, 210, 0.58)' },
-      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#ef4444', paper: '#efe6fa', tape: 'rgba(186, 152, 224, 0.60)' }
+      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', paper: '#f4ebe0', tape: 'rgba(231, 159, 130, 0.58)' },
+      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', paper: '#f2f1ed', tape: 'rgba(212, 196, 172, 0.74)' },
+      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', paper: '#e8f0eb', tape: 'rgba(141, 184, 160, 0.58)' },
+      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', paper: '#f9eaf0', tape: 'rgba(235, 168, 196, 0.62)' },
+      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', paper: '#e6eff4', tape: 'rgba(138, 183, 210, 0.58)' },
+      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', paper: '#efe6fa', tape: 'rgba(186, 152, 224, 0.60)' }
     };
     return themes[themeName] || themes.minimal;
   }
@@ -768,14 +763,13 @@ function trackAppEvent(eventName, params = {}) {}
       document.documentElement.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
       document.documentElement.style.setProperty('--theme-holiday', '#ef4444');
-      document.documentElement.style.setProperty('--theme-saturday', '#ef4444');
       document.documentElement.style.setProperty('--theme-holiday-bg', 'rgba(239, 68, 68, 0.07)');
       document.documentElement.style.setProperty('--theme-glass', hexToRgba(bgColor, 0.84));
       document.documentElement.style.setProperty('--theme-paper', bgColor.toLowerCase() === '#ffffff' ? '#f2f1ed' : bgColor);
       document.documentElement.style.setProperty('--theme-tape', hexToRgba(primaryColor, 0.34));
     } else {
       customColorPanel.style.display = 'none';
-      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday', '--theme-saturday', '--theme-holiday-bg', '--theme-glass', '--theme-paper', '--theme-tape'].forEach(prop => {
+      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday', '--theme-holiday-bg', '--theme-glass', '--theme-paper', '--theme-tape'].forEach(prop => {
         document.documentElement.style.removeProperty(prop);
       });
     }
@@ -1777,42 +1771,6 @@ function trackAppEvent(eventName, params = {}) {}
       await this.drawPageStickers(ctx, monthNum, widthPx, heightPx, spec, srcState.stickers);
 
       return canvas;
-    },
-
-    drawBleedGuide(ctx, widthPx, heightPx, size = state.size) {
-      ctx.save();
-      // 2mm bleed cut line
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
-      ctx.lineWidth = mm2px(0.4);
-      ctx.setLineDash([mm2px(1.5), mm2px(1.5)]);
-      ctx.strokeRect(mm2px(2), mm2px(2), widthPx - mm2px(4), heightPx - mm2px(4));
-      ctx.setLineDash([]);
-
-      // C5: 明信片（不裝訂）僅繪製 2mm 出血框，不加 1.5cm 線圈打孔遮擋區
-      if (size !== 'postcard') {
-        const punchH = mm2px(15);
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.04)';
-        ctx.fillRect(0, 0, widthPx, punchH);
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
-        ctx.lineWidth = mm2px(0.3);
-        ctx.setLineDash([mm2px(1.5), mm2px(1.5)]);
-        ctx.beginPath();
-        ctx.moveTo(0, punchH);
-        ctx.lineTo(widthPx, punchH);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#ef4444';
-        ctx.font = `700 ${mm2px(2.2)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText('◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   線圈裝訂孔安全區 (長邊/短邊預留 1.5cm)', widthPx / 2, punchH / 2 + mm2px(1));
-      } else {
-        ctx.fillStyle = '#ef4444';
-        ctx.font = `600 ${mm2px(2.0)}px sans-serif`;
-        ctx.textAlign = 'right';
-        ctx.fillText('✂️ 2mm 出血裁切安全引導', widthPx - mm2px(3.5), heightPx - mm2px(3.2));
-      }
-      ctx.restore();
     },
 
     async drawPageStickers(ctx, pageIndex, widthPx, heightPx, spec, stickersList = state.stickers) {
@@ -3548,20 +3506,27 @@ function trackAppEvent(eventName, params = {}) {}
     pdfDpiCheckBanner.textContent = `⚠️ 畫質健檢：${parts.join('；')}（仍可直接下載）`;
   }
 
-  document.getElementById('exportPdfBtn').addEventListener('click', () => {
-    pdfModal.classList.add('open');
-    refreshPdfDpiAuditBanner();
-  });
-  document.getElementById('closeModalBtn').addEventListener('click', () => {
-    pdfModal.classList.remove('open');
-  });
+  const exportPdfBtnEl = document.getElementById('exportPdfBtn');
+  if (exportPdfBtnEl) {
+    exportPdfBtnEl.addEventListener('click', () => {
+      if (pdfModal) pdfModal.classList.add('open');
+      refreshPdfDpiAuditBanner();
+    });
+  }
+  const closeModalBtnEl = document.getElementById('closeModalBtn');
+  if (closeModalBtnEl) {
+    closeModalBtnEl.addEventListener('click', () => {
+      if (pdfModal) pdfModal.classList.remove('open');
+    });
+  }
   if (pdfModal) {
     pdfModal.addEventListener('click', (e) => {
       if (e.target === pdfModal) pdfModal.classList.remove('open');
     });
   }
 
-  document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
+  const downloadPdfDirectBtnEl = document.getElementById('downloadPdfDirectBtn');
+  if (downloadPdfDirectBtnEl) downloadPdfDirectBtnEl.addEventListener('click', async () => {
     const qualityMode = getSelectedPdfQualityMode();
     const isLossless = qualityMode === 'lossless';
     pdfModal.classList.remove('open');
@@ -3662,13 +3627,14 @@ function trackAppEvent(eventName, params = {}) {}
     }
   }
 
-  document.getElementById('stickerInput').addEventListener('change', (e) => {
+  const stickerInputEl = document.getElementById('stickerInput');
+  if (stickerInputEl) stickerInputEl.addEventListener('change', (e) => {
     const allFiles = Array.from(e.target.files || []);
     if (allFiles.length === 0) return;
-    e.target.value = ''; // 允許刪除後重新上傳同一張貼圖
 
     const files = allFiles.filter(isSupportedImageFile);
     if (files.length === 0) {
+      e.target.value = '';
       showToast('⚠️ 請選擇 PNG、JPG、WebP 或 GIF 貼圖檔案（不支援 SVG）！');
       return;
     }
@@ -3676,10 +3642,13 @@ function trackAppEvent(eventName, params = {}) {}
     let finishedCount = 0;
     let addedCount = 0;
     const finalizeIfDone = () => {
-      if (finishedCount === files.length && addedCount > 0) {
-        renderApp();
-        showToast("🎉 已成功上傳自訂貼圖！");
-        triggerAutoSave();
+      if (finishedCount === files.length) {
+        e.target.value = ''; // 全部讀取完成後再清空，允許刪除後重新上傳同一張貼圖
+        if (addedCount > 0) {
+          renderApp();
+          showToast("🎉 已成功上傳自訂貼圖！");
+          triggerAutoSave();
+        }
       }
     };
 
@@ -4124,6 +4093,11 @@ function trackAppEvent(eventName, params = {}) {}
             document.getElementById('singlePageViewBtn').classList.add('active');
             document.getElementById('allPagesViewBtn').classList.remove('active');
           }
+          // 確保左側分頁切回「圖文設定」，直接看到對應月份的相片／語錄編輯區
+          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-tab') === 'tab-monthly'));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-monthly'));
+          const sidebarContentEl = document.querySelector('.sidebar-content');
+          if (sidebarContentEl) sidebarContentEl.scrollTop = 0;
           renderApp();
           showToast(`✏️ 已跳轉至 ${targetIndex + 1} 月編輯畫布！`);
           return;
@@ -4692,8 +4666,6 @@ function trackAppEvent(eventName, params = {}) {}
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
-        localStorage.removeItem('JKR_HAS_AUTOSAVE');
-        localStorage.removeItem('JKR_LAST_SAVE_TIME');
       } catch (e) {}
 
       syncFormInputsFromState();

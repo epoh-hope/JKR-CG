@@ -32,10 +32,10 @@
   <!-- Google Fonts: 免費字型選擇（含泰文語錄支援 Noto Sans Thai） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261214a">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -128,7 +128,7 @@
       <div class="sidebar-content">
         <!-- Tab 1: Monthly Photo & Quote Editor -->
         <div class="tab-pane active" id="tab-monthly">
-          <div id="monthEditFields" style="display: block;">
+          <div id="monthEditFields" style="display: none;">
             <div class="form-group">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
                 <span class="form-label" style="margin-bottom: 0;">
@@ -246,7 +246,7 @@
           </div>
 
           <!-- Cover Setting Fields -->
-          <div id="coverEditFields" style="display: none;">
+          <div id="coverEditFields" style="display: block;">
             <div class="form-group">
               <label class="form-label" for="coverTitleInput">
                 <span>封面主標題</span>
@@ -1036,6 +1036,6 @@
     </div>
   </div>
 
-  <script defer src="script.js"></script>
+  <script defer src="script.js?v=20261214a"></script>
 </body>
 </html>
