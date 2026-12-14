@@ -313,18 +313,18 @@ function trackAppEvent(eventName, params = {}) {}
         secondary: hexToRgba(primary, 0.08),
         border: hexToRgba(primary, 0.15),
         holiday: '#ef4444',
-        saturday: primary,
+        saturday: '#ef4444',
         paper: bg.toLowerCase() === '#ffffff' ? '#f2f1ed' : bg,
         tape: hexToRgba(primary, 0.34)
       };
     }
     const themes = {
-      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#b45309', paper: '#f4ebe0', tape: 'rgba(231, 159, 130, 0.58)' },
-      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#3b82f6', paper: '#f2f1ed', tape: 'rgba(212, 196, 172, 0.74)' },
-      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#2d6a4f', paper: '#e8f0eb', tape: 'rgba(141, 184, 160, 0.58)' },
-      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#9d174d', paper: '#f9eaf0', tape: 'rgba(235, 168, 196, 0.62)' },
-      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#0284c7', paper: '#e6eff4', tape: 'rgba(138, 183, 210, 0.58)' },
-      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#663399', paper: '#efe6fa', tape: 'rgba(186, 152, 224, 0.60)' }
+      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#dc2626', paper: '#f4ebe0', tape: 'rgba(231, 159, 130, 0.58)' },
+      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#e11d48', paper: '#f2f1ed', tape: 'rgba(212, 196, 172, 0.74)' },
+      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#d94848', paper: '#e8f0eb', tape: 'rgba(141, 184, 160, 0.58)' },
+      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#e11d48', paper: '#f9eaf0', tape: 'rgba(235, 168, 196, 0.62)' },
+      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#ef4444', paper: '#e6eff4', tape: 'rgba(138, 183, 210, 0.58)' },
+      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#ef4444', paper: '#efe6fa', tape: 'rgba(186, 152, 224, 0.60)' }
     };
     return themes[themeName] || themes.minimal;
   }
@@ -768,7 +768,7 @@ function trackAppEvent(eventName, params = {}) {}
       document.documentElement.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
       document.documentElement.style.setProperty('--theme-holiday', '#ef4444');
-      document.documentElement.style.setProperty('--theme-saturday', primaryColor);
+      document.documentElement.style.setProperty('--theme-saturday', '#ef4444');
       document.documentElement.style.setProperty('--theme-holiday-bg', 'rgba(239, 68, 68, 0.07)');
       document.documentElement.style.setProperty('--theme-glass', hexToRgba(bgColor, 0.84));
       document.documentElement.style.setProperty('--theme-paper', bgColor.toLowerCase() === '#ffffff' ? '#f2f1ed' : bgColor);
@@ -1112,7 +1112,7 @@ function trackAppEvent(eventName, params = {}) {}
       const filmH = heightPx * (hideEditableCoverText ? 0.23 : 0.22);
       const heroH = hideEditableCoverText
         ? (heightPx - margin * 2 - filmGap - filmH)
-        : (heightPx * 0.63);
+        : (heightPx * 0.64);
       const heroX = margin;
       const heroY = margin;
 
@@ -1231,9 +1231,9 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.textAlign = 'left';
       }
 
-      // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled)
+      // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled; 頁尾佔據高度降低約 10%)
       if (!hideEditableCoverText) {
-        const footerY = filmY + filmH + mm2px(3);
+        const footerY = filmY + filmH + mm2px(2.6);
         ctx.strokeStyle = theme.border;
         ctx.lineWidth = mm2px(0.3);
         ctx.beginPath();
@@ -1241,13 +1241,13 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.lineTo(heroX + heroW, footerY);
         ctx.stroke();
 
-        ctx.font = `500 ${mm2px(2.6)}px ${fontStack}`;
+        ctx.font = `500 ${mm2px(2.45)}px ${fontStack}`;
         ctx.fillStyle = theme.text;
         ctx.globalAlpha = 0.7;
         ctx.textAlign = 'center';
         const rawFooter = srcState.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION';
         const footerLines = measureWrappedLines(ctx, rawFooter, heroW - mm2px(2), 1);
-        ctx.fillText(footerLines[0] || rawFooter, widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(1));
+        ctx.fillText(footerLines[0] || rawFooter, widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(0.85));
         ctx.globalAlpha = 1.0;
         ctx.textAlign = 'left';
       }
@@ -1630,19 +1630,18 @@ function trackAppEvent(eventName, params = {}) {}
         }
       }
 
-      // Weekdays Header Row (L5: 週日假日紅、週六柔和次色)
+      // Weekdays Header Row (週六、週日統一採用假日紅)
       const isWeekStartSun = (srcState.weekStart === 'sun');
       const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
       const colW = contentW / 7;
       const weekdayH = mm2px(isLandscape ? 3.2 : 3.6);
-      const saturdayColor = theme.saturday || theme.accent;
 
       ctx.font = `700 ${mm2px(isNarrowSplit ? 2.2 : 2.4)}px ${fontStack}`;
       ctx.textAlign = 'center';
       weekdays.forEach((wd, i) => {
         const isSun = isWeekStartSun ? (i === 0) : (i === 6);
         const isSat = isWeekStartSun ? (i === 6) : (i === 5);
-        ctx.fillStyle = isSun ? theme.holiday : (isSat ? saturdayColor : theme.text);
+        ctx.fillStyle = (isSun || isSat) ? theme.holiday : theme.text;
         ctx.fillText(wd, contentX + i * colW + colW / 2, curY + weekdayH * 0.78);
       });
       ctx.textAlign = 'left';
@@ -1708,11 +1707,10 @@ function trackAppEvent(eventName, params = {}) {}
           ctx.fill();
         }
 
-        // L5: 三層色彩分級（週日/國定假日紅、週六次強調色、平日深色）
-        const isRedDay = cell.isNationalHoliday || cell.isSunday;
-        const isSatDay = !isRedDay && cell.isSaturday;
+        // 週六、週日與國定假日統一採用假日紅，平日深色
+        const isRedDay = cell.isNationalHoliday || cell.isSunday || cell.isSaturday;
         ctx.font = `700 ${dateFontPx}px ${fontStack}`;
-        ctx.fillStyle = isRedDay ? theme.holiday : (isSatDay ? saturdayColor : theme.text);
+        ctx.fillStyle = isRedDay ? theme.holiday : theme.text;
         ctx.textAlign = 'center';
         ctx.fillText(String(cell.day), centerX, dateNumY);
 

@@ -24,7 +24,7 @@
   --theme-secondary: #f1f5f9;
   --theme-border: #e2e8f0;
   --theme-holiday: #ef4444;
-  --theme-saturday: #3b82f6;
+  --theme-saturday: #ef4444;
   --theme-holiday-bg: rgba(239, 68, 68, 0.07);
   --theme-glass: rgba(255, 255, 255, 0.82);
   --theme-paper: #f2f1ed;
@@ -39,7 +39,7 @@ body[data-theme="warm"] {
   --theme-secondary: #fdf0ed;
   --theme-border: #eedfc7;
   --theme-holiday: #dc2626;
-  --theme-saturday: #b45309;
+  --theme-saturday: #dc2626;
   --theme-holiday-bg: rgba(220, 38, 38, 0.08);
   --theme-glass: rgba(253, 251, 247, 0.84);
   --theme-paper: #f4ebe0;
@@ -52,7 +52,7 @@ body[data-theme="minimal"] {
   --theme-secondary: #f4f4f5;
   --theme-border: #e4e4e7;
   --theme-holiday: #e11d48;
-  --theme-saturday: #3b82f6;
+  --theme-saturday: #e11d48;
   --theme-holiday-bg: rgba(225, 29, 72, 0.07);
   --theme-glass: rgba(255, 255, 255, 0.82);
   --theme-paper: #f2f1ed;
@@ -65,7 +65,7 @@ body[data-theme="sage"] {
   --theme-secondary: #e8f1ec;
   --theme-border: #d2e3d9;
   --theme-holiday: #d94848;
-  --theme-saturday: #2d6a4f;
+  --theme-saturday: #d94848;
   --theme-holiday-bg: rgba(217, 72, 72, 0.08);
   --theme-glass: rgba(247, 250, 248, 0.84);
   --theme-paper: #e8f0eb;
@@ -78,7 +78,7 @@ body[data-theme="rose"] {
   --theme-secondary: #fdf2f4;
   --theme-border: #fbcfe8;
   --theme-holiday: #e11d48;
-  --theme-saturday: #9d174d;
+  --theme-saturday: #e11d48;
   --theme-holiday-bg: rgba(225, 29, 72, 0.07);
   --theme-glass: rgba(255, 249, 250, 0.84);
   --theme-paper: #f9eaf0;
@@ -91,7 +91,7 @@ body[data-theme="navy"] {
   --theme-secondary: #e1ecf0;
   --theme-border: #cbdce3;
   --theme-holiday: #ef4444;
-  --theme-saturday: #0284c7;
+  --theme-saturday: #ef4444;
   --theme-holiday-bg: rgba(239, 68, 68, 0.07);
   --theme-glass: rgba(244, 248, 250, 0.84);
   --theme-paper: #e6eff4;
@@ -104,7 +104,7 @@ body[data-theme="purple"] {
   --theme-secondary: #f3e8ff;
   --theme-border: #e9d5ff;
   --theme-holiday: #ef4444;
-  --theme-saturday: #663399;
+  --theme-saturday: #ef4444;
   --theme-holiday-bg: rgba(239, 68, 68, 0.07);
   --theme-glass: rgba(250, 245, 255, 0.84);
   --theme-paper: #efe6fa;
@@ -1098,12 +1098,9 @@ textarea.form-control {
   font-size: 9px;
 }
 .cal-weekday.is-weekend,
-.cal-weekday.is-sunday {
-  color: var(--theme-holiday);
-  opacity: 0.92;
-}
+.cal-weekday.is-sunday,
 .cal-weekday.is-saturday {
-  color: var(--theme-saturday);
+  color: var(--theme-holiday);
   opacity: 0.92;
 }
 
@@ -1169,12 +1166,9 @@ textarea.form-control {
   font-weight: 500;
 }
 .cal-day-cell.is-sunday .cal-day-num,
+.cal-day-cell.is-saturday .cal-day-num,
 .cal-day-cell.is-holiday .cal-day-num {
   color: var(--theme-holiday) !important;
-  font-weight: 700 !important;
-}
-.cal-day-cell.is-saturday:not(.is-holiday) .cal-day-num {
-  color: var(--theme-saturday) !important;
   font-weight: 700 !important;
 }
 .cal-day-cell.is-memorial .cal-day-num {
@@ -1322,7 +1316,7 @@ textarea.form-control {
   grid-template-columns: repeat(12, 1fr);
   gap: 5px;
   height: 90px;
-  margin: 12px 0 10px;
+  margin: 12px 0 9px;
   padding: 6px;
   border-radius: var(--radius-md);
   background: var(--theme-secondary);
@@ -1333,7 +1327,7 @@ textarea.form-control {
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, 1fr);
   height: 126px;
-  margin: 10px 0 8px;
+  margin: 10px 0 7px;
   gap: 5px;
   padding: 6px;
 }
@@ -1341,7 +1335,7 @@ textarea.form-control {
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, 1fr);
   height: 120px;
-  margin: 8px 0 6px;
+  margin: 8px 0 5px;
   gap: 4px;
   padding: 5px;
 }
@@ -1427,12 +1421,13 @@ textarea.form-control {
 
 .cover-footer {
   border-top: 1px solid var(--theme-border);
-  padding-top: 8px;
+  padding-top: 7px;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.4;
   color: var(--theme-text);
   opacity: 0.7;
   flex-shrink: 0;
