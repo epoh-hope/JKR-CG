@@ -1145,7 +1145,7 @@ textarea.form-control {
   background-color: var(--theme-holiday-bg);
 }
 .cal-day-cell.is-memorial {
-  background-color: var(--theme-secondary);
+  background-color: transparent;
 }
 .cal-day-num {
   font-size: 12px;

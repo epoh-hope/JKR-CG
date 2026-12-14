@@ -1691,11 +1691,11 @@ function trackAppEvent(eventName, params = {}) {}
           return;
         }
 
-        // L5: 國定假日與自訂紀念日淡色圓角膠囊底色
-        if (cell.isNationalHoliday || cell.isPersonalMemorial) {
+        // L5: 僅國定放假日顯示淡色圓角膠囊底色（非放假日的一般紀念日不加底色）
+        if (cell.isNationalHoliday) {
           const pillInsetX = mm2px(0.45);
           const pillInsetY = mm2px(0.3);
-          ctx.fillStyle = cell.isNationalHoliday ? hexToRgba(theme.holiday, 0.08) : theme.secondary;
+          ctx.fillStyle = hexToRgba(theme.holiday, 0.08);
           ctx.beginPath();
           drawRoundRect(
             ctx,
