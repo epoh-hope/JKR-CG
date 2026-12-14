@@ -61,8 +61,8 @@
   <div class="app-workspace">
     <!-- Left Sidebar: Settings & Month Customization -->
     <aside class="app-sidebar">
-      <div class="sidebar-month-selector" style="padding: 18px 18px 0 18px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
-        <div class="form-group" style="margin-bottom: 12px;">
+      <div class="sidebar-month-selector" style="padding: 12px 16px 0 16px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
+        <div class="form-group" style="margin-bottom: 10px;">
           <div class="month-selector-header">
             <label class="form-label" for="monthPillsSelect" style="margin-bottom: 0;">
               <span>選擇編輯月份</span>
@@ -272,7 +272,7 @@
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
               <input type="checkbox" id="jkrMemorialsCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
               <label for="jkrMemorialsCheckbox" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
-                顯示 JKR 專屬紀念日（每月 7 號 ⭐、生日、官方紀念日）
+                顯示 JKR 專屬紀念日（每月 7 號 、生日、官方紀念日）
               </label>
             </div>
             
@@ -409,24 +409,58 @@
               <span>版型範本</span>
             </label>
             <div style="display: flex; flex-direction: column; gap: 6px;" id="layoutSelector">
-              <div class="font-card active" data-layout="classic" style="padding: 10px 12px;">
-                <div>
+              <div class="font-card layout-option-card active" data-layout="classic">
+                <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
+                  <rect x="2.5" y="2.5" width="25" height="16.5" rx="1.5" fill="currentColor" fill-opacity="0.22"/>
+                  <circle cx="9" cy="8.5" r="2" fill="currentColor" fill-opacity="0.45"/>
+                  <path d="M4 17.5L11.5 11.5L17 15.5L21 12.5L26 17.5H4Z" fill="currentColor" fill-opacity="0.35"/>
+                  <rect x="4" y="21.5" width="9" height="2" rx="1" fill="currentColor" fill-opacity="0.7"/>
+                  <rect x="21" y="21.5" width="5" height="2" rx="1" fill="currentColor" fill-opacity="0.35"/>
+                  <line x1="4" y1="26" x2="26" y2="26" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2 2"/>
+                  <line x1="4" y1="29.5" x2="26" y2="29.5" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2 2"/>
+                  <line x1="4" y1="33" x2="26" y2="33" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2 2"/>
+                </svg>
+                <div class="layout-card-info">
                   <div class="font-card-title">版型 A：經典上圖下曆 (Classic)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">上方滿版寫真，下方清爽大圖片網格</div>
+                  <div class="font-card-sample" style="font-size: 11px;">上方滿版寫真，下方清爽大日期網格</div>
                 </div>
               </div>
               
-              <div class="font-card" data-layout="split" style="padding: 10px 12px;">
-                <div>
+              <div class="font-card layout-option-card" data-layout="split">
+                <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
+                  <rect x="2.5" y="2.5" width="11.5" height="33" rx="1.5" fill="currentColor" fill-opacity="0.22"/>
+                  <circle cx="6.5" cy="12" r="1.8" fill="currentColor" fill-opacity="0.45"/>
+                  <path d="M3.2 26L7.5 19.5L10.5 22.5L13.3 20V34.5H3.2V26Z" fill="currentColor" fill-opacity="0.35"/>
+                  <rect x="16" y="7" width="6" height="2.2" rx="1" fill="currentColor" fill-opacity="0.7"/>
+                  <line x1="16" y1="12.5" x2="26.5" y2="12.5" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="1.8 1.6"/>
+                  <line x1="16" y1="16" x2="26.5" y2="16" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="1.8 1.6"/>
+                  <line x1="16" y1="19.5" x2="26.5" y2="19.5" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2" stroke-dasharray="1.8 1.6"/>
+                  <line x1="16" y1="26" x2="26.5" y2="26" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
+                  <line x1="16" y1="29.5" x2="26.5" y2="29.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
+                  <line x1="16" y1="33" x2="26.5" y2="33" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
+                </svg>
+                <div class="layout-card-info">
                   <div class="font-card-title">版型 B：左右雙拼記事 (Split)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">左置滿高寫真，右置日曆記事欄</div>
+                  <div class="font-card-sample" style="font-size: 11px;">左置滿高寫真，右置日曆與記事欄</div>
                 </div>
               </div>
 
-              <div class="font-card" data-layout="full" style="padding: 10px 12px;">
-                <div>
+              <div class="font-card layout-option-card" data-layout="full">
+                <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
+                  <rect x="2" y="2" width="26" height="34" rx="2" fill="currentColor" fill-opacity="0.22"/>
+                  <circle cx="9.5" cy="8.5" r="2.1" fill="currentColor" fill-opacity="0.45"/>
+                  <path d="M2.5 22L11 13L18 19L23 14.5L27.5 19.5V35.5H2.5V22Z" fill="currentColor" fill-opacity="0.32"/>
+                  <rect x="4" y="19.5" width="22" height="14.5" rx="2.5" fill="white" fill-opacity="0.88" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
+                  <rect x="6.5" y="22" width="7" height="1.8" rx="0.9" fill="currentColor" fill-opacity="0.7"/>
+                  <line x1="6.5" y1="26.5" x2="23.5" y2="26.5" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.1" stroke-dasharray="1.8 1.6"/>
+                  <line x1="6.5" y1="30.2" x2="23.5" y2="30.2" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.1" stroke-dasharray="1.8 1.6"/>
+                </svg>
+                <div class="layout-card-info">
                   <div class="font-card-title">版型 C：全幅滿版圖片 (Glassmorphism)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">全幅圖片底座，下疊半透明毛玻璃日曆格</div>
+                  <div class="font-card-sample" style="font-size: 11px;">全幅圖片底座，懸浮圓角毛玻璃日曆卡</div>
                 </div>
               </div>
             </div>
@@ -592,23 +626,27 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Reset Project Button -->
-      <div style="padding: 18px; border-top: 1px solid var(--border); background: #f8fafc; flex-shrink: 0; margin-top: auto;">
-        <button class="btn btn-outline" id="resetProjectBtn" style="width: 100%; color: #dc2626; border-color: rgba(220, 38, 38, 0.15); background: white; font-size: 13px; font-weight: 500;" title="重設所有自訂相片、文字與紀念日設定">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>重新開始 (重置所有變動)</span>
-        </button>
+        <!-- Reset Project Button (Scrolled at bottom of sidebar to maximize viewport height) -->
+        <div class="sidebar-reset-section">
+          <button class="btn btn-outline" id="resetProjectBtn" style="width: 100%; color: #dc2626; border-color: rgba(220, 38, 38, 0.15); background: white; font-size: 13px; font-weight: 500;" title="重設所有自訂相片、文字與紀念日設定">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>重新開始 (重置所有變動)</span>
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- Right Preview Stage -->
-    <main class="app-preview-pane">
+    <main class="app-preview-pane" id="appPreviewPane">
       <div class="preview-toolbar">
         <div class="view-mode-toggle">
-          <button class="view-btn active" id="singlePageViewBtn">單頁檢視</button>
-          <button class="view-btn" id="allPagesViewBtn">全年預覽 (13 頁)</button>
+          <button class="view-btn active" id="singlePageViewBtn">
+            <span class="label-full">單頁檢視</span><span class="label-short">單頁</span>
+          </button>
+          <button class="view-btn" id="allPagesViewBtn">
+            <span class="label-full">全年預覽 (13 頁)</span><span class="label-short">13 頁</span>
+          </button>
         </div>
 
         <!-- Zoom Controller -->
@@ -624,16 +662,18 @@
 
         <div class="toolbar-right-group">
           <div class="page-nav-controls" id="pageNavControls">
-            <button class="btn btn-outline btn-sm" id="prevPageBtn">
+            <button class="btn btn-outline btn-sm" id="prevPageBtn" aria-label="上一頁">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
-              上一頁
+              <span class="nav-btn-label">上一頁</span>
             </button>
             <div class="page-indicator" id="pageIndicator">1 月 / 12 月</div>
-            <button class="btn btn-outline btn-sm" id="nextPageBtn">
-              下一頁
+            <button class="btn btn-outline btn-sm" id="nextPageBtn" aria-label="下一頁">
+              <span class="nav-btn-label">下一頁</span>
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
+          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewExpandBtn" title="放大 / 恢復預覽高度" aria-label="放大或恢復預覽高度">⤢</button>
+          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewToggleBtn" title="收合 / 展開預覽畫面" aria-label="收合或展開預覽畫面">收合</button>
           <button type="button" class="tour-help-btn" id="replayTourBtn" title="重新觀看使用教學" aria-label="重新觀看使用教學">?</button>
         </div>
       </div>

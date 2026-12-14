@@ -228,16 +228,17 @@ function trackAppEvent(eventName, params = {}) {}
         accent: primary,
         secondary: hexToRgba(primary, 0.08),
         border: hexToRgba(primary, 0.15),
-        holiday: '#ef4444'
+        holiday: '#ef4444',
+        saturday: primary
       };
     }
     const themes = {
-      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626' },
-      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48' },
-      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848' },
-      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48' },
-      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444' },
-      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444' }
+      warm: { bg: '#fdfbf7', text: '#2d261e', accent: '#e76f51', secondary: '#fdf0ed', border: '#eedfc7', holiday: '#dc2626', saturday: '#b45309' },
+      minimal: { bg: '#ffffff', text: '#09090b', accent: '#18181b', secondary: '#f4f4f5', border: '#e4e4e7', holiday: '#e11d48', saturday: '#3b82f6' },
+      sage: { bg: '#f7faf8', text: '#1f3026', accent: '#2d6a4f', secondary: '#e8f1ec', border: '#d2e3d9', holiday: '#d94848', saturday: '#2d6a4f' },
+      rose: { bg: '#fff9fa', text: '#37232a', accent: '#be185d', secondary: '#fdf2f4', border: '#fbcfe8', holiday: '#e11d48', saturday: '#9d174d' },
+      navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444', saturday: '#0284c7' },
+      purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444', saturday: '#663399' }
     };
     return themes[themeName] || themes.minimal;
   }
@@ -405,8 +406,10 @@ function trackAppEvent(eventName, params = {}) {}
     const rowCount = days.length / 7;
 
     let weekdaysHtml = weekdays.map((wd, i) => {
-      const isWeekend = isWeekStartSun ? (i === 0 || i === 6) : (i === 5 || i === 6);
-      return `<div class="cal-weekday ${isWeekend ? 'is-weekend' : ''}">${wd}</div>`;
+      const isSun = isWeekStartSun ? (i === 0) : (i === 6);
+      const isSat = isWeekStartSun ? (i === 6) : (i === 5);
+      const dayClass = isSun ? 'is-sunday' : (isSat ? 'is-saturday' : '');
+      return `<div class="cal-weekday ${dayClass}">${wd}</div>`;
     }).join('');
 
     let daysHtml = days.map(cell => {
@@ -414,6 +417,7 @@ function trackAppEvent(eventName, params = {}) {}
         return `
           <div class="cal-day-cell other-month">
             <span class="cal-day-num">${cell.day}</span>
+            <span class="cal-day-tag-slot"></span>
           </div>
         `;
       }
@@ -432,7 +436,7 @@ function trackAppEvent(eventName, params = {}) {}
       return `
         <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}" data-action="click-day" data-month="${monthNum}" data-day="${cell.day}" title="點擊設定此日紀念日">
           <span class="cal-day-num">${cell.day}</span>
-          ${holidayHtml}
+          <span class="cal-day-tag-slot">${holidayHtml}</span>
         </div>
       `;
     }).join('');
@@ -482,6 +486,17 @@ function trackAppEvent(eventName, params = {}) {}
               ${daysHtml}
             </div>
           </div>
+          ${state.layout === 'split' ? `
+          <div class="split-notes-area" aria-hidden="true">
+            <div class="split-notes-title">NOTES</div>
+            <div class="split-notes-lines">
+              <div class="split-notes-line"></div>
+              <div class="split-notes-line"></div>
+              <div class="split-notes-line"></div>
+              <div class="split-notes-line"></div>
+            </div>
+          </div>
+          ` : ''}
         </div>
         ${!isPure ? '<div class="sticker-snap-guide-v"></div><div class="sticker-snap-guide-h"></div>' : ''}
         ${getStickersHtml(monthNum, isPure)}
@@ -648,9 +663,12 @@ function trackAppEvent(eventName, params = {}) {}
       document.documentElement.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
       document.documentElement.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
       document.documentElement.style.setProperty('--theme-holiday', '#ef4444');
+      document.documentElement.style.setProperty('--theme-saturday', primaryColor);
+      document.documentElement.style.setProperty('--theme-holiday-bg', 'rgba(239, 68, 68, 0.07)');
+      document.documentElement.style.setProperty('--theme-glass', hexToRgba(bgColor, 0.84));
     } else {
       customColorPanel.style.display = 'none';
-      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday'].forEach(prop => {
+      ['--theme-bg', '--theme-accent', '--theme-text', '--theme-secondary', '--theme-border', '--theme-holiday', '--theme-saturday', '--theme-holiday-bg', '--theme-glass'].forEach(prop => {
         document.documentElement.style.removeProperty(prop);
       });
     }
@@ -851,29 +869,31 @@ function trackAppEvent(eventName, params = {}) {}
     ctx.restore();
   }
 
-  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2, align = 'left') {
-    if (!text) return 0;
-    const words = text.split('');
+  function measureWrappedLines(ctx, text, maxWidth, maxLines = 2) {
+    if (!text) return [];
+    const paragraphs = String(text).split(/\r?\n/);
     let lines = [];
-    let currentLine = '';
 
-    for (let i = 0; i < words.length; i++) {
-      let testLine = currentLine + words[i];
-      let metrics = ctx.measureText(testLine);
-      if (metrics.width > maxWidth) {
-        if (currentLine !== '') {
-          lines.push(currentLine);
-          currentLine = words[i];
+    for (const para of paragraphs) {
+      const chars = para.split('');
+      let currentLine = '';
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = currentLine + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth) {
+          if (currentLine !== '') {
+            lines.push(currentLine);
+            currentLine = chars[i];
+          } else {
+            lines.push(testLine);
+            currentLine = '';
+          }
         } else {
-          lines.push(testLine);
-          currentLine = '';
+          currentLine = testLine;
         }
-      } else {
-        currentLine = testLine;
       }
-    }
-    if (currentLine !== '') {
-      lines.push(currentLine);
+      if (currentLine !== '') {
+        lines.push(currentLine);
+      }
     }
 
     if (lines.length > maxLines) {
@@ -884,6 +904,12 @@ function trackAppEvent(eventName, params = {}) {}
       }
       lines[maxLines - 1] = lastLine + '...';
     }
+    return lines;
+  }
+
+  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 2, align = 'left', precomputedLines = null) {
+    const lines = precomputedLines || measureWrappedLines(ctx, text, maxWidth, maxLines);
+    if (lines.length === 0) return 0;
 
     ctx.save();
     ctx.textAlign = align;
@@ -1057,48 +1083,62 @@ function trackAppEvent(eventName, params = {}) {}
       const idx = monthNum - 1;
       const monthData = srcState.months[idx];
       const layout = srcState.layout || 'classic';
+      const isLandscape = spec.orientation === 'landscape';
+      const isPostcard = srcState.size === 'postcard';
 
       let photoX, photoY, photoW, photoH;
       let calX, calY, calW, calH;
       let padX, padTop, padBottom;
 
-      // Coordinate calculations decoupled from viewport:
+      // Coordinate calculations decoupled from viewport (L1, L2, L4):
       if (layout === 'split') {
-        photoX = 0; photoY = 0; photoW = widthPx * 0.5; photoH = heightPx;
-        calX = widthPx * 0.5; calY = 0; calW = widthPx * 0.5; calH = heightPx;
-        padX = mm2px(spec.orientation === 'landscape' ? 8 : 6);
-        padTop = mm2px(7);
+        const photoWFrac = isLandscape ? 0.50 : 0.44;
+        photoX = 0; photoY = 0; photoW = widthPx * photoWFrac; photoH = heightPx;
+        calX = photoW; calY = 0; calW = widthPx - photoW; calH = heightPx;
+        padX = mm2px(isLandscape ? 7 : (isPostcard ? 4.0 : 4.5));
+        // L1: 裝訂款式（橫式／直式）避開上方 15mm 線圈打孔區；明信片無裝訂維持輕盈上邊距
+        padTop = mm2px(isPostcard ? 7 : 16);
         padBottom = mm2px(6);
       } else if (layout === 'full') {
+        // L4: 全幅滿版照片 ＋ 四周留白圓角懸浮毛玻璃卡片
         photoX = 0; photoY = 0; photoW = widthPx; photoH = heightPx;
-        const overlayH = spec.orientation === 'landscape' ? heightPx * 0.58 : heightPx * 0.52;
-        calX = 0; calY = heightPx - overlayH; calW = widthPx; calH = overlayH;
-        padX = mm2px(spec.orientation === 'landscape' ? 12 : 8);
-        padTop = mm2px(6);
-        padBottom = mm2px(6);
+        const cardMarginX = mm2px(isLandscape ? 5 : 4.5);
+        const cardMarginBottom = mm2px(4.5);
+        const overlayH = isLandscape ? heightPx * 0.52 : heightPx * 0.46;
+        calX = cardMarginX;
+        calW = widthPx - cardMarginX * 2;
+        calH = overlayH;
+        calY = heightPx - cardMarginBottom - overlayH;
+        padX = mm2px(isLandscape ? 7 : 5.5);
+        padTop = mm2px(3.5);
+        padBottom = mm2px(3.5);
       } else {
-        // Classic Top-Bottom
-        const photoRatio = spec.orientation === 'landscape' ? 0.32 : 0.50;
+        // L2: Classic Top-Bottom（橫式照片升級至 45%，大幅減少畫面裁切）
+        const photoRatio = isLandscape ? 0.45 : 0.50;
         photoX = 0; photoY = 0; photoW = widthPx; photoH = heightPx * photoRatio;
         calX = 0; calY = photoH; calW = widthPx; calH = heightPx - photoH;
-        padX = mm2px(spec.orientation === 'landscape' ? 12 : 7);
-        padTop = mm2px(5);
-        padBottom = mm2px(5);
+        padX = mm2px(isLandscape ? 11 : 7);
+        padTop = mm2px(isLandscape ? 4 : 5);
+        padBottom = mm2px(isLandscape ? 4 : 5);
       }
 
       // Layer 1: High-Res Photo Direct Injection
       await drawPhotoCover(ctx, monthData.photo, photoX, photoY, photoW, photoH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, 0);
 
-      // Full Layout Glassmorphism Overlay background
+      // Full Layout Floating Rounded Glassmorphism Card (L4)
       if (layout === 'full') {
+        const glassRadius = mm2px(3.2);
         ctx.save();
-        ctx.fillStyle = hexToRgba(theme.bg === '#ffffff' ? '#ffffff' : theme.bg, 0.90);
-        ctx.fillRect(calX, calY, calW, calH);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-        ctx.lineWidth = mm2px(0.4);
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+        ctx.shadowBlur = mm2px(2.4);
+        ctx.shadowOffsetY = mm2px(0.8);
+        ctx.fillStyle = hexToRgba(theme.bg, 0.84);
         ctx.beginPath();
-        ctx.moveTo(calX, calY);
-        ctx.lineTo(calX + calW, calY);
+        drawRoundRect(ctx, calX, calY, calW, calH, glassRadius);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = mm2px(0.35);
         ctx.stroke();
         ctx.restore();
       }
@@ -1111,34 +1151,54 @@ function trackAppEvent(eventName, params = {}) {}
       // Header Row
       const monthNumStr = String(monthNum).padStart(2, '0');
       const monthEnStr = MONTH_NAMES_EN[idx];
-      const headerH = mm2px(spec.orientation === 'landscape' ? 8 : 9);
+      const isNarrowSplit = (layout === 'split' && !isLandscape);
+      const headerH = mm2px(isNarrowSplit ? 7.8 : (layout === 'full' ? 6.8 : (isLandscape ? 7.2 : 8.5)));
 
-      // Big Month Number
-      ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
-      ctx.fillStyle = theme.accent;
-      ctx.fillText(monthNumStr, contentX, curY + headerH * 0.88);
+      if (isNarrowSplit) {
+        // L1: 直式／明信片 Split 採用兩行標題（第 1 行：月份數字＋2027，第 2 行：英文月份），徹底避免撞字
+        ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(monthNumStr, contentX, curY + headerH * 0.86);
 
-      const monthNumW = ctx.measureText(monthNumStr).width;
+        ctx.font = `600 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.textAlign = 'right';
+        ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
+        ctx.textAlign = 'left';
 
-      // Month English Name
-      let monthEnSize = headerH * 0.42;
-      let yearEnSize = headerH * 0.48;
-      if (layout === 'split') {
-        monthEnSize = headerH * 0.28; // scale down to prevent overlapping in narrow split layout
-        yearEnSize = headerH * 0.38;
+        const enSize = headerH * 0.34;
+        ctx.font = `700 ${enSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.text;
+        ctx.fillText(monthEnStr.toUpperCase(), contentX, curY + headerH + mm2px(3.2));
+        curY += headerH + mm2px(4.8);
+      } else {
+        // Big Month Number
+        ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(monthNumStr, contentX, curY + headerH * 0.88);
+
+        const monthNumW = ctx.measureText(monthNumStr).width;
+
+        // Month English Name
+        let monthEnSize = headerH * 0.42;
+        let yearEnSize = headerH * 0.48;
+        if (layout === 'split') {
+          monthEnSize = headerH * 0.32;
+          yearEnSize = headerH * 0.42;
+        }
+        ctx.font = `700 ${monthEnSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.text;
+        ctx.fillText(monthEnStr.toUpperCase(), contentX + monthNumW + mm2px(2.6), curY + headerH * 0.82);
+
+        // Year "2027" (Right aligned)
+        ctx.font = `600 ${yearEnSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.textAlign = 'right';
+        ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
+        ctx.textAlign = 'left';
+
+        curY += headerH + mm2px(1.4);
       }
-      ctx.font = `700 ${monthEnSize}px ${srcState.fontFamily}, sans-serif`;
-      ctx.fillStyle = theme.text;
-      ctx.fillText(monthEnStr.toUpperCase(), contentX + monthNumW + mm2px(3), curY + headerH * 0.82);
-
-      // Year "2027" (Right aligned)
-      ctx.font = `600 ${yearEnSize}px ${srcState.fontFamily}, sans-serif`;
-      ctx.fillStyle = theme.accent;
-      ctx.textAlign = 'right';
-      ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
-      ctx.textAlign = 'left';
-
-      curY += headerH + mm2px(1.5);
 
       // Divider Line
       ctx.strokeStyle = theme.border;
@@ -1147,37 +1207,41 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.moveTo(contentX, curY);
       ctx.lineTo(contentX + contentW, curY);
       ctx.stroke();
-      curY += mm2px(2.5);
+      curY += mm2px(2.0);
 
-      // Monthly Quote Box (if present & not hidden)
+      // Monthly Quote Box (L3: 依實際換行數動態計算高度，與預覽 100% 一致)
       const quoteText = options.hideMonthlyQuotes ? '' : monthData.quote?.trim();
       if (quoteText) {
-        const quoteLineH = mm2px(3.2);
-        ctx.font = `italic 500 ${mm2px(2.6)}px ${srcState.fontFamily}, sans-serif`;
-        const quoteLines = layout === 'split' ? 2 : (spec.orientation === 'landscape' ? 1 : 2);
-        
+        const quoteFontPx = mm2px(isNarrowSplit ? 2.25 : 2.45);
+        const quoteLineH = mm2px(isNarrowSplit ? 2.9 : 3.1);
+        ctx.font = `italic 500 ${quoteFontPx}px ${srcState.fontFamily}, sans-serif`;
+        const maxQuoteLines = layout === 'split' ? 2 : (isLandscape ? 1 : 2);
+
         if (layout === 'split') {
+          const wrappedLines = measureWrappedLines(ctx, quoteText, contentW - mm2px(4), maxQuoteLines);
           ctx.strokeStyle = theme.border;
           ctx.lineWidth = mm2px(0.25);
           ctx.beginPath();
-          ctx.moveTo(contentX + mm2px(4), curY);
-          ctx.lineTo(contentX + contentW - mm2px(4), curY);
+          ctx.moveTo(contentX + mm2px(2), curY);
+          ctx.lineTo(contentX + contentW - mm2px(2), curY);
           ctx.stroke();
-          curY += mm2px(2);
+          curY += mm2px(1.6);
 
           ctx.fillStyle = theme.text;
-          const usedH = drawWrappedText(ctx, quoteText, contentX + contentW / 2, curY + quoteLineH * 0.85, contentW - mm2px(8), quoteLineH, quoteLines, 'center');
-          curY += usedH + mm2px(2);
+          const usedH = drawWrappedText(ctx, quoteText, contentX + contentW / 2, curY + quoteLineH * 0.82, contentW - mm2px(4), quoteLineH, maxQuoteLines, 'center', wrappedLines);
+          curY += usedH + mm2px(1.6);
 
           ctx.beginPath();
-          ctx.moveTo(contentX + mm2px(4), curY);
-          ctx.lineTo(contentX + contentW - mm2px(4), curY);
+          ctx.moveTo(contentX + mm2px(2), curY);
+          ctx.lineTo(contentX + contentW - mm2px(2), curY);
           ctx.stroke();
-          curY += mm2px(3);
+          curY += mm2px(2.2);
         } else {
-          const quotePad = mm2px(1.5);
-          const quoteBoxH = quoteLineH * quoteLines + quotePad * 2;
-          
+          const quotePad = mm2px(1.3);
+          const wrappedLines = measureWrappedLines(ctx, quoteText, contentW - mm2px(5.5), maxQuoteLines);
+          const actualLines = Math.max(1, wrappedLines.length);
+          const quoteBoxH = quoteLineH * actualLines + quotePad * 2;
+
           ctx.fillStyle = theme.secondary;
           ctx.beginPath();
           drawRoundRect(ctx, contentX, curY, contentW, quoteBoxH, mm2px(1.2));
@@ -1188,32 +1252,49 @@ function trackAppEvent(eventName, params = {}) {}
           ctx.fillRect(contentX, curY, mm2px(1.0), quoteBoxH);
 
           ctx.fillStyle = theme.text;
-          drawWrappedText(ctx, quoteText, contentX + mm2px(3), curY + quotePad + quoteLineH * 0.8, contentW - mm2px(6), quoteLineH, quoteLines, 'left');
-          curY += quoteBoxH + mm2px(2.5);
+          drawWrappedText(ctx, quoteText, contentX + mm2px(2.8), curY + quotePad + quoteLineH * 0.78, contentW - mm2px(5.5), quoteLineH, maxQuoteLines, 'left', wrappedLines);
+          curY += quoteBoxH + mm2px(2.0);
         }
       }
 
-      // Weekdays Header Row
+      // Weekdays Header Row (L5: 週日假日紅、週六柔和次色)
       const isWeekStartSun = (srcState.weekStart === 'sun');
       const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
       const colW = contentW / 7;
-      const weekdayH = mm2px(spec.orientation === 'landscape' ? 3.5 : 4.0);
+      const weekdayH = mm2px(isLandscape ? 3.2 : 3.6);
+      const saturdayColor = theme.saturday || theme.accent;
 
-      ctx.font = `700 ${mm2px(2.5)}px ${srcState.fontFamily}, sans-serif`;
+      ctx.font = `700 ${mm2px(isNarrowSplit ? 2.2 : 2.4)}px ${srcState.fontFamily}, sans-serif`;
       ctx.textAlign = 'center';
       weekdays.forEach((wd, i) => {
-        const isWeekend = isWeekStartSun ? (i === 0 || i === 6) : (i === 5 || i === 6);
-        ctx.fillStyle = isWeekend ? theme.holiday : theme.text;
-        ctx.fillText(wd, contentX + i * colW + colW / 2, curY + weekdayH * 0.8);
+        const isSun = isWeekStartSun ? (i === 0) : (i === 6);
+        const isSat = isWeekStartSun ? (i === 6) : (i === 5);
+        ctx.fillStyle = isSun ? theme.holiday : (isSat ? saturdayColor : theme.text);
+        ctx.fillText(wd, contentX + i * colW + colW / 2, curY + weekdayH * 0.78);
       });
       ctx.textAlign = 'left';
-      curY += weekdayH + mm2px(1.5);
+      curY += weekdayH + mm2px(1.2);
 
       // Days Matrix
       const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials, srcState.showJkrMemorials !== false);
       const numRows = days.length / 7;
       const remainingH = (calY + calH - padBottom) - curY;
-      const rowH = remainingH / numRows;
+      let rowH = remainingH / numRows;
+      let notesReservedH = 0;
+
+      // L1: 直式／明信片 Split 限制日曆格行高，下方預留乾淨橫線 NOTES 記事欄
+      if (isNarrowSplit) {
+        const maxSplitRowH = mm2px(9.2);
+        const calMatrixH = Math.min(remainingH * 0.62, maxSplitRowH * numRows);
+        rowH = calMatrixH / numRows;
+        notesReservedH = remainingH - calMatrixH;
+      }
+
+      const dateFontPx = mm2px(isNarrowSplit || layout === 'full' ? 2.95 : 3.25);
+      const otherMonthFontPx = mm2px(isNarrowSplit || layout === 'full' ? 2.5 : 2.7);
+      const tagFontPx = mm2px(layout === 'split' ? 1.45 : (layout === 'full' ? 1.65 : 1.85));
+      const tagGapPx = mm2px(layout === 'full' ? 0.5 : 0.6);
+      const cellBlockH = dateFontPx + tagGapPx + tagFontPx;
 
       days.forEach((cell, i) => {
         const col = i % 7;
@@ -1221,12 +1302,14 @@ function trackAppEvent(eventName, params = {}) {}
         const cellX = contentX + col * colW;
         const cellY = curY + row * rowH;
         const centerX = cellX + colW / 2;
-        
-        // Vector PDF: 統一日期數字垂直對齊的地平基準線，避免前後月份日期產生偏差
-        const dateNumY = cellY + mm2px(3.6);
+
+        // L5: 同排數字統一垂直置中基準線，兼顧 5 週／6 週留白平衡與水平齊平
+        const blockTop = cellY + Math.max(mm2px(0.2), (rowH - cellBlockH) / 2);
+        const dateNumY = blockTop + dateFontPx * 0.85;
+        const tagY = dateNumY + tagGapPx + tagFontPx * 0.85;
 
         if (!cell.currentMonth) {
-          ctx.font = `500 ${mm2px(2.8)}px ${srcState.fontFamily}, sans-serif`;
+          ctx.font = `500 ${otherMonthFontPx}px ${srcState.fontFamily}, sans-serif`;
           ctx.fillStyle = theme.text;
           ctx.globalAlpha = 0.22;
           ctx.textAlign = 'center';
@@ -1235,34 +1318,87 @@ function trackAppEvent(eventName, params = {}) {}
           return;
         }
 
-        const isHolidayDay = cell.isNationalHoliday || cell.isSunday || cell.isSaturday;
-        ctx.font = `700 ${mm2px(3.4)}px ${srcState.fontFamily}, sans-serif`;
-        ctx.fillStyle = isHolidayDay ? theme.holiday : theme.text;
+        // L5: 國定假日與自訂紀念日淡色圓角膠囊底色
+        if (cell.isNationalHoliday || cell.isPersonalMemorial) {
+          const pillInsetX = mm2px(0.45);
+          const pillInsetY = mm2px(0.3);
+          ctx.fillStyle = cell.isNationalHoliday ? hexToRgba(theme.holiday, 0.08) : theme.secondary;
+          ctx.beginPath();
+          drawRoundRect(
+            ctx,
+            cellX + pillInsetX,
+            cellY + pillInsetY,
+            Math.max(1, colW - pillInsetX * 2),
+            Math.max(1, rowH - pillInsetY * 2),
+            mm2px(1.2)
+          );
+          ctx.fill();
+        }
+
+        // L5: 三層色彩分級（週日/國定假日紅、週六次強調色、平日深色）
+        const isRedDay = cell.isNationalHoliday || cell.isSunday;
+        const isSatDay = !isRedDay && cell.isSaturday;
+        ctx.font = `700 ${dateFontPx}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = isRedDay ? theme.holiday : (isSatDay ? saturdayColor : theme.text);
         ctx.textAlign = 'center';
         ctx.fillText(String(cell.day), centerX, dateNumY);
 
         // Holiday or Memorial Tag
         if (cell.holiday) {
-          let tagFontSize = mm2px(2.0);
-          if (layout === 'split') {
-            tagFontSize = mm2px(1.3); // scale down for narrow split columns
-          }
-          const tagFont = `600 ${tagFontSize}px ${srcState.fontFamily}, sans-serif`;
-          ctx.font = tagFont;
+          ctx.font = `600 ${tagFontPx}px ${srcState.fontFamily}, sans-serif`;
           ctx.fillStyle = cell.isNationalHoliday ? theme.holiday : theme.text;
           ctx.globalAlpha = cell.isNationalHoliday ? 1.0 : 0.85;
 
-          // Truncate cleanly if too wide
           let label = cell.holiday;
-          const maxTagW = layout === 'split' ? colW - mm2px(1.0) : colW - mm2px(1.5);
-          while (ctx.measureText(label).width > maxTagW && label.length > 1) {
-            label = label.slice(0, -1);
+          const maxTagW = layout === 'split' ? colW - mm2px(0.9) : colW - mm2px(1.4);
+          if (ctx.measureText(label).width > maxTagW) {
+            while (ctx.measureText(label + '…').width > maxTagW && label.length > 1) {
+              label = label.slice(0, -1);
+            }
+            if (ctx.measureText(label + '…').width <= maxTagW) {
+              label += '…';
+            }
           }
-          ctx.fillText(label, centerX, dateNumY + mm2px(2.6));
+          ctx.fillText(label, centerX, tagY);
           ctx.globalAlpha = 1.0;
         }
       });
       ctx.textAlign = 'left';
+
+      // L1: 直式／明信片 Split 底部橫線 NOTES 記事欄
+      if (isNarrowSplit && notesReservedH >= mm2px(18)) {
+        const notesTopY = curY + rowH * numRows + mm2px(3.2);
+        const notesBottomY = calY + calH - padBottom;
+
+        ctx.save();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.3);
+        ctx.beginPath();
+        ctx.moveTo(contentX, notesTopY);
+        ctx.lineTo(contentX + contentW, notesTopY);
+        ctx.stroke();
+
+        ctx.font = `700 ${mm2px(2.2)}px ${srcState.fontFamily}, sans-serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.globalAlpha = 0.8;
+        ctx.fillText('NOTES', contentX, notesTopY + mm2px(4.2));
+
+        const linesStartY = notesTopY + mm2px(6.2);
+        const linesCount = 4;
+        const linesSpan = Math.max(mm2px(12), notesBottomY - linesStartY);
+        const lineStep = linesSpan / linesCount;
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.25);
+        ctx.globalAlpha = 0.85;
+        for (let ln = 1; ln <= linesCount; ln++) {
+          const ly = linesStartY + ln * lineStep;
+          ctx.beginPath();
+          ctx.moveTo(contentX, ly);
+          ctx.lineTo(contentX + contentW, ly);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       // Bleed & Binder Safe Area Guide (if enabled)
       if (srcState.hasBleed) {
@@ -2043,22 +2179,90 @@ function trackAppEvent(eventName, params = {}) {}
         state.viewMode = 'single';
         document.getElementById('singlePageViewBtn').classList.add('active');
         document.getElementById('allPagesViewBtn').classList.remove('active');
+        syncMobilePreviewPane();
+        autoFitZoom();
       }
       renderApp();
     });
   });
 
+  let mobilePreviewMode = 'pinned'; // 'pinned' | 'expanded' | 'collapsed'
+  let mobilePreviewResizeTimer = null;
+  const appPreviewPane = document.getElementById('appPreviewPane');
+  const mobilePreviewToggleBtn = document.getElementById('mobilePreviewToggleBtn');
+  const mobilePreviewExpandBtn = document.getElementById('mobilePreviewExpandBtn');
+
+  function syncMobilePreviewPane() {
+    if (!appPreviewPane) return;
+    const isCollapsed = (mobilePreviewMode === 'collapsed');
+    const isExpanded = (mobilePreviewMode === 'expanded' && state.viewMode === 'single');
+    const isAllView = (!isCollapsed && state.viewMode === 'all');
+
+    appPreviewPane.classList.toggle('mobile-collapsed', isCollapsed);
+    appPreviewPane.classList.toggle('mobile-expanded', isExpanded);
+    appPreviewPane.classList.toggle('mobile-all-view', isAllView);
+
+    if (mobilePreviewToggleBtn) {
+      mobilePreviewToggleBtn.textContent = isCollapsed ? '展開預覽' : '收合';
+      mobilePreviewToggleBtn.classList.toggle('active', isCollapsed);
+      mobilePreviewToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+    }
+    if (mobilePreviewExpandBtn) {
+      mobilePreviewExpandBtn.textContent = isExpanded ? '⤡' : '⤢';
+      mobilePreviewExpandBtn.classList.toggle('active', isExpanded);
+      mobilePreviewExpandBtn.style.display = (isCollapsed || state.viewMode === 'all') ? 'none' : '';
+    }
+  }
+
+  function scheduleMobilePreviewRefit() {
+    if (mobilePreviewResizeTimer) clearTimeout(mobilePreviewResizeTimer);
+    requestAnimationFrame(() => {
+      autoFitZoom();
+      renderApp();
+    });
+    mobilePreviewResizeTimer = setTimeout(() => {
+      mobilePreviewResizeTimer = null;
+      autoFitZoom();
+      renderApp();
+    }, 240);
+  }
+
+  if (mobilePreviewToggleBtn) {
+    mobilePreviewToggleBtn.addEventListener('click', () => {
+      mobilePreviewMode = (mobilePreviewMode === 'collapsed') ? 'pinned' : 'collapsed';
+      syncMobilePreviewPane();
+      if (mobilePreviewMode !== 'collapsed') {
+        scheduleMobilePreviewRefit();
+      }
+    });
+  }
+
+  if (mobilePreviewExpandBtn) {
+    mobilePreviewExpandBtn.addEventListener('click', () => {
+      mobilePreviewMode = (mobilePreviewMode === 'expanded') ? 'pinned' : 'expanded';
+      syncMobilePreviewPane();
+      scheduleMobilePreviewRefit();
+    });
+  }
+
+  syncMobilePreviewPane();
+
   document.getElementById('singlePageViewBtn').addEventListener('click', () => {
     state.viewMode = 'single';
+    if (mobilePreviewMode === 'collapsed') mobilePreviewMode = 'pinned';
     document.getElementById('singlePageViewBtn').classList.add('active');
     document.getElementById('allPagesViewBtn').classList.remove('active');
+    syncMobilePreviewPane();
+    autoFitZoom();
     renderApp();
   });
 
   document.getElementById('allPagesViewBtn').addEventListener('click', () => {
     state.viewMode = 'all';
+    if (mobilePreviewMode === 'collapsed') mobilePreviewMode = 'pinned';
     document.getElementById('allPagesViewBtn').classList.add('active');
     document.getElementById('singlePageViewBtn').classList.remove('active');
+    syncMobilePreviewPane();
     renderApp();
   });
 
@@ -2068,6 +2272,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.viewMode = 'single';
       document.getElementById('singlePageViewBtn').classList.add('active');
       document.getElementById('allPagesViewBtn').classList.remove('active');
+      syncMobilePreviewPane();
       renderApp();
     }
   });
@@ -2078,6 +2283,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.viewMode = 'single';
       document.getElementById('singlePageViewBtn').classList.add('active');
       document.getElementById('allPagesViewBtn').classList.remove('active');
+      syncMobilePreviewPane();
       renderApp();
     }
   });
@@ -3645,9 +3851,10 @@ function trackAppEvent(eventName, params = {}) {}
     const viewport = DOM.previewViewport;
     if (!viewport) return;
 
-    const availableWidth = viewport.clientWidth - 32;
-    const availableHeight = viewport.clientHeight - 32;
-    if (availableWidth <= 100 || availableHeight <= 100) return;
+    const pad = window.innerWidth <= 768 ? 16 : 32;
+    const availableWidth = viewport.clientWidth - pad;
+    const availableHeight = viewport.clientHeight - pad;
+    if (availableWidth <= 80 || availableHeight <= 80) return;
 
     const sheetWidths = { landscape: 570, portrait: 420, postcard: 400 };
     const sheetHeights = { landscape: 390, portrait: 573, postcard: 592 };
@@ -3659,7 +3866,7 @@ function trackAppEvent(eventName, params = {}) {}
     const zoomY = availableHeight / targetHeight;
 
     let idealZoom = Math.min(zoomX, zoomY);
-    idealZoom = Math.max(0.35, Math.min(1.2, idealZoom));
+    idealZoom = Math.max(0.28, Math.min(1.2, idealZoom));
     idealZoom = Math.round(idealZoom * 20) / 20;
 
     state.zoomFactor = idealZoom;
@@ -3667,6 +3874,7 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   window.addEventListener('resize', () => {
+    syncMobilePreviewPane();
     autoFitZoom();
     renderApp();
   });
@@ -4271,18 +4479,31 @@ function trackAppEvent(eventName, params = {}) {}
     clearTourRepositionTimers();
     positionTourHighlight(targetEl, step);
 
-    // 手機版或窄視窗目標元素位於可視區外時，自動平滑捲動至畫面中央並於捲動結束後重算座標
+    // 手機版或窄視窗目標元素位於可視區外或被釘選預覽遮擋時，自動平滑捲動並於捲動結束後重算座標
     if (allowScroll && !targetEl.closest('.app-header')) {
       const rect = targetEl.getBoundingClientRect();
       const headerEl = document.querySelector('.app-header');
       const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 60;
-      const safeTop = Math.max(16, headerBottom + 12);
+      let stickyBottom = headerBottom;
+      const isBelowPreview = !!(targetEl.closest('.sidebar-tabs') || targetEl.closest('.sidebar-content'));
+      if (isBelowPreview && appPreviewPane && window.innerWidth <= 768) {
+        const previewPos = window.getComputedStyle(appPreviewPane).position;
+        if (previewPos === 'sticky') {
+          stickyBottom = Math.max(stickyBottom, appPreviewPane.getBoundingClientRect().bottom);
+        }
+      }
+      const safeTop = Math.max(16, stickyBottom + 12);
       const safeBottom = window.innerHeight - 24;
       const needsScroll = rect.top < safeTop || rect.bottom > safeBottom || rect.left < 0 || rect.right > window.innerWidth;
 
-      if (needsScroll && typeof targetEl.scrollIntoView === 'function') {
+      if (needsScroll) {
         const expectedStep = currentTourStep;
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        if (isBelowPreview && window.innerWidth <= 768) {
+          const desiredTop = Math.min(safeTop + 12, window.innerHeight - rect.height - 24);
+          window.scrollBy({ top: rect.top - desiredTop, behavior: 'smooth' });
+        } else if (typeof targetEl.scrollIntoView === 'function') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        }
         [150, 350, 600].forEach(delay => {
           const timerId = setTimeout(() => {
             const overlay = document.getElementById('tourOverlay');
