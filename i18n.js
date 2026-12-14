@@ -12,8 +12,8 @@
     defaultLang: 'zh',
     supportedLangs: ['zh', 'en'],
     langMeta: {
-      zh: { htmlLang: 'zh-Hant', shortLabel: '繁中', switchToLabel: 'EN', switchToTitle: 'Switch to English' },
-      en: { htmlLang: 'en', shortLabel: 'EN', switchToLabel: '繁中', switchToTitle: '切換為繁體中文' }
+      zh: { htmlLang: 'zh-Hant', shortLabel: '正體中文', switchToLabel: 'EN', switchToTitle: 'Switch to English' },
+      en: { htmlLang: 'en', shortLabel: 'EN', switchToLabel: '正體中文', switchToTitle: '切換為正體中文' }
     },
 
     weekdaysSun: {
@@ -234,8 +234,8 @@
         label_cover_style: '封面版型風格',
         cover_style_collage_title: '經典合集 (12 月縮圖)',
         cover_style_collage_desc: '主視覺大圖搭配下方 12 個月膠捲縮圖',
-        cover_style_editorial_title: '風格 A：雜誌畫報風 (Editorial)',
-        cover_style_editorial_desc: '全幅滿版大片，刊頭與單一大字 2027 排版',
+        cover_style_editorial_title: '雜誌畫報',
+        cover_style_editorial_desc: '全幅滿版大片，純淨單一大字 2027 排版',
         label_cover_title: '封面主標題',
         label_cover_subtitle: '封面副標題',
         label_cover_hero_month: '選擇封面主視覺展示月份',
@@ -520,7 +520,7 @@
         toast_feedback_offline: '⚠️ 目前無網路連線，請連網後再試！',
         toast_feedback_sent: '💌 感謝你的回饋，我們已收到！',
         toast_feedback_failed: '⚠️ 送出失敗，請確認網路連線或稍後再試！',
-        toast_lang_switched: '🌐 已切換為繁體中文介面',
+        toast_lang_switched: '🌐 已切換為正體中文介面',
         page_label_cover: '封面',
         page_label_month: '{month} 月',
         date_format_md: '{month}月{day}日',
@@ -581,8 +581,8 @@
         label_cover_style: 'Cover Style',
         cover_style_collage_title: 'Classic Collage (12-Month Strip)',
         cover_style_collage_desc: 'Hero photo with 12-month filmstrip below',
-        cover_style_editorial_title: 'Style A: Editorial Magazine',
-        cover_style_editorial_desc: 'Full-bleed hero with masthead & bold 2027',
+        cover_style_editorial_title: 'Editorial Magazine',
+        cover_style_editorial_desc: 'Full-bleed hero with clean bold 2027',
         label_cover_title: 'Cover Title',
         label_cover_subtitle: 'Cover Subtitle',
         label_cover_hero_month: 'Cover Hero Photo (from Month)',

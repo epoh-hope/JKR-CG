@@ -559,23 +559,15 @@
       const yearStr = String(state.year || 2027);
       const editorialTitle = stripYearForEditorial(state.cover.title, yearStr);
       const editorialSubtitle = stripYearForEditorial(state.cover.subtitle, yearStr);
-      const editorialFooter = stripYearForEditorial(state.cover.footer, yearStr);
 
       return `
         <div class="cal-sheet cover-sheet cover-style-editorial ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-cover-style="editorial" data-binding="${state.size}" data-page-index="0">
-          <div class="cover-editorial-photo" style="background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
+          <div class="cover-editorial-photo" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-size: cover; background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
           <div class="cover-editorial-scrim"></div>
-          <div class="cover-editorial-masthead">
-            <span>ISSUE NO. 01</span>
-            <span>ANNUAL EDITION</span>
-          </div>
           <div class="cover-editorial-bottom">
             <div class="cover-editorial-year">${escapeHtml(yearStr)}</div>
             <h1 class="cover-editorial-title"${editorialTitle ? '' : ' style="display: none;"'}>${escapeHtml(editorialTitle)}</h1>
             <p class="cover-editorial-subtitle"${editorialSubtitle ? '' : ' style="display: none;"'}>${escapeHtml(editorialSubtitle)}</p>
-            <div class="cover-editorial-footer"${editorialFooter ? '' : ' style="display: none;"'}>
-              <span>${escapeHtml(editorialFooter)}</span>
-            </div>
           </div>
           ${!isPure ? '<div class="sticker-snap-guide-v"></div><div class="sticker-snap-guide-h"></div>' : ''}
           ${getStickersHtml(0, isPure)}
@@ -889,6 +881,10 @@
     document.querySelectorAll('#coverStyleSelector .cover-style-card').forEach(card => {
       card.classList.toggle('active', card.getAttribute('data-cover-style') === activeCoverStyle);
     });
+    const coverFooterGroup = document.getElementById('coverFooterGroup');
+    if (coverFooterGroup) {
+      coverFooterGroup.style.display = activeCoverStyle === 'editorial' ? 'none' : '';
+    }
 
     document.getElementById('weekStartSunBtn').classList.toggle('active', state.weekStart === 'sun');
     document.getElementById('weekStartMonBtn').classList.toggle('active', state.weekStart === 'mon');
@@ -1261,7 +1257,7 @@
       const heroMonth = srcState.months[heroIdx];
 
       // ================================================================
-      // Cover Style A: Editorial Magazine (Full-Bleed, Single 2027, No Month Index)
+      // Cover Style: Editorial Magazine (Full-Bleed, Single 2027, No Masthead/Footer/Index)
       // ================================================================
       if (coverStyle === 'editorial') {
         const yearStr = String(srcState.year || 2027);
@@ -1272,105 +1268,47 @@
         // 1. Full-bleed Hero Photo
         await drawPhotoCover(ctx, heroMonth.photo, 0, 0, widthPx, heightPx, heroMonth.objectPositionX, heroMonth.objectPositionY, heroMonth.photoZoom, 0);
 
-        // 2. Editorial Scrim Gradient
+        // 2. Editorial Scrim Gradient (clean top, subtle bottom legibility gradient)
         if (isLandscapeCover) {
           const gradH = ctx.createLinearGradient(0, 0, widthPx, heightPx * 0.25);
-          gradH.addColorStop(0, 'rgba(12, 10, 20, 0.64)');
-          gradH.addColorStop(0.48, 'rgba(12, 10, 20, 0.22)');
-          gradH.addColorStop(1, 'rgba(12, 10, 20, 0.36)');
+          gradH.addColorStop(0, 'rgba(12, 10, 20, 0.56)');
+          gradH.addColorStop(0.46, 'rgba(12, 10, 20, 0.16)');
+          gradH.addColorStop(0.76, 'rgba(12, 10, 20, 0)');
           ctx.fillStyle = gradH;
           ctx.fillRect(0, 0, widthPx, heightPx);
 
-          const gradV = ctx.createLinearGradient(0, 0, 0, heightPx);
-          gradV.addColorStop(0, 'rgba(12, 10, 20, 0.30)');
-          gradV.addColorStop(0.26, 'rgba(12, 10, 20, 0)');
-          gradV.addColorStop(0.68, 'rgba(12, 10, 20, 0)');
-          gradV.addColorStop(1, 'rgba(12, 10, 20, 0.56)');
+          const gradV = ctx.createLinearGradient(0, heightPx * 0.42, 0, heightPx);
+          gradV.addColorStop(0, 'rgba(12, 10, 20, 0)');
+          gradV.addColorStop(1, 'rgba(12, 10, 20, 0.62)');
           ctx.fillStyle = gradV;
           ctx.fillRect(0, 0, widthPx, heightPx);
         } else {
           const gradV = ctx.createLinearGradient(0, 0, 0, heightPx);
-          gradV.addColorStop(0, 'rgba(15, 12, 24, 0.36)');
-          gradV.addColorStop(0.30, 'rgba(15, 12, 24, 0.03)');
-          gradV.addColorStop(0.58, 'rgba(15, 12, 24, 0.16)');
-          gradV.addColorStop(1, 'rgba(15, 12, 24, 0.80)');
+          gradV.addColorStop(0, 'rgba(15, 12, 24, 0)');
+          gradV.addColorStop(0.48, 'rgba(15, 12, 24, 0)');
+          gradV.addColorStop(0.70, 'rgba(15, 12, 24, 0.28)');
+          gradV.addColorStop(1, 'rgba(15, 12, 24, 0.78)');
           ctx.fillStyle = gradV;
           ctx.fillRect(0, 0, widthPx, heightPx);
         }
 
-        // 3. Top Masthead safely below 15mm spiral binding zone (Zero "2027" here)
-        const padX = mm2px(isLandscapeCover ? 9 : (isPostcardCover ? 6.5 : 7));
+        // 3. Bottom Editorial Typography Block (Single 2027 + stripped Title/Subtitle only)
+        const padX = mm2px(isLandscapeCover ? 9.5 : (isPostcardCover ? 6.5 : 7));
         const contentW = widthPx - padX * 2;
-        const mastheadY = mm2px(isPostcardCover ? 8.5 : (isLandscapeCover ? 17.5 : 18.0));
-        const mastheadFontPx = mm2px(isLandscapeCover ? 2.5 : 2.4);
-
-        ctx.save();
-        ctx.font = `600 ${mastheadFontPx}px ${fontStack}`;
-        if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.45)}px`;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-        ctx.shadowBlur = mm2px(0.8);
-        ctx.textAlign = 'left';
-        ctx.fillText('ISSUE NO. 01', padX, mastheadY + mastheadFontPx);
-        ctx.textAlign = 'right';
-        ctx.fillText('ANNUAL EDITION', widthPx - padX, mastheadY + mastheadFontPx);
-        ctx.shadowColor = 'transparent';
-
-        const ruleY = mastheadY + mastheadFontPx + mm2px(2.1);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
-        ctx.lineWidth = mm2px(0.28);
-        ctx.beginPath();
-        ctx.moveTo(padX, ruleY);
-        ctx.lineTo(widthPx - padX, ruleY);
-        ctx.stroke();
-        ctx.restore();
-
-        // 4. Bottom Editorial Typography Block (Single 2027 + stripped Title/Subtitle/Footer, NO month index strip)
-        const bottomPadY = mm2px(isLandscapeCover ? 4.8 : 4.5);
+        const bottomPadY = mm2px(isLandscapeCover ? 7.2 : 6.5);
         const rawTitle = !hideEditableCoverText
           ? stripYearForEditorial(srcState.cover.title !== undefined ? srcState.cover.title : '2027 MEMORIES', yearStr)
           : '';
         const rawSubtitle = !hideEditableCoverText
           ? stripYearForEditorial(srcState.cover.subtitle !== undefined ? srcState.cover.subtitle : 'Jao Kwam Rak', yearStr)
           : '';
-        const rawFooter = !hideEditableCoverText
-          ? stripYearForEditorial(srcState.cover.footer !== undefined ? srcState.cover.footer : 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION', yearStr)
-          : '';
 
         let cursorBottomY = heightPx - bottomPadY;
-
-        // Footer hairline + centered signature (without redundant 2027)
-        if (rawFooter) {
-          const footerFontPx = mm2px(isLandscapeCover ? 2.3 : 2.2);
-          ctx.save();
-          ctx.font = `500 ${footerFontPx}px ${fontStack}`;
-          if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.32)}px`;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
-          ctx.textAlign = 'center';
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-          ctx.shadowBlur = mm2px(0.8);
-          const footerLines = measureWrappedLines(ctx, rawFooter, contentW, 1);
-          const footerText = footerLines[0] || rawFooter;
-          ctx.fillText(footerText, widthPx / 2, cursorBottomY);
-          ctx.shadowColor = 'transparent';
-
-          const footerRuleY = cursorBottomY - footerFontPx - mm2px(2.0);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = mm2px(0.26);
-          ctx.beginPath();
-          ctx.moveTo(padX, footerRuleY);
-          ctx.lineTo(widthPx - padX, footerRuleY);
-          ctx.stroke();
-          ctx.restore();
-
-          cursorBottomY = footerRuleY - mm2px(isLandscapeCover ? 3.2 : 3.8);
-        }
-
         const maxTitleW = isLandscapeCover ? contentW * 0.76 : contentW;
 
         // Subtitle (italic serif)
         if (rawSubtitle) {
-          const subFontPx = mm2px(isLandscapeCover ? 3.5 : 3.5);
+          const subFontPx = mm2px(isLandscapeCover ? 3.8 : 3.5);
           ctx.save();
           ctx.font = `italic 400 ${subFontPx}px ${editorialDisplayFont}`;
           ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
@@ -1380,15 +1318,15 @@
           const subLines = measureWrappedLines(ctx, rawSubtitle, maxTitleW, 1);
           if (subLines.length > 0) {
             ctx.fillText(subLines[0], padX, cursorBottomY);
-            cursorBottomY -= (subFontPx + mm2px(isLandscapeCover ? 1.5 : 1.8));
+            cursorBottomY -= (subFontPx + mm2px(isLandscapeCover ? 1.6 : 1.9));
           }
           ctx.restore();
         }
 
         // Main Title (without duplicate 2027)
         if (rawTitle) {
-          const titleFontPx = mm2px(isLandscapeCover ? 4.3 : 4.2);
-          const titleLineH = mm2px(isLandscapeCover ? 5.2 : 5.1);
+          const titleFontPx = mm2px(isLandscapeCover ? 4.5 : 4.2);
+          const titleLineH = mm2px(isLandscapeCover ? 5.4 : 5.1);
           ctx.save();
           ctx.font = `700 ${titleFontPx}px ${fontStack}`;
           if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.85)}px`;
@@ -1400,13 +1338,13 @@
           if (titleLines.length > 0) {
             const firstLineY = cursorBottomY - (titleLines.length - 1) * titleLineH;
             drawWrappedText(ctx, '', padX, firstLineY, maxTitleW, titleLineH, 2, 'left', titleLines);
-            cursorBottomY = firstLineY - titleFontPx - mm2px(isLandscapeCover ? 1.4 : 1.8);
+            cursorBottomY = firstLineY - titleFontPx - mm2px(isLandscapeCover ? 1.5 : 1.9);
           }
           ctx.restore();
         }
 
         // Centerpiece Giant "2027" (The single 2027 on the cover)
-        const yearFontPx = mm2px(isLandscapeCover ? 16.5 : (isPostcardCover ? 16.5 : 18.0));
+        const yearFontPx = mm2px(isLandscapeCover ? 17.5 : (isPostcardCover ? 16.5 : 18.5));
         ctx.save();
         ctx.font = `600 ${yearFontPx}px ${editorialDisplayFont}`;
         ctx.fillStyle = '#ffffff';
@@ -1416,7 +1354,7 @@
         ctx.fillText(yearStr, padX, cursorBottomY);
         ctx.restore();
 
-        // 5. Stickers for Cover (month 0)
+        // 4. Stickers for Cover (month 0)
         await this.drawPageStickers(ctx, 0, widthPx, heightPx, spec, srcState.stickers);
         return canvas;
       }
@@ -2877,19 +2815,9 @@
 
   DOM.coverFooterInput.addEventListener('input', (e) => {
     state.cover.footer = e.target.value;
-    if (state.currentPageIndex === 0) {
-      if (state.cover.style === 'editorial') {
-        const footerWrap = DOM.stage.querySelector('.cover-editorial-footer');
-        const el = footerWrap && footerWrap.querySelector('span');
-        if (footerWrap && el) {
-          const cleaned = stripYearForEditorial(e.target.value, state.year);
-          el.textContent = cleaned;
-          footerWrap.style.display = cleaned ? '' : 'none';
-        }
-      } else {
-        const el = DOM.stage.querySelector('.cover-footer span');
-        if (el) el.textContent = e.target.value;
-      }
+    if (state.currentPageIndex === 0 && state.cover.style !== 'editorial') {
+      const el = DOM.stage.querySelector('.cover-footer span');
+      if (el) el.textContent = e.target.value;
     }
   });
 
@@ -5901,8 +5829,8 @@
   function applyI18nToDom() {
     const meta = (I18N.langMeta && I18N.langMeta[currentLang]) || {
       htmlLang: currentLang === 'en' ? 'en' : 'zh-Hant',
-      switchToLabel: currentLang === 'en' ? '繁中' : 'EN',
-      switchToTitle: currentLang === 'en' ? '切換為繁體中文' : 'Switch to English'
+      switchToLabel: currentLang === 'en' ? '正體中文' : 'EN',
+      switchToTitle: currentLang === 'en' ? '切換為正體中文' : 'Switch to English'
     };
 
     if (document.documentElement) {

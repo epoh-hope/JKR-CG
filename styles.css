@@ -1406,6 +1406,125 @@ textarea.form-control {
   padding: 5.5px 0;
 }
 
+/* COVER STYLE: EDITORIAL MAGAZINE (Full-Bleed Hero, Single 2027, No Masthead, No Footer, No Month Index) */
+.cal-sheet.cover-sheet.cover-style-editorial,
+.size-portrait .cal-sheet.cover-sheet.cover-style-editorial,
+.size-postcard .cal-sheet.cover-sheet.cover-style-editorial,
+.size-landscape .cal-sheet.cover-sheet.cover-style-editorial {
+  padding: 0;
+  background: #18181b;
+  color: #ffffff;
+  justify-content: flex-end;
+}
+.cover-editorial-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: transform 0.1s ease-out;
+  z-index: 1;
+}
+.cover-editorial-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 12, 24, 0) 0%,
+    rgba(15, 12, 24, 0) 48%,
+    rgba(15, 12, 24, 0.28) 70%,
+    rgba(15, 12, 24, 0.78) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+.size-landscape .cover-editorial-scrim {
+  background: linear-gradient(
+    108deg,
+    rgba(12, 10, 20, 0.56) 0%,
+    rgba(12, 10, 20, 0.16) 46%,
+    rgba(12, 10, 20, 0) 76%
+  ), linear-gradient(
+    180deg,
+    rgba(12, 10, 20, 0) 42%,
+    rgba(12, 10, 20, 0.62) 100%
+  );
+}
+.cover-editorial-bottom {
+  position: relative;
+  z-index: 5;
+  padding: 0 26px 24px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  color: #ffffff;
+  pointer-events: none;
+}
+.size-landscape .cover-editorial-bottom {
+  padding: 0 28px 22px;
+}
+.size-postcard .cover-editorial-bottom {
+  padding: 0 24px 22px;
+}
+.cover-editorial-year {
+  font-family: 'Playfair Display', var(--cal-font), Georgia, serif;
+  font-size: 70px;
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+}
+.size-landscape .cover-editorial-year {
+  font-size: 54px;
+}
+.size-postcard .cover-editorial-year {
+  font-size: 64px;
+}
+.cover-editorial-title {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.25;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  word-break: break-word;
+}
+.size-landscape .cover-editorial-title {
+  margin-top: 5px;
+  font-size: 14px;
+  letter-spacing: 0.20em;
+  max-width: 72%;
+}
+.size-postcard .cover-editorial-title {
+  font-size: 15px;
+}
+.cover-editorial-subtitle {
+  margin-top: 4px;
+  font-family: 'Playfair Display', var(--cal-font), Georgia, serif;
+  font-style: italic;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+}
+.size-landscape .cover-editorial-subtitle {
+  font-size: 12px;
+}
+.size-postcard .cover-editorial-subtitle {
+  font-size: 12.5px;
+}
+
 /* LAYOUT TEMPLATES CSS RULES */
 .size-landscape .cal-sheet[data-layout="classic"] .sheet-photo-section {
   height: 45%;
@@ -2209,6 +2328,43 @@ textarea.form-control {
   z-index: 48;
   pointer-events: none;
 }
+:root[lang="en"] .cal-sheet.has-bleed::after {
+  content: "✂️ 2mm Bleed & Trim Guide";
+}
+:root[lang="en"] .cal-sheet.has-bleed[data-binding="landscape"]::before {
+  content: "◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  Spiral Binding Safe Zone (1.5cm)";
+}
+:root[lang="en"] .cal-sheet.has-bleed[data-binding="portrait"]::before {
+  content: "◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  Spiral Safe Zone (1.5cm)";
+}
+:root[lang="en"] .cal-weekday {
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+:root[lang="en"] .size-portrait .cal-weekday,
+:root[lang="en"] .size-postcard .cal-weekday,
+:root[lang="en"] .size-landscape .cal-weekday {
+  font-size: 7.5px;
+}
+:root[lang="en"] .cal-sheet[data-layout="split"] .cal-weekday {
+  font-size: 6.5px;
+  letter-spacing: 0;
+}
+.lang-toggle-btn {
+  min-width: 54px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  border-color: var(--border);
+  background: #ffffff;
+}
+.lang-toggle-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
 
 /* Modal / Dialog system */
 .modal-backdrop {
@@ -2907,8 +3063,15 @@ textarea.form-control {
   }
   .header-btn {
     height: 34px;
-    padding: 0 10px !important;
-    font-size: 12px !important;
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
     gap: 4px;
+  }
+  .lang-toggle-btn {
+    min-width: 38px;
+    padding: 0 7px !important;
+  }
+  .lang-toggle-btn svg {
+    display: none;
   }
 }
