@@ -14,7 +14,7 @@ function trackAppEvent(eventName, params = {}) {}
   // 意見回饋收件網址（請貼上 Google Apps Script 部署後的「網頁應用程式」網址）
   // 範例：'https://script.google.com/macros/s/AKfycb.../exec'
   // =====================================================================
-  const FEEDBACK_ENDPOINT = 'const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwwbrCsNZn-gEV6_h_nugA5UW2Lj7y3pIPh-cnurzovdiI4AaXQWWs3wWoZor4pzXrnRg/exec';';
+  const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwwbrCsNZn-gEV6_h_nugA5UW2Lj7y3pIPh-cnurzovdiI4AaXQWWs3wWoZor4pzXrnRg/exec';
   const FEEDBACK_COOLDOWN_MS = 30000;
 
   const MONTH_NAMES_EN = [
@@ -1173,7 +1173,7 @@ function trackAppEvent(eventName, params = {}) {}
           const marginX = mm2px(9);
           const gapX = mm2px(8);
           const framePad = mm2px(3.2);
-          const chinH = mm2px(12);
+          const chinH = mm2px(10.5);
           const frameW = (widthPx - marginX * 2 - gapX) * 0.47;
           const frameH = heightPx - marginTop - marginBottom;
           polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, pad: framePad, chinH, tiltDeg: -1.5, radius: mm2px(0.9) };
@@ -1252,35 +1252,37 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.lineWidth = mm2px(0.2);
         ctx.strokeRect(pX, pY, pW, pH);
 
-        // Embedded Month Stamp inside Polaroid White Chin (01 · JANUARY · 2027)
-        const chinCenterY = localY + polaroidFrame.h - polaroidFrame.chinH / 2;
-        const chinNumSize = mm2px(isLandscape ? 3.8 : 4.8);
-        const chinTextSize = mm2px(isLandscape ? 2.5 : 2.8);
-        const sepStr = '  ·  ';
-        const enUpper = monthEnStr.toUpperCase();
+        // Embedded Month Stamp inside Polaroid White Chin (Portrait & Postcard only; Landscape keeps clean blank chin since right calendar shows header)
+        if (!isLandscape) {
+          const chinCenterY = localY + polaroidFrame.h - polaroidFrame.chinH / 2;
+          const chinNumSize = mm2px(4.8);
+          const chinTextSize = mm2px(2.8);
+          const sepStr = '  ·  ';
+          const enUpper = monthEnStr.toUpperCase();
 
-        ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; const wNum = ctx.measureText(monthNumStr).width;
-        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wSep = ctx.measureText(sepStr).width;
-        ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wEn = ctx.measureText(enUpper).width;
-        ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wYr = ctx.measureText('2027').width;
+          ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; const wNum = ctx.measureText(monthNumStr).width;
+          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wSep = ctx.measureText(sepStr).width;
+          ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wEn = ctx.measureText(enUpper).width;
+          ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wYr = ctx.measureText('2027').width;
 
-        const totalChinW = wNum + wSep + wEn + wSep + wYr;
-        let chx = -totalChinW / 2;
-        const chinBaseY = chinCenterY + chinNumSize * 0.34;
+          const totalChinW = wNum + wSep + wEn + wSep + wYr;
+          let chx = -totalChinW / 2;
+          const chinBaseY = chinCenterY + chinNumSize * 0.34;
 
-        ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, chx, chinBaseY); chx += wNum;
-        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
-        ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.88; ctx.fillText(enUpper, chx, chinBaseY - chinNumSize * 0.06); chx += wEn;
-        ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
-        ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.75; ctx.fillText('2027', chx, chinBaseY - chinNumSize * 0.06);
-        ctx.globalAlpha = 1.0;
+          ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, chx, chinBaseY); chx += wNum;
+          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+          ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.88; ctx.fillText(enUpper, chx, chinBaseY - chinNumSize * 0.06); chx += wEn;
+          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+          ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.75; ctx.fillText('2027', chx, chinBaseY - chinNumSize * 0.06);
+          ctx.globalAlpha = 1.0;
+        }
 
         // Translucent Washi Tape pinned across top center of the Polaroid card
         const tapeW = mm2px(isLandscape ? 20 : 19);
         const tapeH = mm2px(5.2);
         ctx.save();
         ctx.translate(0, localY);
-        ctx.rotate((2.6 * Math.PI) / 180);
+        ctx.rotate((-10 * Math.PI) / 180);
         ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
         ctx.shadowBlur = mm2px(0.8);
         ctx.shadowOffsetY = mm2px(0.3);

@@ -272,7 +272,7 @@
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
               <input type="checkbox" id="jkrMemorialsCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
               <label for="jkrMemorialsCheckbox" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
-                顯示 JKR 專屬紀念日（每月 7 號 、生日、官方紀念日）
+                顯示 JKR 專屬紀念日（7 號 、生日、官方紀念日）
               </label>
             </div>
             
@@ -645,8 +645,12 @@
           </div>
         </div>
 
-        <!-- Reset Project Button (Scrolled at bottom of sidebar to maximize viewport height) -->
+        <!-- Sidebar Footer Actions (Scrolled at bottom of sidebar to maximize viewport height) -->
         <div class="sidebar-reset-section">
+          <button type="button" class="btn btn-outline sidebar-feedback-btn" id="sidebarFeedbackBtn" title="回報問題、許願新功能或給予建議">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span>意見回饋與許願</span>
+          </button>
           <button class="btn btn-outline" id="resetProjectBtn" style="width: 100%; color: #dc2626; border-color: rgba(220, 38, 38, 0.15); background: white; font-size: 13px; font-weight: 500;" title="重設所有自訂相片、文字與紀念日設定">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             <span>重新開始 (重置所有變動)</span>
@@ -692,6 +696,9 @@
           </div>
           <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewExpandBtn" title="放大 / 恢復預覽高度" aria-label="放大或恢復預覽高度">⤢</button>
           <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewToggleBtn" title="收合 / 展開預覽畫面" aria-label="收合或展開預覽畫面">收合</button>
+          <button type="button" class="tour-help-btn" id="feedbackBtn" title="意見回饋與許願" aria-label="意見回饋與許願">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </button>
           <button type="button" class="tour-help-btn" id="replayTourBtn" title="重新觀看使用教學" aria-label="重新觀看使用教學">?</button>
         </div>
       </div>
@@ -839,6 +846,58 @@
       <div class="modal-actions" style="margin-top: 16px;">
         <button class="btn btn-outline btn-sm" id="closeQuickPdfReadyBtn">關閉</button>
         <a class="btn btn-primary btn-sm" id="quickPdfFallbackLink" href="#" target="_blank" rel="noopener">開啟 / 下載 PDF</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App User Feedback Modal (Google Apps Script -> Google Sheet) -->
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="modal-card feedback-modal-card">
+      <div class="modal-title" id="feedbackModalTitle" style="color: var(--primary); margin-bottom: 6px;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span>意見回饋與許願</span>
+      </div>
+      <p class="feedback-subtitle">免登入即可送出！歡迎回報顯示問題、許願新功能或分享使用心得。</p>
+
+      <div class="feedback-form-body">
+        <div class="feedback-field">
+          <label class="feedback-label">回饋類型</label>
+          <div class="feedback-cat-group" id="feedbackCategoryGroup" role="radiogroup" aria-label="回饋類型">
+            <button type="button" class="feedback-cat-pill active" data-category="功能許願" aria-checked="true" role="radio">💡 功能許願</button>
+            <button type="button" class="feedback-cat-pill" data-category="問題回報" aria-checked="false" role="radio">🐛 問題回報</button>
+            <button type="button" class="feedback-cat-pill" data-category="版型建議" aria-checked="false" role="radio">🎨 版型建議</button>
+            <button type="button" class="feedback-cat-pill" data-category="心得鼓勵" aria-checked="false" role="radio">❤️ 心得鼓勵</button>
+          </div>
+        </div>
+
+        <div class="feedback-field">
+          <div class="feedback-label-row">
+            <label class="feedback-label" for="feedbackMessage">回饋內容 <span style="color: #dc2626;">*</span></label>
+            <span class="feedback-char-count" id="feedbackCharCount">0 / 1000</span>
+          </div>
+          <textarea class="form-control feedback-textarea" id="feedbackMessage" rows="4" maxlength="1000" placeholder="請描述你遇到的狀況、想要的新功能，或任何建議..."></textarea>
+        </div>
+
+        <div class="feedback-field">
+          <label class="feedback-label" for="feedbackContact">聯絡方式（選填）</label>
+          <input type="text" class="form-control" id="feedbackContact" maxlength="120" placeholder="暱稱 / Email / IG / Threads（若希望收到回覆）">
+        </div>
+
+        <div class="feedback-env-box">
+          <label class="feedback-env-check">
+            <input type="checkbox" id="feedbackIncludeEnv" checked>
+            <span>附帶目前裝置與版面設定（加速排錯，<strong>絕不上傳您的個人照片</strong>）</span>
+          </label>
+          <div class="feedback-env-preview" id="feedbackEnvPreview">直式 · 版型 A · 極黑白</div>
+        </div>
+
+        <!-- Honeypot anti-spam field (hidden from human users) -->
+        <input type="text" id="feedbackWebsite" class="feedback-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+
+      <div class="modal-actions" style="margin-top: 16px;">
+        <button type="button" class="btn btn-outline" id="closeFeedbackModalBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="submitFeedbackBtn">送出回饋</button>
       </div>
     </div>
   </div>
