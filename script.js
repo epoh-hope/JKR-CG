@@ -26,7 +26,6 @@ function trackAppEvent(eventName, params = {}) {}
     '2-8': '初三',
     '2-9': '春節補假',
     '2-10': '春節補假',
-    '2-25': '官方紀念日',
     '2-28': '228紀念日',
     '3-1': '228補假',
     '3-8': '婦女節',
@@ -37,8 +36,6 @@ function trackAppEvent(eventName, params = {}) {}
     '4-30': '勞動補假',
     '5-1': '勞動節',
     '5-9': '母親節',
-    '5-11': 'Ling 🎂',
-    '5-27': 'Orm 🎂',
     '6-9': '端午節',
     '8-8': '父親節·七夕',
     '8-16': '中元節',
@@ -54,6 +51,12 @@ function trackAppEvent(eventName, params = {}) {}
     '12-31': '元旦補假'
   };
 
+  const JKR_MEMORIALS_2027 = {
+    '2-25': '官方紀念日',
+    '5-11': 'Ling 🎂',
+    '5-27': 'Orm 🎂'
+  };
+
   const PRESET_PHOTOS = [
     'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1200&q=85',
@@ -64,7 +67,7 @@ function trackAppEvent(eventName, params = {}) {}
     'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85',
-    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85',
+    'https://images.unsplash.com/photo-1698614468949-3d54a5f1c57d?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=85'
   ];
@@ -135,6 +138,7 @@ function trackAppEvent(eventName, params = {}) {}
   const state = {
     year: 2027,
     hasBleed: false,
+    showJkrMemorials: true,
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
     fontFamily: "'Noto Sans TC', sans-serif",
     theme: 'minimal',
@@ -241,7 +245,7 @@ function trackAppEvent(eventName, params = {}) {}
   /* =====================================================================
      Calendar Calculation Helpers
      ===================================================================== */
-  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials) {
+  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials, showJkrMemorials = state.showJkrMemorials) {
     const firstDayDate = new Date(year, monthZeroIndexed, 1);
     const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
     
@@ -276,16 +280,23 @@ function trackAppEvent(eventName, params = {}) {}
       let isPersonalMemorial = false;
 
       if (holidayName) {
-        if (['2-25', '3-8', '3-12', '5-9', '5-11', '5-27', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
+        if (['3-8', '3-12', '5-9', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
           isPersonalMemorial = true;
         } else {
           isNationalHoliday = true;
         }
       }
 
-      if (d === 7) {
-        isPersonalMemorial = true;
-        holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
+      if (showJkrMemorials !== false) {
+        const jkrName = JKR_MEMORIALS_2027[holidayKey] || null;
+        if (jkrName) {
+          isPersonalMemorial = true;
+          holidayName = holidayName ? `${holidayName}·${jkrName}` : jkrName;
+        }
+        if (d === 7) {
+          isPersonalMemorial = true;
+          holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
+        }
       }
 
       const customMatch = (customMemorialsList || []).find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
@@ -546,7 +557,7 @@ function trackAppEvent(eventName, params = {}) {}
 
   function updateControlsState() {
     if (state.viewMode === 'all') {
-      DOM.pageIndicator.textContent = '全冊總覽 (13 頁)';
+      DOM.pageIndicator.textContent = '全年預覽 (13 頁)';
       DOM.prevPageBtn.disabled = true;
       DOM.nextPageBtn.disabled = true;
     } else {
@@ -660,6 +671,9 @@ function trackAppEvent(eventName, params = {}) {}
 
     const bleedCheckbox = document.getElementById('bleedCheckbox');
     if (bleedCheckbox) bleedCheckbox.checked = !!state.hasBleed;
+
+    const jkrCheckbox = document.getElementById('jkrMemorialsCheckbox');
+    if (jkrCheckbox) jkrCheckbox.checked = state.showJkrMemorials !== false;
 
     const primaryColor = state.customPrimaryColor || '#2563eb';
     const bgColor = state.customBgColor || '#ffffff';
@@ -1188,7 +1202,7 @@ function trackAppEvent(eventName, params = {}) {}
       curY += weekdayH + mm2px(1.5);
 
       // Days Matrix
-      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials);
+      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials, srcState.showJkrMemorials !== false);
       const numRows = days.length / 7;
       const remainingH = (calY + calH - padBottom) - curY;
       const rowH = remainingH / numRows;
@@ -2052,6 +2066,14 @@ function trackAppEvent(eventName, params = {}) {}
     renderApp();
   });
 
+  const jkrMemorialsCheckbox = document.getElementById('jkrMemorialsCheckbox');
+  if (jkrMemorialsCheckbox) {
+    jkrMemorialsCheckbox.addEventListener('change', (e) => {
+      state.showJkrMemorials = e.target.checked;
+      renderApp();
+    });
+  }
+
   document.getElementById('zoomInBtn').addEventListener('click', () => {
     if (state.zoomFactor < 1.8) {
       state.zoomFactor = parseFloat((state.zoomFactor + 0.1).toFixed(1));
@@ -2364,6 +2386,7 @@ function trackAppEvent(eventName, params = {}) {}
   // Single Photo Upload
   document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
+    e.target.value = ''; // 允許重新選取同一張圖片
     if (file && state.currentPageIndex > 0) {
       const idx = state.currentPageIndex - 1;
       const maxDim = isMobileDevice() ? 1800 : 2400; // 300 DPI high-res cap
@@ -2549,6 +2572,11 @@ function trackAppEvent(eventName, params = {}) {}
   if (closeQuickPdfReadyBtn) {
     closeQuickPdfReadyBtn.addEventListener('click', closeQuickPdfReadyModal);
   }
+  if (quickPdfReadyModal) {
+    quickPdfReadyModal.addEventListener('click', (e) => {
+      if (e.target === quickPdfReadyModal) closeQuickPdfReadyModal();
+    });
+  }
 
   function showQuickPdfReadyModal(blobUrl, filename) {
     if (!quickPdfReadyModal || !quickPdfFallbackLink) return;
@@ -2657,6 +2685,7 @@ function trackAppEvent(eventName, params = {}) {}
         const defaultQuickState = {
           year: 2027,
           hasBleed: false,
+          showJkrMemorials: true,
           size: 'portrait',
           fontFamily: "'Noto Sans TC', sans-serif",
           theme: 'minimal',
@@ -2715,6 +2744,11 @@ function trackAppEvent(eventName, params = {}) {}
   document.getElementById('closeModalBtn').addEventListener('click', () => {
     pdfModal.classList.remove('open');
   });
+  if (pdfModal) {
+    pdfModal.addEventListener('click', (e) => {
+      if (e.target === pdfModal) pdfModal.classList.remove('open');
+    });
+  }
 
   document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
     pdfModal.classList.remove('open');
@@ -2957,6 +2991,11 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   if (quickModalCancelBtn) quickModalCancelBtn.addEventListener('click', closeQuickDayModal);
+  if (quickDayModal) {
+    quickDayModal.addEventListener('click', (e) => {
+      if (e.target === quickDayModal) closeQuickDayModal();
+    });
+  }
 
   if (quickModalDeleteBtn) {
     quickModalDeleteBtn.addEventListener('click', () => {
@@ -3590,6 +3629,7 @@ function trackAppEvent(eventName, params = {}) {}
           version: 1,
           year: state.year,
           hasBleed: state.hasBleed,
+          showJkrMemorials: state.showJkrMemorials !== false,
           size: state.size,
           fontFamily: state.fontFamily,
           theme: state.theme,
@@ -3642,6 +3682,7 @@ function trackAppEvent(eventName, params = {}) {}
 
         state.year = projectData.year || 2027;
         state.hasBleed = !!projectData.hasBleed;
+        state.showJkrMemorials = projectData.showJkrMemorials !== undefined ? !!projectData.showJkrMemorials : true;
         state.size = projectData.size || 'portrait';
         state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
         state.theme = projectData.theme || 'minimal';
@@ -3806,10 +3847,17 @@ function trackAppEvent(eventName, params = {}) {}
     });
   }
 
+  function closeResetModal() {
+    clearInterval(resetCountdownTimer);
+    if (resetModal) resetModal.classList.remove('open');
+  }
+
   if (cancelResetBtn) {
-    cancelResetBtn.addEventListener('click', () => {
-      clearInterval(resetCountdownTimer);
-      resetModal.classList.remove('open');
+    cancelResetBtn.addEventListener('click', closeResetModal);
+  }
+  if (resetModal) {
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
     });
   }
 
@@ -3827,6 +3875,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       state.year = 2027;
       state.hasBleed = false;
+      state.showJkrMemorials = true;
       state.size = 'portrait';
       state.fontFamily = "'Noto Sans TC', sans-serif";
       state.theme = 'minimal';
@@ -4099,6 +4148,35 @@ function trackAppEvent(eventName, params = {}) {}
      Keyboard Shortcuts Engine (項目 10：選中貼圖時鍵盤微調與刪除)
      ===================================================================== */
   window.addEventListener('keydown', (e) => {
+    // Esc 優先關閉任何開啟中的可關閉彈窗（不關閉 loadingSpinnerOverlay）
+    if (e.key === 'Escape') {
+      if (quickDayModal && quickDayModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickDayModal();
+        return;
+      }
+      if (pdfModal && pdfModal.classList.contains('open')) {
+        e.preventDefault();
+        pdfModal.classList.remove('open');
+        return;
+      }
+      if (resetModal && resetModal.classList.contains('open')) {
+        e.preventDefault();
+        closeResetModal();
+        return;
+      }
+      if (quickPdfIntroModal && quickPdfIntroModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickPdfIntroModal();
+        return;
+      }
+      if (quickPdfReadyModal && quickPdfReadyModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickPdfReadyModal();
+        return;
+      }
+    }
+
     // 如果使用者目前正在輸入文字（如輸入語錄或自訂紀念日），不觸發貼圖快捷鍵
     const activeTag = document.activeElement ? document.activeElement.tagName : '';
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) || (document.activeElement && document.activeElement.isContentEditable)) {
