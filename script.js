@@ -1241,7 +1241,18 @@
         ctx.textAlign = 'center';
         const rawFooter = srcState.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION';
         const footerLines = measureWrappedLines(ctx, rawFooter, heroW - mm2px(2), 1);
-        ctx.fillText(footerLines[0] || rawFooter, widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(0.85));
+        const footerText = footerLines[0] || rawFooter;
+        const footerCenterY = footerY + (heightPx - footerY) / 2;
+        const fMetrics = ctx.measureText(footerText);
+        if (fMetrics && typeof fMetrics.actualBoundingBoxAscent === 'number' && typeof fMetrics.actualBoundingBoxDescent === 'number') {
+          const opticalBaselineY = footerCenterY + (fMetrics.actualBoundingBoxAscent - fMetrics.actualBoundingBoxDescent) / 2;
+          ctx.fillText(footerText, widthPx / 2, opticalBaselineY);
+        } else {
+          ctx.save();
+          ctx.textBaseline = 'middle';
+          ctx.fillText(footerText, widthPx / 2, footerCenterY);
+          ctx.restore();
+        }
         ctx.globalAlpha = 1.0;
         ctx.textAlign = 'left';
       }
@@ -2703,9 +2714,6 @@
   document.querySelectorAll('#layoutSelector .font-card').forEach(card => {
     card.addEventListener('click', () => {
       state.layout = card.getAttribute('data-layout');
-      if (state.currentPageIndex === 0 && state.viewMode === 'single') {
-        state.currentPageIndex = 1;
-      }
       renderApp();
       triggerAutoSave();
     });
