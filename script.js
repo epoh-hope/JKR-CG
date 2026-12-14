@@ -2094,7 +2094,7 @@ function trackAppEvent(eventName, params = {}) {}
   function initQuickEmojiPickers() {
     const c1 = document.getElementById('quickEmojiContainer');
     if (c1) {
-      c1.innerHTML = PRESET_EMOJIS.map(em => `<button type="button" class="btn btn-sm btn-outline quick-emoji-btn" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; flex-shrink: 0; border-radius: var(--radius-sm);">${em}</button>`).join('');
+      c1.innerHTML = PRESET_EMOJIS.map(em => `<button type="button" class="btn btn-sm btn-outline quick-emoji-btn" style="width: 34px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; flex-shrink: 0; border-radius: var(--radius-sm);">${em}</button>`).join('');
       c1.querySelectorAll('.quick-emoji-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           DOM.newMemorialEmoji.value = btn.textContent;
