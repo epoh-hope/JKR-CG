@@ -983,7 +983,21 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.fillRect(heroX, heroY, heroW, heroH);
 
       const textPadX = heroX + mm2px(6);
+      const maxCoverTextW = heroW - mm2px(12);
       const textBottomY = heroY + heroH - mm2px(6);
+
+      // Pre-measure main title wrapping (C6: 防止長封面標題在直式／明信片 PDF 右側被切斷)
+      let titleLines = [];
+      const titleFontPx = mm2px(spec.orientation === 'landscape' ? 7.0 : 6.2);
+      const titleLineH = mm2px(spec.orientation === 'landscape' ? 8.2 : 7.4);
+      if (!hideEditableCoverText) {
+        const rawTitle = (srcState.cover.title !== undefined && srcState.cover.title !== '')
+          ? srcState.cover.title
+          : '2027 MEMORIES';
+        ctx.font = `800 ${titleFontPx}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        titleLines = measureWrappedLines(ctx, rawTitle, maxCoverTextW, 2);
+      }
+      const extraTitleOffset = titleLines.length > 1 ? titleLineH * (titleLines.length - 1) : 0;
 
       // Static Badge ("ANNUAL CALENDAR · 2027")
       ctx.font = `700 ${mm2px(2.6)}px -apple-system, sans-serif`;
@@ -992,7 +1006,7 @@ function trackAppEvent(eventName, params = {}) {}
       const badgeH = mm2px(4.5);
       const badgeY = hideEditableCoverText
         ? (textBottomY - badgeH)
-        : (textBottomY - mm2px(18));
+        : (textBottomY - mm2px(18) - extraTitleOffset);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = mm2px(0.3);
@@ -1004,18 +1018,25 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.fillText(badgeText, textPadX + mm2px(2.5), badgeY + mm2px(3.2));
 
       if (!hideEditableCoverText) {
-        // Main Title
-        ctx.font = `800 ${mm2px(7.0)}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        // Main Title (up to 2 wrapped lines with clean ellipsis if longer)
+        ctx.font = `800 ${titleFontPx}px ${srcState.fontFamily}, -apple-system, sans-serif`;
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
         ctx.shadowBlur = mm2px(2);
-        ctx.fillText(srcState.cover.title || '2027 MEMORIES', textPadX, textBottomY - mm2px(7));
+        const firstTitleBaselineY = textBottomY - mm2px(7) - extraTitleOffset;
+        drawWrappedText(ctx, '', textPadX, firstTitleBaselineY, maxCoverTextW, titleLineH, 2, 'left', titleLines);
         ctx.shadowColor = 'transparent';
 
-        // Subtitle
+        // Subtitle (clean 1-line ellipsis protection)
+        const rawSubtitle = (srcState.cover.subtitle !== undefined && srcState.cover.subtitle !== '')
+          ? srcState.cover.subtitle
+          : 'Jao Kwam Rak';
         ctx.font = `500 ${mm2px(3.4)}px ${srcState.fontFamily}, -apple-system, sans-serif`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.fillText(srcState.cover.subtitle || 'Jao Kwam Rak', textPadX, textBottomY - mm2px(1.5));
+        const subLines = measureWrappedLines(ctx, rawSubtitle, maxCoverTextW, 1);
+        if (subLines.length > 0) {
+          ctx.fillText(subLines[0], textPadX, textBottomY - mm2px(1.5));
+        }
       }
       ctx.restore();
 
@@ -1074,14 +1095,16 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.fillStyle = theme.text;
         ctx.globalAlpha = 0.7;
         ctx.textAlign = 'center';
-        ctx.fillText(srcState.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION', widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(1));
+        const rawFooter = srcState.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION';
+        const footerLines = measureWrappedLines(ctx, rawFooter, heroW - mm2px(2), 1);
+        ctx.fillText(footerLines[0] || rawFooter, widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(1));
         ctx.globalAlpha = 1.0;
         ctx.textAlign = 'left';
       }
 
       // 6. Bleed & Binder Safe Area Guide (if enabled)
       if (srcState.hasBleed) {
-        this.drawBleedGuide(ctx, widthPx, heightPx);
+        this.drawBleedGuide(ctx, widthPx, heightPx, srcState.size);
       }
 
       // 7. Stickers for Cover (month 0)
@@ -1492,7 +1515,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       const dateFontPx = mm2px(isNarrowSplit || layout === 'full' || layout === 'polaroid' ? 2.95 : 3.25);
       const otherMonthFontPx = mm2px(isNarrowSplit || layout === 'full' || layout === 'polaroid' ? 2.5 : 2.7);
-      const tagFontPx = mm2px(layout === 'split' ? 1.45 : (layout === 'full' || layout === 'polaroid' ? 1.65 : 1.85));
+      const tagFontPx = mm2px(layout === 'split' ? (isLandscape ? 1.45 : 1.3) : (layout === 'full' || layout === 'polaroid' ? 1.65 : 1.85));
       const tagGapPx = mm2px(layout === 'full' || layout === 'polaroid' ? 0.5 : 0.6);
       const cellBlockH = dateFontPx + tagGapPx + tagFontPx;
 
@@ -1602,7 +1625,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       // Bleed & Binder Safe Area Guide (if enabled)
       if (srcState.hasBleed) {
-        this.drawBleedGuide(ctx, widthPx, heightPx);
+        this.drawBleedGuide(ctx, widthPx, heightPx, srcState.size);
       }
 
       // Stickers for this month
@@ -1611,7 +1634,7 @@ function trackAppEvent(eventName, params = {}) {}
       return canvas;
     },
 
-    drawBleedGuide(ctx, widthPx, heightPx) {
+    drawBleedGuide(ctx, widthPx, heightPx, size = state.size) {
       ctx.save();
       // 2mm bleed cut line
       ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
@@ -1620,24 +1643,30 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.strokeRect(mm2px(2), mm2px(2), widthPx - mm2px(4), heightPx - mm2px(4));
       ctx.setLineDash([]);
 
-      // 1.5cm binder ring safe zone
-      const punchH = mm2px(15);
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.04)';
-      ctx.fillRect(0, 0, widthPx, punchH);
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
-      ctx.lineWidth = mm2px(0.3);
-      ctx.setLineDash([mm2px(1.5), mm2px(1.5)]);
-      ctx.beginPath();
-      ctx.moveTo(0, punchH);
-      ctx.lineTo(widthPx, punchH);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      // C5: 明信片（不裝訂）僅繪製 2mm 出血框，不加 1.5cm 線圈打孔遮擋區
+      if (size !== 'postcard') {
+        const punchH = mm2px(15);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.04)';
+        ctx.fillRect(0, 0, widthPx, punchH);
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+        ctx.lineWidth = mm2px(0.3);
+        ctx.setLineDash([mm2px(1.5), mm2px(1.5)]);
+        ctx.beginPath();
+        ctx.moveTo(0, punchH);
+        ctx.lineTo(widthPx, punchH);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-      // Binder circles representation
-      ctx.fillStyle = '#ef4444';
-      ctx.font = `700 ${mm2px(2.2)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   線圈裝訂孔安全區 (長邊/短邊預留 1.5cm)', widthPx / 2, punchH / 2 + mm2px(1));
+        ctx.fillStyle = '#ef4444';
+        ctx.font = `700 ${mm2px(2.2)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   ◯   線圈裝訂孔安全區 (長邊/短邊預留 1.5cm)', widthPx / 2, punchH / 2 + mm2px(1));
+      } else {
+        ctx.fillStyle = '#ef4444';
+        ctx.font = `600 ${mm2px(2.0)}px sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillText('✂️ 2mm 出血裁切安全引導', widthPx - mm2px(3.5), heightPx - mm2px(3.2));
+      }
       ctx.restore();
     },
 
