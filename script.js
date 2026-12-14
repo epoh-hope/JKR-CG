@@ -2512,7 +2512,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       const imageFiles = allFiles.filter(f => !f.type || f.type.startsWith('image/'));
       if (imageFiles.length < TOTAL_MONTH_PAGES) {
-        showToast(`⚠️ 一鍵快出需要 12 張照片（目前已選 ${imageFiles.length} 張），請重新選取 12 張照片！`);
+        showToast(`⚠️ 快速生成月曆需要 12 張照片（目前已選 ${imageFiles.length} 張），請重新選取 12 張照片！`);
         return;
       }
 
@@ -2588,10 +2588,10 @@ function trackAppEvent(eventName, params = {}) {}
           }
         );
 
-        showToast('⚡ 一鍵預設 PDF 製作完成！');
+        showToast('⚡ 月曆 PDF 快速生成完成！');
       } catch (err) {
         console.error('Quick PDF error:', err);
-        showToast('⚠️ 一鍵產生 PDF 失敗，請確認照片格式後再試一次！');
+        showToast('⚠️ 快速生成月曆 PDF 失敗，請確認照片格式後再試一次！');
       } finally {
         if (spinner) {
           spinner.classList.remove('open');
@@ -3844,7 +3844,7 @@ function trackAppEvent(eventName, params = {}) {}
       elementId: 'quickPdfBtn',
       targetSelector: '#quickPdfBtn',
       title: '⚡ 給你圖，快點做',
-      body: '直接選取 12 張照片，套用預設規格一鍵產生純圖 PDF（不含封面文字與每月語錄）！',
+      body: '選取 12 張照片，套用預設規格不修改，直接快速產生月曆 PDF（不含封面文字與每月語錄）！',
       position: 'bottom'
     }
   ];
