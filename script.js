@@ -1089,8 +1089,9 @@ function trackAppEvent(eventName, params = {}) {}
       let photoX, photoY, photoW, photoH;
       let calX, calY, calW, calH;
       let padX, padTop, padBottom;
+      let polaroidFrame = null;
 
-      // Coordinate calculations decoupled from viewport (L1, L2, L4):
+      // Coordinate calculations decoupled from viewport (L1, L2, L4, L7):
       if (layout === 'split') {
         const photoWFrac = isLandscape ? 0.50 : 0.44;
         photoX = 0; photoY = 0; photoW = widthPx * photoWFrac; photoH = heightPx;
@@ -1112,6 +1113,50 @@ function trackAppEvent(eventName, params = {}) {}
         padX = mm2px(isLandscape ? 7 : 5.5);
         padTop = mm2px(3.5);
         padBottom = mm2px(3.5);
+      } else if (layout === 'polaroid') {
+        // L7: 拍立得留白畫框（橫式左右展框、直式／明信片上下展框，自動預留線圈裝訂安全空間）
+        if (isLandscape) {
+          const marginTop = mm2px(16);
+          const marginBottom = mm2px(8);
+          const marginX = mm2px(8);
+          const gapX = mm2px(7);
+          const framePad = mm2px(3.2);
+          const frameChin = mm2px(6.5);
+          const frameW = (widthPx - marginX * 2 - gapX) * 0.48;
+          const frameH = heightPx - marginTop - marginBottom;
+          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, radius: mm2px(1.5) };
+          photoX = marginX + framePad;
+          photoY = marginTop + framePad;
+          photoW = frameW - framePad * 2;
+          photoH = frameH - framePad - frameChin;
+          calX = marginX + frameW + gapX;
+          calW = widthPx - marginX - calX;
+          calY = marginTop;
+          calH = frameH;
+          padX = 0;
+          padTop = mm2px(2);
+          padBottom = mm2px(1);
+        } else {
+          const marginTop = mm2px(isPostcard ? 8.5 : 15.5);
+          const marginBottom = mm2px(5.5);
+          const marginX = mm2px(7.5);
+          const framePad = mm2px(2.6);
+          const frameChin = mm2px(4.2);
+          const frameW = widthPx - marginX * 2;
+          const frameH = mm2px(isPostcard ? 68 : 63);
+          polaroidFrame = { x: marginX, y: marginTop, w: frameW, h: frameH, radius: mm2px(1.5) };
+          photoX = marginX + framePad;
+          photoY = marginTop + framePad;
+          photoW = frameW - framePad * 2;
+          photoH = frameH - framePad - frameChin;
+          calX = marginX;
+          calW = frameW;
+          calY = marginTop + frameH + mm2px(3);
+          calH = heightPx - marginBottom - calY;
+          padX = 0;
+          padTop = mm2px(1);
+          padBottom = mm2px(0.5);
+        }
       } else {
         // L2: Classic Top-Bottom（橫式照片升級至 45%，大幅減少畫面裁切）
         const photoRatio = isLandscape ? 0.45 : 0.50;
@@ -1122,8 +1167,25 @@ function trackAppEvent(eventName, params = {}) {}
         padBottom = mm2px(isLandscape ? 4 : 5);
       }
 
+      // L7: Polaroid White Gallery Card Backdrop (drawn beneath photo)
+      if (polaroidFrame) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.13)';
+        ctx.shadowBlur = mm2px(2.4);
+        ctx.shadowOffsetY = mm2px(0.9);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        drawRoundRect(ctx, polaroidFrame.x, polaroidFrame.y, polaroidFrame.w, polaroidFrame.h, polaroidFrame.radius);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.09)';
+        ctx.lineWidth = mm2px(0.25);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Layer 1: High-Res Photo Direct Injection
-      await drawPhotoCover(ctx, monthData.photo, photoX, photoY, photoW, photoH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, 0);
+      await drawPhotoCover(ctx, monthData.photo, photoX, photoY, photoW, photoH, monthData.objectPositionX, monthData.objectPositionY, monthData.photoZoom, polaroidFrame ? mm2px(0.5) : 0);
 
       // Full Layout Floating Rounded Glassmorphism Card (L4)
       if (layout === 'full') {
@@ -1152,9 +1214,49 @@ function trackAppEvent(eventName, params = {}) {}
       const monthNumStr = String(monthNum).padStart(2, '0');
       const monthEnStr = MONTH_NAMES_EN[idx];
       const isNarrowSplit = (layout === 'split' && !isLandscape);
-      const headerH = mm2px(isNarrowSplit ? 7.8 : (layout === 'full' ? 6.8 : (isLandscape ? 7.2 : 8.5)));
+      const headerH = mm2px(
+        layout === 'polaroid' ? (isLandscape ? 6.8 : 6.4) :
+        isNarrowSplit ? 7.8 :
+        layout === 'full' ? 6.8 :
+        (isLandscape ? 7.2 : 8.5)
+      );
 
-      if (isNarrowSplit) {
+      if (layout === 'polaroid') {
+        // L7: 拍立得置中美學標題（01 · JANUARY · 2027）＋ 置中細分割線
+        const sepStr = '  ·  ';
+        const numFont = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+        const sepFont = `400 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+        const enFont = `700 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+        const yearFont = `600 ${headerH * 0.50}px ${srcState.fontFamily}, sans-serif`;
+        const enUpper = monthEnStr.toUpperCase();
+
+        ctx.font = numFont; const wNum = ctx.measureText(monthNumStr).width;
+        ctx.font = sepFont; const wSep = ctx.measureText(sepStr).width;
+        ctx.font = enFont;  const wEn = ctx.measureText(enUpper).width;
+        ctx.font = yearFont; const wYr = ctx.measureText('2027').width;
+
+        const totalHeaderW = wNum + wSep + wEn + wSep + wYr;
+        let hx = contentX + (contentW - totalHeaderW) / 2;
+        const baseY = curY + headerH * 0.85;
+
+        ctx.font = numFont; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, hx, baseY); hx += wNum;
+        ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
+        ctx.font = enFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.92; ctx.fillText(enUpper, hx, baseY - headerH * 0.04); hx += wEn;
+        ctx.font = sepFont; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.45; ctx.fillText(sepStr, hx, baseY - headerH * 0.04); hx += wSep;
+        ctx.font = yearFont; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.78; ctx.fillText('2027', hx, baseY - headerH * 0.04);
+        ctx.globalAlpha = 1.0;
+
+        curY += headerH + mm2px(1.6);
+
+        // Centered gallery hairline
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.28);
+        ctx.beginPath();
+        ctx.moveTo(contentX + contentW * 0.12, curY);
+        ctx.lineTo(contentX + contentW * 0.88, curY);
+        ctx.stroke();
+        curY += mm2px(1.8);
+      } else if (isNarrowSplit) {
         // L1: 直式／明信片 Split 採用兩行標題（第 1 行：月份數字＋2027，第 2 行：英文月份），徹底避免撞字
         ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
         ctx.fillStyle = theme.accent;
@@ -1171,6 +1273,15 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.fillStyle = theme.text;
         ctx.fillText(monthEnStr.toUpperCase(), contentX, curY + headerH + mm2px(3.2));
         curY += headerH + mm2px(4.8);
+
+        // Divider Line
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.3);
+        ctx.beginPath();
+        ctx.moveTo(contentX, curY);
+        ctx.lineTo(contentX + contentW, curY);
+        ctx.stroke();
+        curY += mm2px(2.0);
       } else {
         // Big Month Number
         ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
@@ -1198,26 +1309,33 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.textAlign = 'left';
 
         curY += headerH + mm2px(1.4);
-      }
 
-      // Divider Line
-      ctx.strokeStyle = theme.border;
-      ctx.lineWidth = mm2px(0.3);
-      ctx.beginPath();
-      ctx.moveTo(contentX, curY);
-      ctx.lineTo(contentX + contentW, curY);
-      ctx.stroke();
-      curY += mm2px(2.0);
+        // Divider Line
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.3);
+        ctx.beginPath();
+        ctx.moveTo(contentX, curY);
+        ctx.lineTo(contentX + contentW, curY);
+        ctx.stroke();
+        curY += mm2px(2.0);
+      }
 
       // Monthly Quote Box (L3: 依實際換行數動態計算高度，與預覽 100% 一致)
       const quoteText = options.hideMonthlyQuotes ? '' : monthData.quote?.trim();
       if (quoteText) {
-        const quoteFontPx = mm2px(isNarrowSplit ? 2.25 : 2.45);
-        const quoteLineH = mm2px(isNarrowSplit ? 2.9 : 3.1);
+        const quoteFontPx = mm2px(isNarrowSplit || layout === 'polaroid' ? 2.25 : 2.45);
+        const quoteLineH = mm2px(isNarrowSplit || layout === 'polaroid' ? 2.85 : 3.1);
         ctx.font = `italic 500 ${quoteFontPx}px ${srcState.fontFamily}, sans-serif`;
-        const maxQuoteLines = layout === 'split' ? 2 : (isLandscape ? 1 : 2);
+        const maxQuoteLines = (layout === 'split' || layout === 'polaroid') ? 2 : (isLandscape ? 1 : 2);
 
-        if (layout === 'split') {
+        if (layout === 'polaroid') {
+          const wrappedLines = measureWrappedLines(ctx, quoteText, contentW - mm2px(4), maxQuoteLines);
+          ctx.fillStyle = theme.text;
+          ctx.globalAlpha = 0.8;
+          const usedH = drawWrappedText(ctx, quoteText, contentX + contentW / 2, curY + quoteLineH * 0.82, contentW - mm2px(4), quoteLineH, maxQuoteLines, 'center', wrappedLines);
+          ctx.globalAlpha = 1.0;
+          curY += usedH + mm2px(1.8);
+        } else if (layout === 'split') {
           const wrappedLines = measureWrappedLines(ctx, quoteText, contentW - mm2px(4), maxQuoteLines);
           ctx.strokeStyle = theme.border;
           ctx.lineWidth = mm2px(0.25);
@@ -1290,10 +1408,10 @@ function trackAppEvent(eventName, params = {}) {}
         notesReservedH = remainingH - calMatrixH;
       }
 
-      const dateFontPx = mm2px(isNarrowSplit || layout === 'full' ? 2.95 : 3.25);
-      const otherMonthFontPx = mm2px(isNarrowSplit || layout === 'full' ? 2.5 : 2.7);
-      const tagFontPx = mm2px(layout === 'split' ? 1.45 : (layout === 'full' ? 1.65 : 1.85));
-      const tagGapPx = mm2px(layout === 'full' ? 0.5 : 0.6);
+      const dateFontPx = mm2px(isNarrowSplit || layout === 'full' || layout === 'polaroid' ? 2.95 : 3.25);
+      const otherMonthFontPx = mm2px(isNarrowSplit || layout === 'full' || layout === 'polaroid' ? 2.5 : 2.7);
+      const tagFontPx = mm2px(layout === 'split' ? 1.45 : (layout === 'full' || layout === 'polaroid' ? 1.65 : 1.85));
+      const tagGapPx = mm2px(layout === 'full' || layout === 'polaroid' ? 0.5 : 0.6);
       const cellBlockH = dateFontPx + tagGapPx + tagFontPx;
 
       days.forEach((cell, i) => {
