@@ -17,7 +17,7 @@
   --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.08);
 
   /* Calendar print & preview sizes */
-  --cal-font: 'Noto Sans TC', sans-serif;
+  --cal-font: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
   --theme-bg: #ffffff;
   --theme-text: #1e293b;
   --theme-accent: #2563eb;
@@ -116,7 +116,7 @@ html, body {
   height: 100%;
 }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Thai", sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.5;
@@ -864,6 +864,9 @@ textarea.form-control {
   align-items: center;
   justify-content: center;
   cursor: grab;
+}
+.calendar-stage[data-view-mode="single"] .sheet-photo-section {
+  touch-action: none;
 }
 .sheet-photo-section:active,
 .sheet-photo-section.is-panning {
@@ -2598,6 +2601,100 @@ textarea.form-control {
     print-color-adjust: exact !important;
     display: flex !important;
   }
+  #purePrintHost .cal-sheet.has-bleed::before,
+  #purePrintHost .cal-sheet.has-bleed::after {
+    display: none !important;
+  }
+}
+
+/* PDF Print Quality Selector & Pre-Export DPI Check Banner */
+.pdf-quality-section {
+  margin: 0 0 14px 0;
+}
+.pdf-quality-heading {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+.pdf-quality-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pdf-quality-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.pdf-quality-option:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+.pdf-quality-option.is-active {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
+}
+.pdf-quality-option input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pdf-quality-content {
+  flex: 1;
+  min-width: 0;
+}
+.pdf-quality-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  line-height: 1.35;
+}
+.pdf-quality-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.pdf-quality-desc {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.pdf-dpi-banner {
+  margin-top: 9px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--ink-muted);
+}
+.pdf-dpi-banner.is-ok {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+.pdf-dpi-banner.is-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
 }
 
 /* Mobile Responsive Layout — Sticky Split-Screen Preview (方案 3) */

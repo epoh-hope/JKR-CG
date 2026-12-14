@@ -217,12 +217,72 @@ function trackAppEvent(eventName, params = {}) {}
     return '';
   }
 
+  let toastHideTimer = null;
+
   function showToast(text) {
     DOM.toastText.textContent = text;
     DOM.toastMessage.classList.add('show');
-    setTimeout(() => {
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+    toastHideTimer = setTimeout(() => {
       DOM.toastMessage.classList.remove('show');
+      toastHideTimer = null;
     }, 3000);
+  }
+
+  function buildFontStack(fontFamily) {
+    const base = fontFamily || "'Noto Sans TC', sans-serif";
+    if (base.includes('Noto Sans Thai')) return base;
+    const genericMatch = base.match(/,\s*(sans-serif|serif|cursive|monospace)\s*$/i);
+    if (genericMatch) {
+      return base.slice(0, genericMatch.index) + ", 'Noto Sans Thai', " + genericMatch[1];
+    }
+    return `${base}, 'Noto Sans Thai', sans-serif`;
+  }
+
+  async function preloadCalendarFonts(srcState = state) {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    const fontStack = buildFontStack(srcState.fontFamily);
+    const genericSet = new Set(['sans-serif', 'serif', 'cursive', 'monospace', '-apple-system', 'system-ui']);
+    const families = fontStack
+      .split(',')
+      .map(f => f.trim().replace(/^['"]|['"]$/g, ''))
+      .filter(f => f && !genericSet.has(f.toLowerCase()));
+
+    // 收集月曆實際文字樣本（含封面、語錄、紀念日），讓瀏覽器精準預載所需的 CJK／泰文子集
+    const sampleParts = ['2027 JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER', '一二三四五六日週元旦春節紀念日'];
+    if (srcState.cover) {
+      if (srcState.cover.title) sampleParts.push(srcState.cover.title);
+      if (srcState.cover.subtitle) sampleParts.push(srcState.cover.subtitle);
+      if (srcState.cover.footer) sampleParts.push(srcState.cover.footer);
+    }
+    if (Array.isArray(srcState.months)) {
+      srcState.months.forEach(m => { if (m && m.quote) sampleParts.push(m.quote); });
+    }
+    if (Array.isArray(srcState.customMemorials)) {
+      srcState.customMemorials.forEach(cm => { if (cm && cm.label) sampleParts.push(cm.label); });
+    }
+    const sampleText = sampleParts.join(' ');
+    const hasThai = /[\u0E00-\u0E7F]/.test(sampleText);
+
+    const loadPromises = [];
+    families.forEach((fam) => {
+      if (fam === 'Noto Sans Thai' && !hasThai) return;
+      const weights = fam === 'Caveat'
+        ? ['600']
+        : fam === 'Playfair Display'
+          ? ['italic 400', '600']
+          : ['400', '500', '600', '700'];
+      weights.forEach((w) => {
+        loadPromises.push(document.fonts.load(`${w} 24px "${fam}"`, sampleText).catch(() => null));
+      });
+    });
+
+    // 3 秒安全逾時，確保離線或弱網環境不阻塞 PDF 產出
+    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 3000));
+    await Promise.race([
+      Promise.allSettled(loadPromises).then(() => document.fonts.ready),
+      timeoutPromise
+    ]);
   }
 
   function hexToRgba(hex, alpha) {
@@ -397,7 +457,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.stickers.some(s => s.month === 0 && String(s.id) === String(state.selectedStickerId));
 
     return `
-      <div class="cal-sheet cover-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}" data-page-index="0">
+      <div class="cal-sheet cover-sheet ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}" data-page-index="0">
         <div class="cover-hero-card">
           <div class="cover-hero-img" style="background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
           <div class="cover-hero-overlay"></div>
@@ -504,7 +564,7 @@ function trackAppEvent(eventName, params = {}) {}
     ` : photoSectionHtml;
 
     return `
-      <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnMonth ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}" data-page-index="${monthNum}">
+      <div class="cal-sheet month-sheet ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnMonth ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}" data-page-index="${monthNum}">
         ${photoContainerHtml}
 
         <div class="sheet-cal-section">
@@ -578,6 +638,7 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   function renderApp() {
+    DOM.stage.dataset.viewMode = state.viewMode;
     if (state.viewMode === 'single') {
       if (state.currentPageIndex === 0) {
         DOM.stage.innerHTML = renderCoverSheet({ isPure: false });
@@ -682,7 +743,7 @@ function trackAppEvent(eventName, params = {}) {}
     document.getElementById('weekStartMonBtn').classList.toggle('active', state.weekStart === 'mon');
 
     document.body.setAttribute('data-theme', state.theme);
-    document.documentElement.style.setProperty('--cal-font', state.fontFamily);
+    document.documentElement.style.setProperty('--cal-font', buildFontStack(state.fontFamily));
 
     const customColorPanel = document.getElementById('customColorPanel');
     if (state.theme === 'custom') {
@@ -828,21 +889,85 @@ function trackAppEvent(eventName, params = {}) {}
     return Math.round(mm * MM_TO_PX);
   }
 
+  function getPhotoUploadMaxDim() {
+    // #P5: 保留足夠 300 DPI（含放大裁切餘裕）的原始像素上限
+    return isMobileDevice() ? 2800 : 3600;
+  }
+
   function loadImage(src) {
     return new Promise((resolve) => {
       if (!src) { resolve(null); return; }
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      // #P6: 僅對外部 URL 強制使用 anonymous CORS，絕不退回無 CORS 載入以免污染 Canvas 導致 PDF 匯出失敗
+      const isLocalScheme = /^(data:|blob:)/i.test(src);
+      if (!isLocalScheme) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => resolve(img);
-      img.onerror = () => {
-        // fallback attempt without crossOrigin
-        const fallback = new Image();
-        fallback.onload = () => resolve(fallback);
-        fallback.onerror = () => resolve(null);
-        fallback.src = src;
-      };
+      img.onerror = () => resolve(null);
       img.src = src;
     });
+  }
+
+  function getMonthPhotoSlotMm(spec, size, layout) {
+    const isLandscape = spec.orientation === 'landscape';
+    const isPostcard = size === 'postcard';
+    if (layout === 'split') {
+      return { wMm: spec.widthMm * (isLandscape ? 0.50 : 0.44), hMm: spec.heightMm };
+    }
+    if (layout === 'full') {
+      return { wMm: spec.widthMm, hMm: spec.heightMm };
+    }
+    if (layout === 'polaroid') {
+      if (isLandscape) {
+        const frameW = (spec.widthMm - 18 - 8) * 0.47;
+        const frameH = spec.heightMm - 17.5 - 9.5;
+        return { wMm: frameW - 6.4, hMm: frameH - 3.2 - 10.5 };
+      }
+      const frameW = spec.widthMm - 18;
+      const frameH = isPostcard ? 74 : 70;
+      return { wMm: frameW - 6.0, hMm: frameH - 3.0 - 10.5 };
+    }
+    return { wMm: spec.widthMm, hMm: spec.heightMm * (isLandscape ? 0.45 : 0.50) };
+  }
+
+  function computeEffectivePrintDpi(imgW, imgH, slotWMm, slotHMm, zoom = 100) {
+    if (!imgW || !imgH || !slotWMm || !slotHMm) return 0;
+    const dstRatio = slotWMm / slotHMm;
+    const imgRatio = imgW / imgH;
+    const z = Math.max(1.0, (zoom || 100) / 100);
+    let cropW, cropH;
+    if (imgRatio > dstRatio) {
+      cropH = imgH / z;
+      cropW = (imgH * dstRatio) / z;
+    } else {
+      cropW = imgW / z;
+      cropH = (imgW / dstRatio) / z;
+    }
+    cropW = Math.min(imgW, cropW);
+    cropH = Math.min(imgH, cropH);
+    const dpiW = cropW / (slotWMm / 25.4);
+    const dpiH = cropH / (slotHMm / 25.4);
+    return Math.round(Math.min(dpiW, dpiH));
+  }
+
+  async function auditCalendarPrintDpi(srcState = state) {
+    const spec = PRINT_SPECS[srcState.size] || PRINT_SPECS.portrait;
+    const layout = srcState.layout || 'classic';
+    const slot = getMonthPhotoSlotMm(spec, srcState.size, layout);
+    const results = await Promise.all(
+      (srcState.months || []).map(async (m, idx) => {
+        const img = await loadImage(m && m.photo);
+        if (!img) return { month: idx + 1, dpi: 0, unloaded: true };
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        const dpi = computeEffectivePrintDpi(imgW, imgH, slot.wMm, slot.hMm, m.photoZoom || 100);
+        return { month: idx + 1, dpi, unloaded: false };
+      })
+    );
+    const lowDpi = results.filter(r => !r.unloaded && r.dpi > 0 && r.dpi < 200);
+    const unloaded = results.filter(r => r.unloaded);
+    return { results, lowDpi, unloaded };
   }
 
   function drawRoundRect(ctx, x, y, w, h, radius) {
@@ -974,6 +1099,7 @@ function trackAppEvent(eventName, params = {}) {}
       canvas.width = widthPx;
       canvas.height = heightPx;
       const ctx = canvas.getContext('2d');
+      const fontStack = buildFontStack(srcState.fontFamily);
       const hideEditableCoverText = !!options.hideEditableCoverText;
 
       // 1. Page Background
@@ -1018,7 +1144,7 @@ function trackAppEvent(eventName, params = {}) {}
         const rawTitle = (srcState.cover.title !== undefined && srcState.cover.title !== '')
           ? srcState.cover.title
           : '2027 MEMORIES';
-        ctx.font = `800 ${titleFontPx}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        ctx.font = `800 ${titleFontPx}px ${fontStack}`;
         titleLines = measureWrappedLines(ctx, rawTitle, maxCoverTextW, 2);
       }
       const extraTitleOffset = titleLines.length > 1 ? titleLineH * (titleLines.length - 1) : 0;
@@ -1043,7 +1169,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       if (!hideEditableCoverText) {
         // Main Title (up to 2 wrapped lines with clean ellipsis if longer)
-        ctx.font = `800 ${titleFontPx}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        ctx.font = `800 ${titleFontPx}px ${fontStack}`;
         ctx.fillStyle = '#ffffff';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
         ctx.shadowBlur = mm2px(2);
@@ -1055,7 +1181,7 @@ function trackAppEvent(eventName, params = {}) {}
         const rawSubtitle = (srcState.cover.subtitle !== undefined && srcState.cover.subtitle !== '')
           ? srcState.cover.subtitle
           : 'Jao Kwam Rak';
-        ctx.font = `500 ${mm2px(3.4)}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        ctx.font = `500 ${mm2px(3.4)}px ${fontStack}`;
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
         const subLines = measureWrappedLines(ctx, rawSubtitle, maxCoverTextW, 1);
         if (subLines.length > 0) {
@@ -1115,7 +1241,7 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.lineTo(heroX + heroW, footerY);
         ctx.stroke();
 
-        ctx.font = `500 ${mm2px(2.6)}px -apple-system, sans-serif`;
+        ctx.font = `500 ${mm2px(2.6)}px ${fontStack}`;
         ctx.fillStyle = theme.text;
         ctx.globalAlpha = 0.7;
         ctx.textAlign = 'center';
@@ -1126,10 +1252,7 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.textAlign = 'left';
       }
 
-      // 6. Bleed & Binder Safe Area Guide (if enabled)
-      if (srcState.hasBleed) {
-        this.drawBleedGuide(ctx, widthPx, heightPx, srcState.size);
-      }
+      // 6. #P1: 編輯輔助紅線與線圈安全區僅供畫面預覽，絕不燒錄進送印 PDF
 
       // 7. Stickers for Cover (month 0)
       await this.drawPageStickers(ctx, 0, widthPx, heightPx, spec, srcState.stickers);
@@ -1148,6 +1271,7 @@ function trackAppEvent(eventName, params = {}) {}
       const idx = monthNum - 1;
       const monthData = srcState.months[idx];
       const layout = srcState.layout || 'classic';
+      const fontStack = buildFontStack(srcState.fontFamily);
       const isLandscape = spec.orientation === 'landscape';
       const isPostcard = srcState.size === 'postcard';
 
@@ -1277,20 +1401,20 @@ function trackAppEvent(eventName, params = {}) {}
           const sepStr = '  ·  ';
           const enUpper = monthEnStr.toUpperCase();
 
-          ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; const wNum = ctx.measureText(monthNumStr).width;
-          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wSep = ctx.measureText(sepStr).width;
-          ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wEn = ctx.measureText(enUpper).width;
-          ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; const wYr = ctx.measureText('2027').width;
+          ctx.font = `800 ${chinNumSize}px ${fontStack}`; const wNum = ctx.measureText(monthNumStr).width;
+          ctx.font = `400 ${chinTextSize}px ${fontStack}`; const wSep = ctx.measureText(sepStr).width;
+          ctx.font = `700 ${chinTextSize}px ${fontStack}`; const wEn = ctx.measureText(enUpper).width;
+          ctx.font = `600 ${chinTextSize}px ${fontStack}`; const wYr = ctx.measureText('2027').width;
 
           const totalChinW = wNum + wSep + wEn + wSep + wYr;
           let chx = -totalChinW / 2;
           const chinBaseY = chinCenterY + chinNumSize * 0.34;
 
-          ctx.font = `800 ${chinNumSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, chx, chinBaseY); chx += wNum;
-          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
-          ctx.font = `700 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.88; ctx.fillText(enUpper, chx, chinBaseY - chinNumSize * 0.06); chx += wEn;
-          ctx.font = `400 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
-          ctx.font = `600 ${chinTextSize}px ${srcState.fontFamily}, sans-serif`; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.75; ctx.fillText('2027', chx, chinBaseY - chinNumSize * 0.06);
+          ctx.font = `800 ${chinNumSize}px ${fontStack}`; ctx.fillStyle = theme.accent; ctx.fillText(monthNumStr, chx, chinBaseY); chx += wNum;
+          ctx.font = `400 ${chinTextSize}px ${fontStack}`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+          ctx.font = `700 ${chinTextSize}px ${fontStack}`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.88; ctx.fillText(enUpper, chx, chinBaseY - chinNumSize * 0.06); chx += wEn;
+          ctx.font = `400 ${chinTextSize}px ${fontStack}`; ctx.fillStyle = theme.text; ctx.globalAlpha = 0.4; ctx.fillText(sepStr, chx, chinBaseY - chinNumSize * 0.06); chx += wSep;
+          ctx.font = `600 ${chinTextSize}px ${fontStack}`; ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.75; ctx.fillText('2027', chx, chinBaseY - chinNumSize * 0.06);
           ctx.globalAlpha = 1.0;
         }
 
@@ -1355,10 +1479,10 @@ function trackAppEvent(eventName, params = {}) {}
         // 直式／明信片的月份印記已直接嵌入拍立得白下巴，僅橫式右側保留置中藝廊標題
         if (isLandscape) {
           const sepStr = '  ·  ';
-          const numFont = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
-          const sepFont = `400 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
-          const enFont = `700 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
-          const yearFont = `600 ${headerH * 0.50}px ${srcState.fontFamily}, sans-serif`;
+          const numFont = `800 ${headerH}px ${fontStack}`;
+          const sepFont = `400 ${headerH * 0.48}px ${fontStack}`;
+          const enFont = `700 ${headerH * 0.48}px ${fontStack}`;
+          const yearFont = `600 ${headerH * 0.50}px ${fontStack}`;
           const enUpper = monthEnStr.toUpperCase();
 
           ctx.font = numFont; const wNum = ctx.measureText(monthNumStr).width;
@@ -1389,18 +1513,18 @@ function trackAppEvent(eventName, params = {}) {}
         }
       } else if (isNarrowSplit) {
         // L1: 直式／明信片 Split 採用兩行標題（第 1 行：月份數字＋2027，第 2 行：英文月份），徹底避免撞字
-        ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `800 ${headerH}px ${fontStack}`;
         ctx.fillStyle = theme.accent;
         ctx.fillText(monthNumStr, contentX, curY + headerH * 0.86);
 
-        ctx.font = `600 ${headerH * 0.48}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `600 ${headerH * 0.48}px ${fontStack}`;
         ctx.fillStyle = theme.accent;
         ctx.textAlign = 'right';
         ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
         ctx.textAlign = 'left';
 
         const enSize = headerH * 0.34;
-        ctx.font = `700 ${enSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `700 ${enSize}px ${fontStack}`;
         ctx.fillStyle = theme.text;
         ctx.fillText(monthEnStr.toUpperCase(), contentX, curY + headerH + mm2px(3.2));
         curY += headerH + mm2px(4.8);
@@ -1415,7 +1539,7 @@ function trackAppEvent(eventName, params = {}) {}
         curY += mm2px(2.0);
       } else {
         // Big Month Number
-        ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `800 ${headerH}px ${fontStack}`;
         ctx.fillStyle = theme.accent;
         ctx.fillText(monthNumStr, contentX, curY + headerH * 0.88);
 
@@ -1428,12 +1552,12 @@ function trackAppEvent(eventName, params = {}) {}
           monthEnSize = headerH * 0.32;
           yearEnSize = headerH * 0.42;
         }
-        ctx.font = `700 ${monthEnSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `700 ${monthEnSize}px ${fontStack}`;
         ctx.fillStyle = theme.text;
         ctx.fillText(monthEnStr.toUpperCase(), contentX + monthNumW + mm2px(2.6), curY + headerH * 0.82);
 
         // Year "2027" (Right aligned)
-        ctx.font = `600 ${yearEnSize}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `600 ${yearEnSize}px ${fontStack}`;
         ctx.fillStyle = theme.accent;
         ctx.textAlign = 'right';
         ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
@@ -1456,7 +1580,7 @@ function trackAppEvent(eventName, params = {}) {}
       if (quoteText) {
         const quoteFontPx = mm2px(isNarrowSplit || layout === 'polaroid' ? 2.25 : 2.45);
         const quoteLineH = mm2px(isNarrowSplit || layout === 'polaroid' ? 2.85 : 3.1);
-        ctx.font = `italic 500 ${quoteFontPx}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `italic 500 ${quoteFontPx}px ${fontStack}`;
         const maxQuoteLines = (layout === 'split' || layout === 'polaroid') ? 2 : (isLandscape ? 1 : 2);
 
         if (layout === 'polaroid') {
@@ -1513,7 +1637,7 @@ function trackAppEvent(eventName, params = {}) {}
       const weekdayH = mm2px(isLandscape ? 3.2 : 3.6);
       const saturdayColor = theme.saturday || theme.accent;
 
-      ctx.font = `700 ${mm2px(isNarrowSplit ? 2.2 : 2.4)}px ${srcState.fontFamily}, sans-serif`;
+      ctx.font = `700 ${mm2px(isNarrowSplit ? 2.2 : 2.4)}px ${fontStack}`;
       ctx.textAlign = 'center';
       weekdays.forEach((wd, i) => {
         const isSun = isWeekStartSun ? (i === 0) : (i === 6);
@@ -1558,7 +1682,7 @@ function trackAppEvent(eventName, params = {}) {}
         const tagY = dateNumY + tagGapPx + tagFontPx * 0.85;
 
         if (!cell.currentMonth) {
-          ctx.font = `500 ${otherMonthFontPx}px ${srcState.fontFamily}, sans-serif`;
+          ctx.font = `500 ${otherMonthFontPx}px ${fontStack}`;
           ctx.fillStyle = theme.text;
           ctx.globalAlpha = 0.22;
           ctx.textAlign = 'center';
@@ -1587,14 +1711,14 @@ function trackAppEvent(eventName, params = {}) {}
         // L5: 三層色彩分級（週日/國定假日紅、週六次強調色、平日深色）
         const isRedDay = cell.isNationalHoliday || cell.isSunday;
         const isSatDay = !isRedDay && cell.isSaturday;
-        ctx.font = `700 ${dateFontPx}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `700 ${dateFontPx}px ${fontStack}`;
         ctx.fillStyle = isRedDay ? theme.holiday : (isSatDay ? saturdayColor : theme.text);
         ctx.textAlign = 'center';
         ctx.fillText(String(cell.day), centerX, dateNumY);
 
         // Holiday or Memorial Tag
         if (cell.holiday) {
-          ctx.font = `600 ${tagFontPx}px ${srcState.fontFamily}, sans-serif`;
+          ctx.font = `600 ${tagFontPx}px ${fontStack}`;
           ctx.fillStyle = cell.isNationalHoliday ? theme.holiday : theme.text;
           ctx.globalAlpha = cell.isNationalHoliday ? 1.0 : 0.85;
 
@@ -1627,7 +1751,7 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.lineTo(contentX + contentW, notesTopY);
         ctx.stroke();
 
-        ctx.font = `700 ${mm2px(2.2)}px ${srcState.fontFamily}, sans-serif`;
+        ctx.font = `700 ${mm2px(2.2)}px ${fontStack}`;
         ctx.fillStyle = theme.accent;
         ctx.globalAlpha = 0.8;
         ctx.fillText('NOTES', contentX, notesTopY + mm2px(4.2));
@@ -1649,10 +1773,7 @@ function trackAppEvent(eventName, params = {}) {}
         ctx.restore();
       }
 
-      // Bleed & Binder Safe Area Guide (if enabled)
-      if (srcState.hasBleed) {
-        this.drawBleedGuide(ctx, widthPx, heightPx, srcState.size);
-      }
+      // #P1: 編輯輔助紅線與線圈安全區僅供畫面預覽，絕不燒錄進送印 PDF
 
       // Stickers for this month
       await this.drawPageStickers(ctx, monthNum, widthPx, heightPx, spec, srcState.stickers);
@@ -1727,11 +1848,12 @@ function trackAppEvent(eventName, params = {}) {}
 
   const CalendarExportEngine = {
     updatePrintPageStyle(size) {
-      let pageRule = '@page { size: landscape; margin: 0; }';
+      // #P7: 精準對應三種成品實體 mm 尺寸，避免瀏覽器列印備援退回 A4 比例
+      let pageRule = '@page { size: 190mm 130mm; margin: 0; }';
       if (size === 'portrait') {
-        pageRule = '@page { size: portrait; margin: 0; }';
+        pageRule = '@page { size: 110mm 150mm; margin: 0; }';
       } else if (size === 'postcard') {
-        pageRule = '@page { size: 100mm 148mm portrait; margin: 0; }';
+        pageRule = '@page { size: 100mm 148mm; margin: 0; }';
       }
 
       let printStyleTag = document.getElementById('dynamicPrintPageStyle');
@@ -1794,7 +1916,9 @@ function trackAppEvent(eventName, params = {}) {}
       isExporting = true;
 
       try {
-        await document.fonts.ready;
+        const srcState = exportOptions.srcState || state;
+        const renderOptions = exportOptions.renderOptions || {};
+        await preloadCalendarFonts(srcState);
 
         let jsPDFConstructor = window.jsPDF;
         if (!jsPDFConstructor && window.jspdf && window.jspdf.jsPDF) {
@@ -1804,39 +1928,59 @@ function trackAppEvent(eventName, params = {}) {}
           throw new Error('未載入 jsPDF 元件');
         }
 
-        const srcState = exportOptions.srcState || state;
-        const renderOptions = exportOptions.renderOptions || {};
         const spec = PRINT_SPECS[srcState.size] || PRINT_SPECS.portrait;
         const theme = getThemeColors(srcState.theme);
+        const qualityMode = exportOptions.qualityMode === 'lightweight' ? 'lightweight' : 'lossless';
+        const isLossless = qualityMode === 'lossless';
+        const jsPdfImgFormat = isLossless ? 'PNG' : 'JPEG';
 
         const pdf = new jsPDFConstructor({
           orientation: spec.orientation,
           unit: 'mm',
           format: [spec.widthMm, spec.heightMm],
-          compress: true
+          compress: true,
+          putOnlyUsedFonts: true
         });
 
+        // #P7: 寫入標準 PDF 文件屬性供印刷廠開檔檢視
+        if (typeof pdf.setProperties === 'function') {
+          pdf.setProperties({
+            title: `2027 JKR Calendar (${spec.name})`,
+            subject: `${spec.widthMm}x${spec.heightMm}mm · 300 DPI · ${isLossless ? 'Lossless PNG' : 'High Quality JPEG 98%'}`,
+            creator: '2027 JKR Calendar Generator (300 DPI Print Engine)',
+            keywords: '2027, JKR, calendar, 300DPI, print-ready'
+          });
+        }
+
         const totalPages = 13; // Cover + 12 Months
+        const yieldFrame = () => new Promise(resolve => setTimeout(resolve, 0));
 
         // Page 1: Cover Page
         if (onProgress) onProgress(1, totalPages);
         const coverCanvas = await VectorCalendarRenderer.renderCoverPage(spec, theme, srcState, renderOptions);
-        const coverImgData = coverCanvas.toDataURL('image/jpeg', 0.95);
-        pdf.addImage(coverImgData, 'JPEG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
+        const coverImgData = isLossless
+          ? coverCanvas.toDataURL('image/png')
+          : coverCanvas.toDataURL('image/jpeg', 0.98);
+        pdf.addImage(coverImgData, jsPdfImgFormat, 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
         coverCanvas.width = 0; coverCanvas.height = 0; // immediate deallocation
+        await yieldFrame();
 
         // Pages 2-13: Months 1..12
         for (let m = 1; m <= TOTAL_MONTH_PAGES; m++) {
           if (onProgress) onProgress(m + 1, totalPages);
           const monthCanvas = await VectorCalendarRenderer.renderMonthPage(m, spec, theme, srcState, renderOptions);
-          const monthImgData = monthCanvas.toDataURL('image/jpeg', 0.95);
+          const monthImgData = isLossless
+            ? monthCanvas.toDataURL('image/png')
+            : monthCanvas.toDataURL('image/jpeg', 0.98);
           pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
-          pdf.addImage(monthImgData, 'JPEG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
+          pdf.addImage(monthImgData, jsPdfImgFormat, 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
           monthCanvas.width = 0; monthCanvas.height = 0; // immediate deallocation
+          await yieldFrame();
         }
 
         // Mobile & Desktop Reliable Download
-        const filename = exportOptions.filename || `2027_JKR_Calendar_${srcState.size.toUpperCase()}_300DPI.pdf`;
+        const defaultSuffix = isLossless ? '300DPI_PRINT_PNG' : '300DPI_LITE_JPG';
+        const filename = exportOptions.filename || `2027_JKR_Calendar_${srcState.size.toUpperCase()}_${defaultSuffix}.pdf`;
         const pdfBlob = pdf.output('blob');
         const blobUrl = URL.createObjectURL(pdfBlob);
 
@@ -1891,6 +2035,7 @@ function trackAppEvent(eventName, params = {}) {}
      Throttled Mouse / Touch Photo Panning (Unified PointerEvents)
      ===================================================================== */
   let isDraggingPhoto = false;
+  let activePhotoPointerId = null;
   let photoDragStartX = 0;
   let photoDragStartY = 0;
   let photoStartOffsetX = 50;
@@ -1900,74 +2045,92 @@ function trackAppEvent(eventName, params = {}) {}
   let ticking = false;
 
   function handlePhotoPointerMove(e) {
-    if (isDraggingPhoto && activePhotoSection) {
-      const deltaX = e.clientX - photoDragStartX;
-      const deltaY = e.clientY - photoDragStartY;
-      
-      if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
-        photoDragMoved = true;
-        if (!activePhotoSection.classList.contains('is-panning')) {
-          activePhotoSection.classList.add('is-panning');
-        }
+    if (!isDraggingPhoto || !activePhotoSection) return;
+    if (activePhotoPointerId !== null && e.pointerId !== activePhotoPointerId) return;
+
+    const deltaX = e.clientX - photoDragStartX;
+    const deltaY = e.clientY - photoDragStartY;
+    
+    if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+      photoDragMoved = true;
+      if (!activePhotoSection.classList.contains('is-panning')) {
+        activePhotoSection.classList.add('is-panning');
       }
+    }
 
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(() => {
-          if (!isDraggingPhoto || !activePhotoSection) {
-            ticking = false;
-            return;
-          }
-          const rect = activePhotoSection.getBoundingClientRect();
-          const pctX = (deltaX / rect.width) * 100;
-          const pctY = (deltaY / rect.height) * 100;
-
-          let rawX = Math.round(photoStartOffsetX - pctX);
-          let rawY = Math.round(photoStartOffsetY - pctY);
-
-          let hitBoundary = rawX <= 0 || rawX >= 100 || rawY <= 0 || rawY >= 100;
-          if (hitBoundary) {
-            activePhotoSection.classList.add('boundary-hit');
-          } else {
-            activePhotoSection.classList.remove('boundary-hit');
-          }
-
-          let newX = Math.max(0, Math.min(100, rawX));
-          let newY = Math.max(0, Math.min(100, rawY));
-
-          const monthData = state.months[state.currentPageIndex - 1];
-          monthData.objectPositionX = newX;
-          monthData.objectPositionY = newY;
-
-          const bg = activePhotoSection.querySelector('.sheet-photo-bg');
-          if (bg) {
-            bg.style.backgroundPosition = `${newX}% ${newY}%`;
-            bg.style.transformOrigin = `${newX}% ${newY}%`;
-          }
-
-          DOM.vOffsetSlider.value = newY;
-          DOM.vOffsetValue.textContent = newY + '%';
-          DOM.hOffsetSlider.value = newX;
-          DOM.hOffsetValue.textContent = newX + '%';
-          
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(() => {
+        if (!isDraggingPhoto || !activePhotoSection) {
           ticking = false;
-        });
-      }
+          return;
+        }
+        const rect = activePhotoSection.getBoundingClientRect();
+        const pctX = (deltaX / rect.width) * 100;
+        const pctY = (deltaY / rect.height) * 100;
+
+        let rawX = Math.round(photoStartOffsetX - pctX);
+        let rawY = Math.round(photoStartOffsetY - pctY);
+
+        let hitBoundary = rawX <= 0 || rawX >= 100 || rawY <= 0 || rawY >= 100;
+        if (hitBoundary) {
+          activePhotoSection.classList.add('boundary-hit');
+        } else {
+          activePhotoSection.classList.remove('boundary-hit');
+        }
+
+        let newX = Math.max(0, Math.min(100, rawX));
+        let newY = Math.max(0, Math.min(100, rawY));
+
+        const monthData = state.months[state.currentPageIndex - 1];
+        monthData.objectPositionX = newX;
+        monthData.objectPositionY = newY;
+
+        const bg = activePhotoSection.querySelector('.sheet-photo-bg');
+        if (bg) {
+          bg.style.backgroundPosition = `${newX}% ${newY}%`;
+          bg.style.transformOrigin = `${newX}% ${newY}%`;
+        }
+
+        DOM.vOffsetSlider.value = newY;
+        DOM.vOffsetValue.textContent = newY + '%';
+        DOM.hOffsetSlider.value = newX;
+        DOM.hOffsetValue.textContent = newX + '%';
+        
+        ticking = false;
+      });
     }
   }
 
-  function handlePhotoPointerUp() {
-    if (isDraggingPhoto) {
-      isDraggingPhoto = false;
-      document.removeEventListener('pointermove', handlePhotoPointerMove);
-      document.removeEventListener('pointerup', handlePhotoPointerUp);
+  function handlePhotoPointerUp(e) {
+    if (!isDraggingPhoto) return;
+    if (e && activePhotoPointerId !== null && e.pointerId !== activePhotoPointerId) return;
 
-      if (photoDragMoved) {
-        renderApp();
-        triggerAutoSave();
+    const pointerIdToRelease = activePhotoPointerId;
+    const sectionToClean = activePhotoSection;
+
+    isDraggingPhoto = false;
+    activePhotoPointerId = null;
+    document.removeEventListener('pointermove', handlePhotoPointerMove);
+    document.removeEventListener('pointerup', handlePhotoPointerUp);
+    document.removeEventListener('pointercancel', handlePhotoPointerUp);
+
+    if (sectionToClean) {
+      sectionToClean.classList.remove('is-panning', 'boundary-hit');
+      if (pointerIdToRelease !== null && typeof sectionToClean.releasePointerCapture === 'function') {
+        try {
+          if (sectionToClean.hasPointerCapture && sectionToClean.hasPointerCapture(pointerIdToRelease)) {
+            sectionToClean.releasePointerCapture(pointerIdToRelease);
+          }
+        } catch (_) {}
       }
-      activePhotoSection = null;
     }
+
+    if (photoDragMoved) {
+      renderApp();
+      triggerAutoSave();
+    }
+    activePhotoSection = null;
   }
 
   /* =====================================================================
@@ -2704,12 +2867,15 @@ function trackAppEvent(eventName, params = {}) {}
   });
 
   document.getElementById('quoteInspirationSelect').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (!val) return;
     if (state.currentPageIndex > 0) {
-      const val = e.target.value;
       state.months[state.currentPageIndex - 1].quote = val;
       DOM.monthlyQuoteInput.value = val;
       renderApp();
+      triggerAutoSave();
     }
+    e.target.selectedIndex = 0;
   });
 
   document.getElementById('clearQuoteBtn').addEventListener('click', () => {
@@ -2864,12 +3030,14 @@ function trackAppEvent(eventName, params = {}) {}
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, width, height);
 
-      // 強制經由 Canvas 重新編碼，確保自動清除相片 EXIF 與 GPS 拍攝定位資訊
+      // 強制經由 Canvas 重新編碼，確保自動清除相片 EXIF 與 GPS 拍攝定位資訊（#P3/#P5: 採用 0.96 高品質減少壓縮損失）
       const dataUrl = keepAlpha
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.90);
+        : canvas.toDataURL('image/jpeg', 0.96);
       canvas.width = 0;
       canvas.height = 0;
       URL.revokeObjectURL(blobUrl);
@@ -2896,7 +3064,7 @@ function trackAppEvent(eventName, params = {}) {}
         return;
       }
       const idx = state.currentPageIndex - 1;
-      const maxDim = isMobileDevice() ? 1800 : 2400; // 300 DPI high-res cap
+      const maxDim = getPhotoUploadMaxDim(); // 300 DPI high-res cap
       resizeImage(file, maxDim, (resizedBase64) => {
         state.months[idx].photo = resizedBase64;
         autoDetectFace(resizedBase64, idx, false, () => {
@@ -2987,7 +3155,7 @@ function trackAppEvent(eventName, params = {}) {}
       let failedCount = 0;
 
       try {
-        const maxDim = isMobileDevice() ? 1800 : 2400;
+        const maxDim = getPhotoUploadMaxDim();
         // 逐張壓縮與人臉對焦並立即釋放畫布記憶體，避免手機瀏覽器 OOM 閃退
         for (let i = 0; i < selectedFiles.length; i++) {
           if (progressText) {
@@ -3065,8 +3233,10 @@ function trackAppEvent(eventName, params = {}) {}
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
           canvas.width = 0;
           canvas.height = 0;
           URL.revokeObjectURL(blobUrl);
@@ -3167,12 +3337,14 @@ function trackAppEvent(eventName, params = {}) {}
     });
   }
 
-  function showQuickPdfReadyModal(blobUrl, filename) {
+  function showQuickPdfReadyModal(blobUrl, filename, customTitle = '📄 月曆 PDF 已產出完成') {
     if (!quickPdfReadyModal || !quickPdfFallbackLink) return;
     if (pendingQuickPdfBlobUrl && pendingQuickPdfBlobUrl !== blobUrl) {
       URL.revokeObjectURL(pendingQuickPdfBlobUrl);
     }
     pendingQuickPdfBlobUrl = blobUrl;
+    const titleEl = document.getElementById('pdfReadyModalTitle');
+    if (titleEl) titleEl.textContent = customTitle;
     quickPdfFallbackLink.href = blobUrl;
     quickPdfFallbackLink.download = filename;
     quickPdfReadyModal.classList.add('open');
@@ -3253,7 +3425,7 @@ function trackAppEvent(eventName, params = {}) {}
       }
 
       try {
-        const maxDim = isMobileDevice() ? 1800 : 2400;
+        const maxDim = getPhotoUploadMaxDim();
         const quickMonths = [];
 
         // 逐張處理照片並立即釋放暫存畫布，避免手機瀏覽器記憶體爆表
@@ -3296,17 +3468,18 @@ function trackAppEvent(eventName, params = {}) {}
         await CalendarExportEngine.exportDirectPdf(
           (current, total) => {
             if (progressText) {
-              progressText.textContent = `正在製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
+              progressText.textContent = `正在以無損 300 DPI 製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
             }
           },
           {
             srcState: defaultQuickState,
-            filename: '2027_JKR_Calendar_QUICK_300DPI.pdf',
+            qualityMode: 'lossless',
+            filename: '2027_JKR_Calendar_QUICK_300DPI_PRINT_PNG.pdf',
             renderOptions: {
               hideEditableCoverText: true,
               hideMonthlyQuotes: true
             },
-            onIosPopupBlocked: showQuickPdfReadyModal
+            onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, '⚡ 快速生成月曆 PDF 已完成')
           }
         );
 
@@ -3329,10 +3502,57 @@ function trackAppEvent(eventName, params = {}) {}
     });
   }
 
-  // Export Modal Actions
+  // Export Modal Actions (含印前有效 DPI 健檢與無損/輕量品質切換)
   const pdfModal = document.getElementById('pdfModal');
+  const pdfQualityGroup = document.getElementById('pdfQualityGroup');
+  const pdfDpiCheckBanner = document.getElementById('pdfDpiCheckBanner');
+  let pdfDpiAuditSeq = 0;
+
+  function getSelectedPdfQualityMode() {
+    const checked = document.querySelector('input[name="pdfQualityMode"]:checked');
+    return checked && checked.value === 'lightweight' ? 'lightweight' : 'lossless';
+  }
+
+  if (pdfQualityGroup) {
+    pdfQualityGroup.addEventListener('change', () => {
+      const mode = getSelectedPdfQualityMode();
+      pdfQualityGroup.querySelectorAll('.pdf-quality-option').forEach(opt => {
+        opt.classList.toggle('is-active', opt.getAttribute('data-quality') === mode);
+      });
+    });
+  }
+
+  async function refreshPdfDpiAuditBanner() {
+    if (!pdfDpiCheckBanner) return;
+    const seq = ++pdfDpiAuditSeq;
+    pdfDpiCheckBanner.className = 'pdf-dpi-banner is-checking';
+    pdfDpiCheckBanner.textContent = '🔍 正在檢查 12 個月相片印刷解析度...';
+
+    const { lowDpi, unloaded } = await auditCalendarPrintDpi(state);
+    if (seq !== pdfDpiAuditSeq) return; // 避免過期非同步結果蓋掉最新檢查
+
+    if (lowDpi.length === 0 && unloaded.length === 0) {
+      pdfDpiCheckBanner.className = 'pdf-dpi-banner is-ok';
+      pdfDpiCheckBanner.textContent = '✅ 印前畫質健檢通過：12 個月相片皆達印刷解析度標準（匯出時將自動隱藏輔助紅線）。';
+      return;
+    }
+
+    const parts = [];
+    if (lowDpi.length > 0) {
+      const listStr = lowDpi.map(item => `${item.month}月（約 ${item.dpi} DPI）`).join('、');
+      parts.push(`以下月份相片有效解析度低於 200 DPI，送印可能略微模糊：${listStr}（建議更換較高畫質原圖或調低縮放比例）`);
+    }
+    if (unloaded.length > 0) {
+      const failStr = unloaded.map(item => `${item.month}月`).join('、');
+      parts.push(`以下月份圖片無法跨來源讀取：${failStr}`);
+    }
+    pdfDpiCheckBanner.className = 'pdf-dpi-banner is-warn';
+    pdfDpiCheckBanner.textContent = `⚠️ 解析度提醒：${parts.join('；')}。您仍可直接下載 PDF。`;
+  }
+
   document.getElementById('exportPdfBtn').addEventListener('click', () => {
     pdfModal.classList.add('open');
+    refreshPdfDpiAuditBanner();
   });
   document.getElementById('closeModalBtn').addEventListener('click', () => {
     pdfModal.classList.remove('open');
@@ -3349,6 +3569,8 @@ function trackAppEvent(eventName, params = {}) {}
   });
 
   document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
+    const qualityMode = getSelectedPdfQualityMode();
+    const isLossless = qualityMode === 'lossless';
     pdfModal.classList.remove('open');
     const btn = document.getElementById('downloadPdfDirectBtn');
     const originalText = btn.textContent;
@@ -3356,21 +3578,29 @@ function trackAppEvent(eventName, params = {}) {}
 
     const spinner = document.getElementById('loadingSpinnerOverlay');
     const spinnerTitle = document.getElementById('loadingOverlayTitle');
-    if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
+    if (spinnerTitle) spinnerTitle.textContent = isLossless ? '正在產生送印無損 PDF' : '正在產生輕量高畫質 PDF';
     if (spinner) {
       spinner.style.display = 'flex';
       spinner.classList.add('open');
     }
 
     try {
-      await CalendarExportEngine.exportDirectPdf((current, total) => {
-        btn.textContent = `產生中 (${current}/${total})...`;
-        const progressText = document.getElementById('loadingOverlayProgress');
-        if (progressText) {
-          progressText.textContent = `正在以 300 DPI 向量渲染第 ${current} / ${total} 頁...`;
+      await CalendarExportEngine.exportDirectPdf(
+        (current, total) => {
+          btn.textContent = `產生中 (${current}/${total})...`;
+          const progressText = document.getElementById('loadingOverlayProgress');
+          if (progressText) {
+            progressText.textContent = isLossless
+              ? `正在以 300 DPI 無損 PNG 渲染第 ${current} / ${total} 頁...`
+              : `正在以 300 DPI 高畫質 JPEG 渲染第 ${current} / ${total} 頁...`;
+          }
+        },
+        {
+          qualityMode,
+          onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, '📄 送印級月曆 PDF 已完成')
         }
-      });
-      showToast('🎉 高解析 PDF 下載完成！');
+      );
+      showToast(isLossless ? '💎 300 DPI 無損送印 PDF 下載完成！' : '🎉 輕量高畫質 PDF 下載完成！');
     } catch (err) {
       console.error('PDF generation error:', err);
       showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗備援...');
@@ -3461,7 +3691,8 @@ function trackAppEvent(eventName, params = {}) {}
     };
 
     files.forEach((file, index) => {
-      resizeImage(file, 400, (resizedBase64) => {
+      // #P4: 貼圖解析度上限由 400px 升級至 1200px，即使放大到最大尺寸仍達 300 DPI 送印銳利度
+      resizeImage(file, 1200, (resizedBase64) => {
         const initX = 50 + (index * 4);
         const initY = 50 + (index * 4);
         const newSticker = {
@@ -3697,7 +3928,7 @@ function trackAppEvent(eventName, params = {}) {}
         const file = files[0];
         if (isSupportedImageFile(file)) {
           const idx = state.currentPageIndex - 1;
-          const maxDim = isMobileDevice() ? 1800 : 2400;
+          const maxDim = getPhotoUploadMaxDim();
           resizeImage(file, maxDim, (resizedBase64) => {
             state.months[idx].photo = resizedBase64;
             autoDetectFace(resizedBase64, idx, false, () => {
@@ -3919,12 +4150,13 @@ function trackAppEvent(eventName, params = {}) {}
       }
     }
 
-    // 4. Photo Panning
+    // 4. Photo Panning (Unified PointerEvents: Mouse + Touch + Pen)
     const photoSection = e.target.closest('.sheet-photo-section');
-    if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
+    if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && !isDraggingPhoto) {
       if (!e.target.closest('.sticker-container')) {
         e.preventDefault();
         activePhotoSection = photoSection;
+        activePhotoPointerId = e.pointerId;
         isDraggingPhoto = true;
         photoDragMoved = false;
         photoDragStartX = e.clientX;
@@ -3934,102 +4166,38 @@ function trackAppEvent(eventName, params = {}) {}
         photoStartOffsetX = monthData.objectPositionX;
         photoStartOffsetY = monthData.objectPositionY;
 
+        if (typeof photoSection.setPointerCapture === 'function') {
+          try { photoSection.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
         document.addEventListener('pointermove', handlePhotoPointerMove);
         document.addEventListener('pointerup', handlePhotoPointerUp);
+        document.addEventListener('pointercancel', handlePhotoPointerUp);
         return;
       }
     }
   });
 
-  // Mobile Touch support (Photo panning & page swipe only — stickers use unified PointerEvents above)
+  // Mobile Touch support (Page swipe on non-photo areas only — stickers & photo panning both use unified PointerEvents above)
   let touchStartX = 0;
   let touchStartY = 0;
 
   DOM.stage.addEventListener('touchstart', (e) => {
-    // 貼圖編輯中或觸碰到貼圖時，停用相片拖曳與左右滑動翻頁，避免手勢打架
-    if (state.selectedStickerId !== null || stickerGesture !== null || e.target.closest('.sticker-container')) {
+    // 貼圖編輯中、相片拖曳區內或正在拖曳相片時，停用左右滑動翻頁，避免手勢打架
+    if (
+      isDraggingPhoto ||
+      state.selectedStickerId !== null ||
+      stickerGesture !== null ||
+      e.target.closest('.sticker-container') ||
+      (state.currentPageIndex > 0 && e.target.closest('.sheet-photo-section'))
+    ) {
       touchStartX = 0;
       touchStartY = 0;
       return;
     }
 
-    const photoSection = e.target.closest('.sheet-photo-section');
-    if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
-      activePhotoSection = photoSection;
-      isDraggingPhoto = true;
-      photoDragMoved = false;
-      const touch = e.touches[0];
-      photoDragStartX = touch.clientX;
-      photoDragStartY = touch.clientY;
-
-      const monthData = state.months[state.currentPageIndex - 1];
-      photoStartOffsetX = monthData.objectPositionX;
-      photoStartOffsetY = monthData.objectPositionY;
-
-      const handlePhotoTouchMove = (evt) => {
-        if (isDraggingPhoto && activePhotoSection && evt.touches.length === 1) {
-          const t = evt.touches[0];
-          const deltaX = t.clientX - photoDragStartX;
-          const deltaY = t.clientY - photoDragStartY;
-
-          if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) photoDragMoved = true;
-
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(() => {
-              if (!isDraggingPhoto || !activePhotoSection) {
-                ticking = false;
-                return;
-              }
-              const rect = activePhotoSection.getBoundingClientRect();
-              const pctX = (deltaX / rect.width) * 100;
-              const pctY = (deltaY / rect.height) * 100;
-
-              let newX = Math.max(0, Math.min(100, Math.round(photoStartOffsetX - pctX)));
-              let newY = Math.max(0, Math.min(100, Math.round(photoStartOffsetY - pctY)));
-
-              const mData = state.months[state.currentPageIndex - 1];
-              mData.objectPositionX = newX;
-              mData.objectPositionY = newY;
-
-              const bg = activePhotoSection.querySelector('.sheet-photo-bg');
-              if (bg) {
-                bg.style.backgroundPosition = `${newX}% ${newY}%`;
-                bg.style.transformOrigin = `${newX}% ${newY}%`;
-              }
-
-              DOM.vOffsetSlider.value = newY;
-              DOM.vOffsetValue.textContent = newY + '%';
-              DOM.hOffsetSlider.value = newX;
-              DOM.hOffsetValue.textContent = newX + '%';
-              
-              ticking = false;
-            });
-          }
-        }
-      };
-
-      const handlePhotoTouchEnd = () => {
-        if (isDraggingPhoto) {
-          isDraggingPhoto = false;
-          document.removeEventListener('touchmove', handlePhotoTouchMove);
-          document.removeEventListener('touchend', handlePhotoTouchEnd);
-
-          if (photoDragMoved) {
-            renderApp();
-            triggerAutoSave();
-          }
-          activePhotoSection = null;
-        }
-      };
-
-      document.addEventListener('touchmove', handlePhotoTouchMove, { passive: false });
-      document.addEventListener('touchend', handlePhotoTouchEnd);
-      return;
-    }
-
     // 當不在拖曳相片、沒有選取貼圖、且為單頁檢視時，記錄起始觸控點以判定左右翻頁滑動
-    if (state.viewMode === 'single' && !isDraggingPhoto && e.touches.length === 1) {
+    if (state.viewMode === 'single' && e.touches.length === 1) {
       const firstTouch = e.touches[0];
       touchStartX = firstTouch.clientX;
       touchStartY = firstTouch.clientY;
