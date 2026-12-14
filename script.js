@@ -124,7 +124,9 @@ function trackAppEvent(eventName, params = {}) {}
     stickerRotateSlider: document.getElementById('stickerRotateSlider'),
     stickerRotateValue: document.getElementById('stickerRotateValue'),
     stickerSizeSlider: document.getElementById('stickerSizeSlider'),
-    stickerSizeValue: document.getElementById('stickerSizeValue')
+    stickerSizeValue: document.getElementById('stickerSizeValue'),
+    stickerQuickBar: document.getElementById('stickerQuickBar'),
+    stickerQuickReadout: document.getElementById('stickerQuickReadout')
   };
 
   /* =====================================================================
@@ -351,8 +353,11 @@ function trackAppEvent(eventName, params = {}) {}
       `;
     }
 
+    const hasSelectedOnCover = !isPure && state.selectedStickerId !== null &&
+      state.stickers.some(s => s.month === 0 && String(s.id) === String(state.selectedStickerId));
+
     return `
-      <div class="cal-sheet cover-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}">
+      <div class="cal-sheet cover-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}" data-page-index="0">
         <div class="cover-hero-card">
           <div class="cover-hero-img" style="background-image: url('${heroMonth.photo}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
           <div class="cover-hero-overlay"></div>
@@ -370,6 +375,7 @@ function trackAppEvent(eventName, params = {}) {}
         <div class="cover-footer">
           <span>${escapeHtml(state.cover.footer)}</span>
         </div>
+        ${!isPure ? '<div class="sticker-snap-guide-v"></div><div class="sticker-snap-guide-h"></div>' : ''}
         ${getStickersHtml(0, isPure)}
       </div>
     `;
@@ -418,8 +424,11 @@ function trackAppEvent(eventName, params = {}) {}
       `;
     }).join('');
 
+    const hasSelectedOnMonth = !isPure && state.selectedStickerId !== null &&
+      state.stickers.some(s => s.month === monthNum && String(s.id) === String(state.selectedStickerId));
+
     return `
-      <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}">
+      <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''} ${hasSelectedOnMonth ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}" data-page-index="${monthNum}">
         <div class="sheet-photo-section">
           <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
           ${!isPure ? `
@@ -461,7 +470,19 @@ function trackAppEvent(eventName, params = {}) {}
             </div>
           </div>
         </div>
+        ${!isPure ? '<div class="sticker-snap-guide-v"></div><div class="sticker-snap-guide-h"></div>' : ''}
         ${getStickersHtml(monthNum, isPure)}
+      </div>
+    `;
+  }
+
+  function getStickerHandlesHtml() {
+    return `
+      <div class="sticker-delete-handle" role="button" aria-label="刪除此貼圖" title="刪除此貼圖">×</div>
+      <div class="sticker-resize-handle" role="button" aria-label="縮放貼圖" title="拖曳以縮放貼圖">⤡</div>
+      <div class="sticker-rotate-handle" role="button" aria-label="旋轉貼圖" title="拖曳以旋轉貼圖">
+        ⟳
+        <div class="sticker-rotate-stem"></div>
       </div>
     `;
   }
@@ -475,17 +496,10 @@ function trackAppEvent(eventName, params = {}) {}
         <div class="sticker-container ${activeClass}" 
              data-sticker-id="${s.id}"
              tabindex="0"
-             style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; user-select: none; outline: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
-          <img src="${s.src}" style="width: 100%; display: block; pointer-events: none;">
+             style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; outline: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
+          <img src="${s.src}" draggable="false">
           ${!isPure ? '<div class="sticker-border-guide"></div>' : ''}
-          ${isSelected ? `
-            <div class="sticker-delete-handle" style="position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; background: #ef4444; color: white; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; z-index: 115; box-shadow: var(--shadow-md);" title="刪除此貼圖">×</div>
-            <div class="sticker-resize-handle" style="position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; background: #2563eb; border: 2px solid white; border-radius: 50%; cursor: se-resize; z-index: 110; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;">⤡</div>
-            <div class="sticker-rotate-handle" style="position: absolute; left: 50%; top: -32px; transform: translateX(-50%); width: 28px; height: 28px; background: #e76f51; border: 2px solid white; border-radius: 50%; cursor: grab; z-index: 110; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;" title="拖曳以旋轉貼圖">
-              ⟳
-              <div style="position: absolute; left: 50%; top: 26px; width: 1.5px; height: 8px; background: #e76f51; transform: translateX(-50%);"></div>
-            </div>
-          ` : ''}
+          ${isSelected ? getStickerHandlesHtml() : ''}
         </div>
       `;
     }).join('');
@@ -509,6 +523,7 @@ function trackAppEvent(eventName, params = {}) {}
     if (state.viewMode === 'single') {
       document.getElementById('zoomControllerGroup').style.display = 'inline-flex';
       const zoom = state.zoomFactor || 1.0;
+      DOM.stage.style.setProperty('--stage-zoom', String(zoom));
       DOM.stage.style.transform = `scale(${zoom})`;
       DOM.stage.style.transformOrigin = 'top center';
       
@@ -519,6 +534,7 @@ function trackAppEvent(eventName, params = {}) {}
       }
     } else {
       document.getElementById('zoomControllerGroup').style.display = 'none';
+      DOM.stage.style.setProperty('--stage-zoom', '1');
       DOM.stage.style.transform = 'none';
       DOM.stage.style.marginBottom = '0px';
     }
@@ -618,23 +634,44 @@ function trackAppEvent(eventName, params = {}) {}
       customColorPanel.style.display = 'none';
     }
 
-    if (state.selectedStickerId !== null) {
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (s) {
-        DOM.activeStickerControls.style.display = 'block';
-        DOM.stickerXSlider.value = s.x;
-        DOM.stickerXValue.textContent = s.x + '%';
-        DOM.stickerYSlider.value = s.y;
-        DOM.stickerYValue.textContent = s.y + '%';
-        DOM.stickerRotateSlider.value = s.rotation || 0;
-        DOM.stickerRotateValue.textContent = (s.rotation || 0) + '°';
-        DOM.stickerSizeSlider.value = s.width;
-        DOM.stickerSizeValue.textContent = s.width + 'px';
-      } else {
-        DOM.activeStickerControls.style.display = 'none';
+    syncStickerUi();
+  }
+
+  function findStickerById(id) {
+    if (id === null || id === undefined) return null;
+    return state.stickers.find(st => String(st.id) === String(id)) || null;
+  }
+
+  function syncStickerUi(isAngleSnapped = false) {
+    const s = findStickerById(state.selectedStickerId);
+    const isVisibleOnPage = s && (state.viewMode === 'all' || s.month === state.currentPageIndex);
+
+    if (isVisibleOnPage) {
+      DOM.activeStickerControls.style.display = 'block';
+      DOM.stickerXSlider.value = Math.round(s.x);
+      DOM.stickerXValue.textContent = Math.round(s.x) + '%';
+      DOM.stickerYSlider.value = Math.round(s.y);
+      DOM.stickerYValue.textContent = Math.round(s.y) + '%';
+      DOM.stickerRotateSlider.value = Math.round(s.rotation || 0);
+      DOM.stickerRotateValue.textContent = Math.round(s.rotation || 0) + '°';
+      DOM.stickerSizeSlider.value = Math.round(s.width);
+      DOM.stickerSizeValue.textContent = Math.round(s.width) + 'px';
+
+      if (DOM.stickerQuickBar) {
+        DOM.stickerQuickBar.classList.add('visible');
+      }
+      if (DOM.stickerQuickReadout) {
+        DOM.stickerQuickReadout.textContent = `${Math.round(s.width)}px · ${Math.round(s.rotation || 0)}°`;
+        DOM.stickerQuickReadout.classList.toggle('is-snapped', !!isAngleSnapped);
       }
     } else {
+      if (s && state.viewMode === 'single' && s.month !== state.currentPageIndex) {
+        state.selectedStickerId = null;
+      }
       DOM.activeStickerControls.style.display = 'none';
+      if (DOM.stickerQuickBar) {
+        DOM.stickerQuickBar.classList.remove('visible');
+      }
     }
   }
 
@@ -1438,132 +1475,403 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   /* =====================================================================
-     Sticker Gesture Engine (Unified PointerEvents)
+     Sticker Gesture Engine (Unified PointerEvents: Drag, 2-Finger Pinch/Rotate/Pan, Snap, Delete)
      ===================================================================== */
-  let activeGestureStickerId = null;
-  let isPinched = false;
+  const activePointers = new Map();
+  let stickerGesture = null;
 
-  // Temporary drag and transform states
-  let startX = 0, startY = 0;
-  let startLeft = 0, startTop = 0;
-  let startWidth = 80;
-  let startRotation = 0;
-
-  // Two-finger touch distance and angle
-  let startDist = 0;
-  let startAngle = 0;
-
-  // Last tap timestamp for double-tap detection
-  let lastTapTime = 0;
-
-  // Drag states
-  let isDraggingSticker = false;
-  let dragStickerId = null;
-  let dragStartRect = null;
-
-  let isResizingSticker = false;
-  let resizeStickerId = null;
-  let initialStickerWidth = 80;
-  let initialMouseX = 0;
-
-  let isRotatingSticker = false;
-  let rotateStickerId = null;
-  let stickerCenterPoint = null;
-
-  function getTouchDistance(t1, t2) {
-    const dx = t1.clientX - t2.clientX;
-    const dy = t1.clientY - t2.clientY;
-    return Math.sqrt(dx * dx + dy * dy);
+  function normalizeAngle(deg) {
+    let a = ((deg + 180) % 360 + 360) % 360 - 180;
+    return a === -180 ? 180 : a;
   }
 
-  function getTouchAngle(t1, t2) {
-    const dx = t2.clientX - t1.clientX;
-    const dy = t2.clientY - t1.clientY;
-    return Math.atan2(dy, dx) * (180 / Math.PI);
+  function angleDelta(curr, start) {
+    return normalizeAngle(curr - start);
   }
 
-  function handleStickerRotatePointerMove(e) {
-    if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
-      const dx = e.clientX - stickerCenterPoint.x;
-      const dy = e.clientY - stickerCenterPoint.y;
-      let angle = Math.atan2(dy, dx) * (180 / Math.PI);
-      angle = Math.round(angle - 90);
-      
-      const sticker = state.stickers.find(s => s.id === rotateStickerId);
-      if (sticker) {
-        sticker.rotation = angle;
-        DOM.stickerRotateSlider.value = angle;
-        DOM.stickerRotateValue.textContent = angle + '°';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
-        if (el) el.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+  function snapAngle(rawDeg) {
+    const normalized = normalizeAngle(rawDeg);
+    const targets = [0, 90, -90, 180, -180];
+    const threshold = 4;
+    for (const t of targets) {
+      if (Math.abs(normalized - t) <= threshold) {
+        return { value: t === -180 ? 180 : t, snapped: true };
       }
+    }
+    return { value: Math.round(normalized), snapped: false };
+  }
+
+  function snapPosition(rawX, rawY) {
+    const clampedX = Math.max(0, Math.min(100, rawX));
+    const clampedY = Math.max(0, Math.min(100, rawY));
+    const threshold = 2;
+    const snappedX = Math.abs(clampedX - 50) <= threshold;
+    const snappedY = Math.abs(clampedY - 50) <= threshold;
+    return {
+      x: snappedX ? 50 : Math.round(clampedX * 10) / 10,
+      y: snappedY ? 50 : Math.round(clampedY * 10) / 10,
+      snappedX,
+      snappedY
+    };
+  }
+
+  function triggerSnapHaptic(prevSnap, nextSnap) {
+    const entered = (!prevSnap.x && nextSnap.x) ||
+                    (!prevSnap.y && nextSnap.y) ||
+                    (!prevSnap.angle && nextSnap.angle);
+    if (entered && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(10); } catch (err) {}
     }
   }
 
-  function handleStickerRotatePointerUp() {
-    isRotatingSticker = false;
-    rotateStickerId = null;
-    stickerCenterPoint = null;
-    document.removeEventListener('pointermove', handleStickerRotatePointerMove);
-    document.removeEventListener('pointerup', handleStickerRotatePointerUp);
+  function setSnapGuides(sheet, showV, showH) {
+    if (!sheet) return;
+    const vGuide = sheet.querySelector('.sticker-snap-guide-v');
+    const hGuide = sheet.querySelector('.sticker-snap-guide-h');
+    if (vGuide) vGuide.classList.toggle('visible', !!showV);
+    if (hGuide) hGuide.classList.toggle('visible', !!showH);
+  }
+
+  function applyStickerDomTransform(container, sticker) {
+    if (!container || !sticker) return;
+    container.style.left = sticker.x + '%';
+    container.style.top = sticker.y + '%';
+    container.style.width = sticker.width + 'px';
+    container.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation || 0}deg)`;
+  }
+
+  function getPointerPairMetrics(p1, p2) {
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    return {
+      dist: Math.max(10, Math.hypot(dx, dy)),
+      angle: Math.atan2(dy, dx) * (180 / Math.PI),
+      midX: (p1.x + p2.x) / 2,
+      midY: (p1.y + p2.y) / 2
+    };
+  }
+
+  function selectStickerInPlace(id, sheet) {
+    const sticker = findStickerById(id);
+    if (!sticker) return null;
+
+    const alreadySelected = String(state.selectedStickerId) === String(sticker.id);
+    state.selectedStickerId = sticker.id;
+
+    if (!alreadySelected) {
+      DOM.stage.querySelectorAll('.sticker-container.selected-sticker').forEach(el => {
+        el.classList.remove('selected-sticker');
+        el.querySelectorAll('.sticker-delete-handle, .sticker-resize-handle, .sticker-rotate-handle').forEach(h => h.remove());
+      });
+      DOM.stage.querySelectorAll('.cal-sheet.has-selected-sticker').forEach(sh => {
+        sh.classList.remove('has-selected-sticker');
+      });
+    }
+
+    const container = (sheet || DOM.stage).querySelector(`.sticker-container[data-sticker-id="${sticker.id}"]`);
+    if (container) {
+      container.classList.add('selected-sticker');
+      if (!container.querySelector('.sticker-delete-handle')) {
+        container.insertAdjacentHTML('beforeend', getStickerHandlesHtml());
+      }
+      const ownerSheet = sheet || container.closest('.cal-sheet');
+      if (ownerSheet) ownerSheet.classList.add('has-selected-sticker');
+    }
+
+    syncStickerUi();
+    return container;
+  }
+
+  function deselectStickerInPlace() {
+    clearStickerGesture();
+    if (state.selectedStickerId === null) return;
+    state.selectedStickerId = null;
+
+    DOM.stage.querySelectorAll('.sticker-container.selected-sticker').forEach(el => {
+      el.classList.remove('selected-sticker');
+      el.querySelectorAll('.sticker-delete-handle, .sticker-resize-handle, .sticker-rotate-handle').forEach(h => h.remove());
+    });
+    DOM.stage.querySelectorAll('.cal-sheet.has-selected-sticker').forEach(sh => {
+      sh.classList.remove('has-selected-sticker');
+      setSnapGuides(sh, false, false);
+    });
+    syncStickerUi();
+  }
+
+  function clearStickerGesture() {
+    if (stickerGesture && stickerGesture.sheet) {
+      setSnapGuides(stickerGesture.sheet, false, false);
+    }
+    stickerGesture = null;
+    activePointers.clear();
+    window.removeEventListener('pointermove', handleGlobalStickerPointerMove);
+    window.removeEventListener('pointerup', handleGlobalStickerPointerUp);
+    window.removeEventListener('pointercancel', handleGlobalStickerPointerUp);
+  }
+
+  function deleteStickerById(targetId, toastMsg = '已刪除選定的貼圖！') {
+    if (targetId === null || targetId === undefined) return false;
+    const idx = state.stickers.findIndex(st => String(st.id) === String(targetId));
+    if (idx === -1) return false;
+
+    const [removed] = state.stickers.splice(idx, 1);
+    const srcStillUsed = removed && state.stickers.some(st => st.src === removed.src);
+    if (removed && !srcStillUsed) {
+      releaseObjectUrl(removed.src);
+    }
+
+    if (String(state.selectedStickerId) === String(targetId)) {
+      state.selectedStickerId = null;
+    }
+
+    clearStickerGesture();
     renderApp();
+    if (toastMsg) showToast(toastMsg);
+    saveProjectNow(true);
+    return true;
   }
 
-  function handleStickerResizePointerMove(e) {
-    if (isResizingSticker && resizeStickerId !== null) {
-      const dx = e.clientX - initialMouseX;
-      let newWidth = Math.max(30, Math.min(250, initialStickerWidth + dx));
-
-      const sticker = state.stickers.find(s => s.id === resizeStickerId);
-      if (sticker) {
-        sticker.width = newWidth;
-        DOM.stickerSizeSlider.value = newWidth;
-        DOM.stickerSizeValue.textContent = newWidth + 'px';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
-        if (el) el.style.width = newWidth + 'px';
-      }
-    }
-  }
-
-  function handleStickerResizePointerUp() {
-    isResizingSticker = false;
-    resizeStickerId = null;
-    document.removeEventListener('pointermove', handleStickerResizePointerMove);
-    document.removeEventListener('pointerup', handleStickerResizePointerUp);
-    renderApp();
-  }
-
-  function handleStickerPointerMove(e) {
-    if (isDraggingSticker && dragStickerId !== null && dragStartRect) {
-      let xPercent = Math.max(0, Math.min(100, ((e.clientX - dragStartRect.left) / dragStartRect.width) * 100));
-      let yPercent = Math.max(0, Math.min(100, ((e.clientY - dragStartRect.top) / dragStartRect.height) * 100));
-
-      const sticker = state.stickers.find(s => s.id === dragStickerId);
-      if (sticker) {
-        sticker.x = Math.round(xPercent);
-        sticker.y = Math.round(yPercent);
-        
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${dragStickerId}"]`);
-        if (el) {
-          el.style.left = sticker.x + '%';
-          el.style.top = sticker.y + '%';
-        }
-        DOM.stickerXSlider.value = sticker.x;
-        DOM.stickerXValue.textContent = sticker.x + '%';
-        DOM.stickerYSlider.value = sticker.y;
-        DOM.stickerYValue.textContent = sticker.y + '%';
-      }
-    }
-  }
-
-  function handleStickerPointerUp() {
-    if (isDraggingSticker) {
-      isDraggingSticker = false;
-      dragStickerId = null;
-      dragStartRect = null;
-      document.removeEventListener('pointermove', handleStickerPointerMove);
-      document.removeEventListener('pointerup', handleStickerPointerUp);
+  function bringSelectedStickerToFront() {
+    if (state.selectedStickerId === null) return;
+    const idx = state.stickers.findIndex(s => String(s.id) === String(state.selectedStickerId));
+    if (idx !== -1) {
+      const [sticker] = state.stickers.splice(idx, 1);
+      state.stickers.push(sticker); // 移動到數組最後面即為最上層
       renderApp();
+      showToast('⇧ 貼圖已移至最上層！');
+      triggerAutoSave();
+    }
+  }
+
+  function sendSelectedStickerToBack() {
+    if (state.selectedStickerId === null) return;
+    const idx = state.stickers.findIndex(s => String(s.id) === String(state.selectedStickerId));
+    if (idx !== -1) {
+      const [sticker] = state.stickers.splice(idx, 1);
+      state.stickers.unshift(sticker); // 移動到數組最前面即為最下層
+      renderApp();
+      showToast('⇩ 貼圖已移至最下層！');
+      triggerAutoSave();
+    }
+  }
+
+  function resetSelectedSticker() {
+    const s = findStickerById(state.selectedStickerId);
+    if (!s) return;
+    s.x = s.initialX !== undefined ? s.initialX : 50;
+    s.y = s.initialY !== undefined ? s.initialY : 50;
+    s.width = s.initialWidth !== undefined ? s.initialWidth : 80;
+    s.rotation = s.initialRotation !== undefined ? s.initialRotation : 0;
+
+    renderApp();
+    showToast('已回復至貼圖初始位置與大小！');
+    triggerAutoSave();
+  }
+
+  function duplicateSelectedSticker() {
+    const original = findStickerById(state.selectedStickerId);
+    if (!original) return;
+    const initX = Math.min(95, original.x + 6);
+    const initY = Math.min(95, original.y + 6);
+    const clone = {
+      id: Math.floor(Date.now() + Math.random() * 10000),
+      src: original.src,
+      x: initX,
+      y: initY,
+      width: original.width,
+      rotation: original.rotation || 0,
+      month: original.month,
+      initialX: initX,
+      initialY: initY,
+      initialWidth: original.width,
+      initialRotation: original.rotation || 0
+    };
+    state.stickers.push(clone);
+    state.selectedStickerId = clone.id;
+    renderApp();
+    showToast('📋 已複製貼圖！');
+    triggerAutoSave();
+  }
+
+  function attachGlobalStickerListeners() {
+    window.addEventListener('pointermove', handleGlobalStickerPointerMove, { passive: false });
+    window.addEventListener('pointerup', handleGlobalStickerPointerUp);
+    window.addEventListener('pointercancel', handleGlobalStickerPointerUp);
+  }
+
+  function promoteGestureToPinch() {
+    if (!stickerGesture || activePointers.size < 2) return;
+    const sticker = findStickerById(stickerGesture.id);
+    if (!sticker) return;
+
+    const pts = Array.from(activePointers.values());
+    const metrics = getPointerPairMetrics(pts[0], pts[1]);
+
+    stickerGesture.mode = 'pinch';
+    stickerGesture.sheetRect = stickerGesture.sheet.getBoundingClientRect();
+    stickerGesture.startDist = metrics.dist;
+    stickerGesture.startAngle = metrics.angle;
+    stickerGesture.startMidX = metrics.midX;
+    stickerGesture.startMidY = metrics.midY;
+    stickerGesture.startLeft = sticker.x;
+    stickerGesture.startTop = sticker.y;
+    stickerGesture.startWidth = sticker.width;
+    stickerGesture.startRotation = sticker.rotation || 0;
+  }
+
+  function handleGlobalStickerPointerMove(e) {
+    if (!stickerGesture) return;
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    const sticker = findStickerById(stickerGesture.id);
+    if (!sticker) {
+      clearStickerGesture();
+      return;
+    }
+
+    if (stickerGesture.mode === 'pending-deselect') {
+      return;
+    }
+
+    e.preventDefault();
+
+    if (stickerGesture.mode === 'pinch' && activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const metrics = getPointerPairMetrics(pts[0], pts[1]);
+
+      // 1. Scale
+      const scale = metrics.dist / Math.max(10, stickerGesture.startDist);
+      const newWidth = Math.max(30, Math.min(250, Math.round(stickerGesture.startWidth * scale)));
+
+      // 2. Rotation with magnetic snap
+      const deltaAngle = angleDelta(metrics.angle, stickerGesture.startAngle);
+      const snappedRot = snapAngle(stickerGesture.startRotation + deltaAngle);
+
+      // 3. Midpoint Pan with magnetic center snap
+      const rect = stickerGesture.sheetRect;
+      const pctDx = ((metrics.midX - stickerGesture.startMidX) / rect.width) * 100;
+      const pctDy = ((metrics.midY - stickerGesture.startMidY) / rect.height) * 100;
+      const snappedPos = snapPosition(stickerGesture.startLeft + pctDx, stickerGesture.startTop + pctDy);
+
+      sticker.width = newWidth;
+      sticker.rotation = snappedRot.value;
+      sticker.x = snappedPos.x;
+      sticker.y = snappedPos.y;
+      stickerGesture.moved = true;
+
+      const nextSnap = { x: snappedPos.snappedX, y: snappedPos.snappedY, angle: snappedRot.snapped };
+      triggerSnapHaptic(stickerGesture.lastSnap, nextSnap);
+      stickerGesture.lastSnap = nextSnap;
+
+      setSnapGuides(stickerGesture.sheet, snappedPos.snappedX, snappedPos.snappedY);
+      applyStickerDomTransform(stickerGesture.container, sticker);
+      syncStickerUi(snappedRot.snapped);
+      return;
+    }
+
+    if (stickerGesture.mode === 'drag' && activePointers.has(e.pointerId)) {
+      const dx = e.clientX - stickerGesture.startPointerX;
+      const dy = e.clientY - stickerGesture.startPointerY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        stickerGesture.moved = true;
+      }
+
+      const rect = stickerGesture.sheetRect;
+      const pctDx = (dx / rect.width) * 100;
+      const pctDy = (dy / rect.height) * 100;
+      const snappedPos = snapPosition(stickerGesture.startLeft + pctDx, stickerGesture.startTop + pctDy);
+
+      sticker.x = snappedPos.x;
+      sticker.y = snappedPos.y;
+
+      const nextSnap = { x: snappedPos.snappedX, y: snappedPos.snappedY, angle: false };
+      triggerSnapHaptic(stickerGesture.lastSnap, nextSnap);
+      stickerGesture.lastSnap = nextSnap;
+
+      setSnapGuides(stickerGesture.sheet, snappedPos.snappedX, snappedPos.snappedY);
+      applyStickerDomTransform(stickerGesture.container, sticker);
+      syncStickerUi(false);
+      return;
+    }
+
+    if (stickerGesture.mode === 'resize' && e.pointerId === stickerGesture.pointerId) {
+      const currRadius = Math.hypot(e.clientX - stickerGesture.centerX, e.clientY - stickerGesture.centerY);
+      const scale = currRadius / Math.max(10, stickerGesture.startRadius);
+      const newWidth = Math.max(30, Math.min(250, Math.round(stickerGesture.startWidth * scale)));
+
+      if (newWidth !== sticker.width) {
+        sticker.width = newWidth;
+        stickerGesture.moved = true;
+      }
+
+      applyStickerDomTransform(stickerGesture.container, sticker);
+      syncStickerUi(false);
+      return;
+    }
+
+    if (stickerGesture.mode === 'rotate' && e.pointerId === stickerGesture.pointerId) {
+      const currAngle = Math.atan2(e.clientY - stickerGesture.centerY, e.clientX - stickerGesture.centerX) * (180 / Math.PI);
+      const deltaAngle = angleDelta(currAngle, stickerGesture.startPointerAngle);
+      const snappedRot = snapAngle(stickerGesture.startRotation + deltaAngle);
+
+      if (snappedRot.value !== sticker.rotation) {
+        sticker.rotation = snappedRot.value;
+        stickerGesture.moved = true;
+      }
+
+      const nextSnap = { x: false, y: false, angle: snappedRot.snapped };
+      triggerSnapHaptic(stickerGesture.lastSnap, nextSnap);
+      stickerGesture.lastSnap = nextSnap;
+
+      applyStickerDomTransform(stickerGesture.container, sticker);
+      syncStickerUi(snappedRot.snapped);
+    }
+  }
+
+  function handleGlobalStickerPointerUp(e) {
+    if (!stickerGesture) return;
+
+    activePointers.delete(e.pointerId);
+
+    // Handle 2-finger -> 1-finger smooth downgrade back to 1-finger drag
+    if (stickerGesture.mode === 'pinch' && activePointers.size === 1) {
+      const sticker = findStickerById(stickerGesture.id);
+      const remaining = Array.from(activePointers.values())[0];
+      if (sticker && remaining) {
+        stickerGesture.mode = 'drag';
+        stickerGesture.sheetRect = stickerGesture.sheet.getBoundingClientRect();
+        stickerGesture.startPointerX = remaining.x;
+        stickerGesture.startPointerY = remaining.y;
+        stickerGesture.startLeft = sticker.x;
+        stickerGesture.startTop = sticker.y;
+        setSnapGuides(stickerGesture.sheet, false, false);
+        return;
+      }
+    }
+
+    // Wait until all pointers involved in multi-touch have lifted
+    if (activePointers.size > 0 && (stickerGesture.mode === 'pinch' || stickerGesture.mode === 'drag' || stickerGesture.mode === 'pending-deselect')) {
+      return;
+    }
+
+    const finishedMode = stickerGesture.mode;
+    const didMove = stickerGesture.moved;
+    const sheet = stickerGesture.sheet;
+
+    clearStickerGesture();
+    if (sheet) setSnapGuides(sheet, false, false);
+
+    if (finishedMode === 'pending-deselect') {
+      deselectStickerInPlace();
+      return;
+    }
+
+    syncStickerUi(false);
+    if (didMove) {
+      triggerAutoSave();
     }
   }
 
@@ -2094,7 +2402,7 @@ function trackAppEvent(eventName, params = {}) {}
   function initQuickEmojiPickers() {
     const c1 = document.getElementById('quickEmojiContainer');
     if (c1) {
-      c1.innerHTML = PRESET_EMOJIS.map(em => `<button type="button" class="btn btn-sm btn-outline quick-emoji-btn" style="width: 34px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; flex-shrink: 0; border-radius: var(--radius-sm);">${em}</button>`).join('');
+      c1.innerHTML = PRESET_EMOJIS.map(em => `<button type="button" class="btn btn-sm btn-outline quick-emoji-btn" style="width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; flex-shrink: 0; border-radius: var(--radius-sm);">${em}</button>`).join('');
       c1.querySelectorAll('.quick-emoji-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           DOM.newMemorialEmoji.value = btn.textContent;
@@ -2138,6 +2446,7 @@ function trackAppEvent(eventName, params = {}) {}
   document.getElementById('stickerInput').addEventListener('change', (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
+    e.target.value = ''; // 允許刪除後重新上傳同一張貼圖
 
     let loadedCount = 0;
     files.forEach((file, index) => {
@@ -2170,137 +2479,80 @@ function trackAppEvent(eventName, params = {}) {}
   });
 
   DOM.stickerXSlider.addEventListener('input', (e) => {
-    if (state.selectedStickerId !== null) {
-      const val = parseInt(e.target.value);
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (s) {
-        s.x = val;
-        DOM.stickerXValue.textContent = val + '%';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
-        if (el) el.style.left = val + '%';
-      }
+    const s = findStickerById(state.selectedStickerId);
+    if (s) {
+      const val = parseInt(e.target.value, 10);
+      s.x = val;
+      DOM.stickerXValue.textContent = val + '%';
+      const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
+      if (el) el.style.left = val + '%';
     }
   });
 
   DOM.stickerYSlider.addEventListener('input', (e) => {
-    if (state.selectedStickerId !== null) {
-      const val = parseInt(e.target.value);
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (s) {
-        s.y = val;
-        DOM.stickerYValue.textContent = val + '%';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
-        if (el) el.style.top = val + '%';
-      }
+    const s = findStickerById(state.selectedStickerId);
+    if (s) {
+      const val = parseInt(e.target.value, 10);
+      s.y = val;
+      DOM.stickerYValue.textContent = val + '%';
+      const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
+      if (el) el.style.top = val + '%';
     }
   });
 
   DOM.stickerRotateSlider.addEventListener('input', (e) => {
-    if (state.selectedStickerId !== null) {
-      const val = parseInt(e.target.value);
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (s) {
-        s.rotation = val;
-        DOM.stickerRotateValue.textContent = val + '°';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
-        if (el) el.style.transform = `translate(-50%, -50%) rotate(${val}deg)`;
-      }
+    const s = findStickerById(state.selectedStickerId);
+    if (s) {
+      const val = parseInt(e.target.value, 10);
+      s.rotation = val;
+      DOM.stickerRotateValue.textContent = val + '°';
+      const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
+      if (el) el.style.transform = `translate(-50%, -50%) rotate(${val}deg)`;
+      syncStickerUi();
     }
   });
 
   DOM.stickerSizeSlider.addEventListener('input', (e) => {
-    if (state.selectedStickerId !== null) {
-      const val = parseInt(e.target.value);
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (s) {
-        s.width = val;
-        DOM.stickerSizeValue.textContent = val + 'px';
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
-        if (el) el.style.width = val + 'px';
-      }
+    const s = findStickerById(state.selectedStickerId);
+    if (s) {
+      const val = parseInt(e.target.value, 10);
+      s.width = val;
+      DOM.stickerSizeValue.textContent = val + 'px';
+      const el = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
+      if (el) el.style.width = val + 'px';
+      syncStickerUi();
     }
   });
 
-  // Layer Order Controls (項目 3)
-  document.getElementById('stickerBringToFrontBtn').addEventListener('click', () => {
-    if (state.selectedStickerId !== null) {
-      const idx = state.stickers.findIndex(s => s.id === state.selectedStickerId);
-      if (idx !== -1) {
-        const [sticker] = state.stickers.splice(idx, 1);
-        state.stickers.push(sticker); // 移動到數組最後面即為最上層
-        renderApp();
-        showToast('⇧ 貼圖已移至最上層！');
-        triggerAutoSave();
-      }
-    }
-  });
-
-  document.getElementById('stickerSendToBackBtn').addEventListener('click', () => {
-    if (state.selectedStickerId !== null) {
-      const idx = state.stickers.findIndex(s => s.id === state.selectedStickerId);
-      if (idx !== -1) {
-        const [sticker] = state.stickers.splice(idx, 1);
-        state.stickers.unshift(sticker); // 移動到數組最前面即為最下層
-        renderApp();
-        showToast('⇩ 貼圖已移至最下層！');
-        triggerAutoSave();
-      }
-    }
-  });
+  // Layer Order & Sticker Action Controls (Sidebar + Floating Quick Bar)
+  document.getElementById('stickerBringToFrontBtn').addEventListener('click', bringSelectedStickerToFront);
+  document.getElementById('stickerSendToBackBtn').addEventListener('click', sendSelectedStickerToBack);
 
   const resetStickerBtn = document.getElementById('resetStickerBtn');
   if (resetStickerBtn) {
-    resetStickerBtn.addEventListener('click', () => {
-      if (state.selectedStickerId !== null) {
-        const s = state.stickers.find(st => st.id === state.selectedStickerId);
-        if (s) {
-          s.x = s.initialX !== undefined ? s.initialX : 50;
-          s.y = s.initialY !== undefined ? s.initialY : 50;
-          s.width = s.initialWidth !== undefined ? s.initialWidth : 80;
-          s.rotation = s.initialRotation !== undefined ? s.initialRotation : 0;
-
-          renderApp();
-          showToast('已回復至貼圖初始位置與大小！');
-          triggerAutoSave();
-        }
-      }
-    });
+    resetStickerBtn.addEventListener('click', resetSelectedSticker);
   }
 
   document.getElementById('deleteStickerBtn').addEventListener('click', () => {
-    if (state.selectedStickerId !== null) {
-      const idx = state.stickers.findIndex(st => st.id === state.selectedStickerId);
-      if (idx !== -1) {
-        state.stickers.splice(idx, 1);
-        state.selectedStickerId = null;
-        renderApp();
-        showToast('已刪除選定的貼圖！');
-        triggerAutoSave();
-      }
-    }
+    deleteStickerById(state.selectedStickerId, '已刪除選定的貼圖！');
   });
 
-  document.getElementById('duplicateStickerBtn').addEventListener('click', () => {
-    if (state.selectedStickerId !== null) {
-      const original = state.stickers.find(st => st.id === state.selectedStickerId);
-      if (original) {
-        const clone = {
-          id: Math.floor(Date.now() + Math.random() * 10000),
-          src: original.src,
-          x: Math.min(100, original.x + 6),
-          y: Math.min(100, original.y + 6),
-          width: original.width,
-          rotation: original.rotation || 0,
-          month: state.currentPageIndex
-        };
-        state.stickers.push(clone);
-        state.selectedStickerId = clone.id;
-        renderApp();
-        showToast('📋 已複製貼圖！');
-        triggerAutoSave();
-      }
-    }
-  });
+  document.getElementById('duplicateStickerBtn').addEventListener('click', duplicateSelectedSticker);
+
+  // Floating Mobile/Desktop Sticker Quick-Action Bar Wiring
+  const quickFrontBtn = document.getElementById('quickStickerFrontBtn');
+  const quickBackBtn = document.getElementById('quickStickerBackBtn');
+  const quickDupBtn = document.getElementById('quickStickerDuplicateBtn');
+  const quickResetBtn = document.getElementById('quickStickerResetBtn');
+  const quickDelBtn = document.getElementById('quickStickerDeleteBtn');
+  const quickDoneBtn = document.getElementById('quickStickerDoneBtn');
+
+  if (quickFrontBtn) quickFrontBtn.addEventListener('click', bringSelectedStickerToFront);
+  if (quickBackBtn) quickBackBtn.addEventListener('click', sendSelectedStickerToBack);
+  if (quickDupBtn) quickDupBtn.addEventListener('click', duplicateSelectedSticker);
+  if (quickResetBtn) quickResetBtn.addEventListener('click', resetSelectedSticker);
+  if (quickDelBtn) quickDelBtn.addEventListener('click', () => deleteStickerById(state.selectedStickerId, '已刪除選定的貼圖！'));
+  if (quickDoneBtn) quickDoneBtn.addEventListener('click', deselectStickerInPlace);
 
   let lastThumbnailClickTime = 0;
   let lastThumbnailTargetIndex = -1;
@@ -2442,7 +2694,159 @@ function trackAppEvent(eventName, params = {}) {}
   });
 
   DOM.stage.addEventListener('pointerdown', (e) => {
-    // 點擊日期格子直接喚醒設定紀念日對話框
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    // 1. Sticker Handles & Containers & Active Multi-Touch Pinch (Highest Priority)
+    const deleteHandle = e.target.closest('.sticker-delete-handle');
+    const resizeHandle = e.target.closest('.sticker-resize-handle');
+    const rotateHandle = e.target.closest('.sticker-rotate-handle');
+    const container = e.target.closest('.sticker-container');
+    const sheet = e.target.closest('.cal-sheet');
+
+    if (deleteHandle && container) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = container.getAttribute('data-sticker-id');
+      deleteStickerById(id, '已刪除選定的貼圖！');
+      return;
+    }
+
+    if (rotateHandle && container && sheet) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = container.getAttribute('data-sticker-id');
+      const activeContainer = selectStickerInPlace(id, sheet) || container;
+      const sticker = findStickerById(id);
+      if (!sticker) return;
+
+      clearStickerGesture();
+      const rect = activeContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const startPointerAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+
+      stickerGesture = {
+        mode: 'rotate',
+        id: sticker.id,
+        pointerId: e.pointerId,
+        sheet,
+        container: activeContainer,
+        centerX,
+        centerY,
+        startPointerAngle,
+        startRotation: sticker.rotation || 0,
+        moved: false,
+        lastSnap: { x: false, y: false, angle: false }
+      };
+      attachGlobalStickerListeners();
+      return;
+    }
+
+    if (resizeHandle && container && sheet) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = container.getAttribute('data-sticker-id');
+      const activeContainer = selectStickerInPlace(id, sheet) || container;
+      const sticker = findStickerById(id);
+      if (!sticker) return;
+
+      clearStickerGesture();
+      const rect = activeContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const startRadius = Math.max(10, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+
+      stickerGesture = {
+        mode: 'resize',
+        id: sticker.id,
+        pointerId: e.pointerId,
+        sheet,
+        container: activeContainer,
+        centerX,
+        centerY,
+        startRadius,
+        startWidth: sticker.width,
+        moved: false,
+        lastSnap: { x: false, y: false, angle: false }
+      };
+      attachGlobalStickerListeners();
+      return;
+    }
+
+    // If a sticker gesture is already in progress on this sheet and a 2nd finger lands anywhere on the sheet -> Pinch/Rotate/Pan
+    if (stickerGesture && sheet && sheet === stickerGesture.sheet &&
+        (stickerGesture.mode === 'drag' || stickerGesture.mode === 'pinch' || stickerGesture.mode === 'pending-deselect')) {
+      e.preventDefault();
+      e.stopPropagation();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        promoteGestureToPinch();
+      }
+      return;
+    }
+
+    if (container && sheet) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = container.getAttribute('data-sticker-id');
+      const activeContainer = selectStickerInPlace(id, sheet) || container;
+      const sticker = findStickerById(id);
+      if (!sticker) return;
+
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      stickerGesture = {
+        mode: 'drag',
+        id: sticker.id,
+        sheet,
+        sheetRect: sheet.getBoundingClientRect(),
+        container: activeContainer,
+        startPointerX: e.clientX,
+        startPointerY: e.clientY,
+        startLeft: sticker.x,
+        startTop: sticker.y,
+        moved: false,
+        lastSnap: { x: false, y: false, angle: false }
+      };
+
+      if (activePointers.size >= 2) {
+        promoteGestureToPinch();
+      }
+
+      attachGlobalStickerListeners();
+      return;
+    }
+
+    // If a sticker is currently selected on this sheet and user touches outside it:
+    // Wait briefly for a possible 2nd finger (for anywhere-on-sheet pinch); if single tap, deselect on pointerup.
+    if (state.selectedStickerId !== null && sheet) {
+      const selectedContainer = sheet.querySelector(`.sticker-container[data-sticker-id="${state.selectedStickerId}"]`);
+      if (selectedContainer) {
+        e.preventDefault();
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        stickerGesture = {
+          mode: 'pending-deselect',
+          id: state.selectedStickerId,
+          sheet,
+          sheetRect: sheet.getBoundingClientRect(),
+          container: selectedContainer,
+          startPointerX: e.clientX,
+          startPointerY: e.clientY,
+          moved: false,
+          lastSnap: { x: false, y: false, angle: false }
+        };
+        attachGlobalStickerListeners();
+        return;
+      } else {
+        deselectStickerInPlace();
+      }
+    } else if (state.selectedStickerId !== null) {
+      deselectStickerInPlace();
+    }
+
+    // 2. 點擊日期格子直接喚醒設定紀念日對話框
     const dayCell = e.target.closest('[data-action="click-day"]');
     if (dayCell && !e.target.closest('.sticker-container')) {
       const month = parseInt(dayCell.getAttribute('data-month'), 10);
@@ -2453,7 +2857,7 @@ function trackAppEvent(eventName, params = {}) {}
         return;
       }
     }
-    // 點擊「編輯」快捷徽章，或雙擊月份照片縮圖
+    // 3. 點擊「編輯」快捷徽章，或雙擊月份照片縮圖
     const editBadge = e.target.closest('[data-action="edit-month"]');
     const collageItem = e.target.closest('.collage-item');
 
@@ -2496,6 +2900,7 @@ function trackAppEvent(eventName, params = {}) {}
       }
     }
 
+    // 4. Photo Panning
     const photoSection = e.target.closest('.sheet-photo-section');
     if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
       if (!e.target.closest('.sticker-container')) {
@@ -2515,325 +2920,110 @@ function trackAppEvent(eventName, params = {}) {}
         return;
       }
     }
-
-    const deleteHandle = e.target.closest('.sticker-delete-handle');
-    const resizeHandle = e.target.closest('.sticker-resize-handle');
-    const rotateHandle = e.target.closest('.sticker-rotate-handle');
-    const container = e.target.closest('.sticker-container');
-
-    if (deleteHandle && container) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const id = parseFloat(container.getAttribute('data-sticker-id'));
-      const idx = state.stickers.findIndex(st => st.id === id);
-      if (idx !== -1) {
-        state.stickers.splice(idx, 1);
-        state.selectedStickerId = null;
-        renderApp();
-        showToast('已刪除選定的貼圖！');
-      }
-      return;
-    }
-
-    if (rotateHandle && container) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const id = parseFloat(container.getAttribute('data-sticker-id'));
-      state.selectedStickerId = id;
-      isRotatingSticker = true;
-      rotateStickerId = id;
-
-      const rect = container.getBoundingClientRect();
-      stickerCenterPoint = {
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2
-      };
-
-      updateControlsState();
-      document.addEventListener('pointermove', handleStickerRotatePointerMove);
-      document.addEventListener('pointerup', handleStickerRotatePointerUp);
-      return;
-    }
-
-    if (resizeHandle && container) {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const id = parseFloat(container.getAttribute('data-sticker-id'));
-      state.selectedStickerId = id;
-      isResizingSticker = true;
-      resizeStickerId = id;
-
-      const sticker = state.stickers.find(s => s.id === id);
-      if (sticker) {
-        initialStickerWidth = sticker.width;
-        initialMouseX = e.clientX;
-      }
-
-      updateControlsState();
-      document.addEventListener('pointermove', handleStickerResizePointerMove);
-      document.addEventListener('pointerup', handleStickerResizePointerUp);
-      return;
-    }
-
-    if (container) {
-      e.preventDefault();
-      const id = parseFloat(container.getAttribute('data-sticker-id'));
-      state.selectedStickerId = id;
-      isDraggingSticker = true;
-      dragStickerId = id;
-      
-      const sheet = container.closest('.cal-sheet');
-      dragStartRect = sheet.getBoundingClientRect();
-      
-      renderApp();
-
-      // 重新聚焦貼圖 DOM 元素，確保鍵盤事件 100% 傳達
-      const activeEl = document.querySelector(`.sticker-container[data-sticker-id="${id}"]`);
-      if (activeEl) {
-        activeEl.focus();
-      }
-
-      document.addEventListener('pointermove', handleStickerPointerMove);
-      document.addEventListener('pointerup', handleStickerPointerUp);
-    } else {
-      if (e.target.closest('.cal-sheet') && !e.target.closest('[data-action="click-day"]') && !e.target.closest('.collage-item')) {
-        if (state.selectedStickerId !== null) {
-          state.selectedStickerId = null;
-          renderApp();
-        }
-      }
-    }
   });
 
-  // Mobile Touch support
+  // Mobile Touch support (Photo panning & page swipe only — stickers use unified PointerEvents above)
   let touchStartX = 0;
   let touchStartY = 0;
 
-  // 貼圖在手機端的 Touch 事件追蹤變數
-  let isTouchDraggingSticker = false;
-  let touchDragStickerId = null;
-  let touchStickerStartRect = null;
-
   DOM.stage.addEventListener('touchstart', (e) => {
-    const photoSection = e.target.closest('.sheet-photo-section');
-    const stickerContainer = e.target.closest('.sticker-container');
-
-    // Solutions A, B, C, D Multi-touch Sticker engine
-    if (stickerContainer) {
-      const id = parseFloat(stickerContainer.getAttribute('data-sticker-id'));
-      const sticker = state.stickers.find(s => s.id === id);
-      if (!sticker) return;
-
-      state.selectedStickerId = id;
-      activeGestureStickerId = id;
-
-      // Double tap to Reset / Delete (Solution D)
-      const now = Date.now();
-      if (now - lastTapTime < 300) {
-        e.preventDefault();
-        e.stopPropagation();
-        sticker.x = 50;
-        sticker.y = 50;
-        sticker.width = 80;
-        sticker.rotation = 0;
-        renderApp();
-        showToast('✨ 貼圖已還原至預設位置與大小！');
-        triggerAutoSave();
-        lastTapTime = 0;
-        return;
-      }
-      lastTapTime = now;
-
-      const sheet = stickerContainer.closest('.cal-sheet');
-      touchStickerStartRect = sheet.getBoundingClientRect();
-
-      if (e.touches.length === 1) {
-        // Solution A: Single finger drag
-        isTouchDraggingSticker = true;
-        touchDragStickerId = id;
-        isPinched = false;
-
-        const touch = e.touches[0];
-        startX = touch.clientX;
-        startY = touch.clientY;
-        startLeft = sticker.x;
-        startTop = sticker.y;
-      } else if (e.touches.length === 2) {
-        // Solutions B & C: Two-finger Pinch & Rotate
-        isTouchDraggingSticker = false;
-        isPinched = true;
-
-        startDist = getTouchDistance(e.touches[0], e.touches[1]);
-        startAngle = getTouchAngle(e.touches[0], e.touches[1]);
-        startWidth = sticker.width;
-        startRotation = sticker.rotation || 0;
-      }
-
-      renderApp();
-      const activeEl = document.querySelector(`.sticker-container[data-sticker-id="${id}"]`);
-      if (activeEl) {
-        activeEl.focus();
-      }
+    // 貼圖編輯中或觸碰到貼圖時，停用相片拖曳與左右滑動翻頁，避免手勢打架
+    if (state.selectedStickerId !== null || stickerGesture !== null || e.target.closest('.sticker-container')) {
+      touchStartX = 0;
+      touchStartY = 0;
       return;
     }
 
+    const photoSection = e.target.closest('.sheet-photo-section');
     if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
-      if (!stickerContainer) {
-        activePhotoSection = photoSection;
-        isDraggingPhoto = true;
-        photoDragMoved = false;
-        const touch = e.touches[0];
-        photoDragStartX = touch.clientX;
-        photoDragStartY = touch.clientY;
+      activePhotoSection = photoSection;
+      isDraggingPhoto = true;
+      photoDragMoved = false;
+      const touch = e.touches[0];
+      photoDragStartX = touch.clientX;
+      photoDragStartY = touch.clientY;
 
-        const monthData = state.months[state.currentPageIndex - 1];
-        photoStartOffsetX = monthData.objectPositionX;
-        photoStartOffsetY = monthData.objectPositionY;
+      const monthData = state.months[state.currentPageIndex - 1];
+      photoStartOffsetX = monthData.objectPositionX;
+      photoStartOffsetY = monthData.objectPositionY;
 
-        const handlePhotoTouchMove = (evt) => {
-          if (isDraggingPhoto && activePhotoSection && evt.touches.length === 1) {
-            const t = evt.touches[0];
-            const deltaX = t.clientX - photoDragStartX;
-            const deltaY = t.clientY - photoDragStartY;
+      const handlePhotoTouchMove = (evt) => {
+        if (isDraggingPhoto && activePhotoSection && evt.touches.length === 1) {
+          const t = evt.touches[0];
+          const deltaX = t.clientX - photoDragStartX;
+          const deltaY = t.clientY - photoDragStartY;
 
-            if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) photoDragMoved = true;
+          if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) photoDragMoved = true;
 
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(() => {
-                if (!isDraggingPhoto || !activePhotoSection) {
-                  ticking = false;
-                  return;
-                }
-                const rect = activePhotoSection.getBoundingClientRect();
-                const pctX = (deltaX / rect.width) * 100;
-                const pctY = (deltaY / rect.height) * 100;
-
-                let newX = Math.max(0, Math.min(100, Math.round(photoStartOffsetX - pctX)));
-                let newY = Math.max(0, Math.min(100, Math.round(photoStartOffsetY - pctY)));
-
-                const mData = state.months[state.currentPageIndex - 1];
-                mData.objectPositionX = newX;
-                mData.objectPositionY = newY;
-
-                const bg = activePhotoSection.querySelector('.sheet-photo-bg');
-                if (bg) {
-                  bg.style.backgroundPosition = `${newX}% ${newY}%`;
-                  bg.style.transformOrigin = `${newX}% ${newY}%`;
-                }
-
-                DOM.vOffsetSlider.value = newY;
-                DOM.vOffsetValue.textContent = newY + '%';
-                DOM.hOffsetSlider.value = newX;
-                DOM.hOffsetValue.textContent = newX + '%';
-                
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(() => {
+              if (!isDraggingPhoto || !activePhotoSection) {
                 ticking = false;
-              });
-            }
+                return;
+              }
+              const rect = activePhotoSection.getBoundingClientRect();
+              const pctX = (deltaX / rect.width) * 100;
+              const pctY = (deltaY / rect.height) * 100;
+
+              let newX = Math.max(0, Math.min(100, Math.round(photoStartOffsetX - pctX)));
+              let newY = Math.max(0, Math.min(100, Math.round(photoStartOffsetY - pctY)));
+
+              const mData = state.months[state.currentPageIndex - 1];
+              mData.objectPositionX = newX;
+              mData.objectPositionY = newY;
+
+              const bg = activePhotoSection.querySelector('.sheet-photo-bg');
+              if (bg) {
+                bg.style.backgroundPosition = `${newX}% ${newY}%`;
+                bg.style.transformOrigin = `${newX}% ${newY}%`;
+              }
+
+              DOM.vOffsetSlider.value = newY;
+              DOM.vOffsetValue.textContent = newY + '%';
+              DOM.hOffsetSlider.value = newX;
+              DOM.hOffsetValue.textContent = newX + '%';
+              
+              ticking = false;
+            });
           }
-        };
+        }
+      };
 
-        const handlePhotoTouchEnd = () => {
-          if (isDraggingPhoto) {
-            isDraggingPhoto = false;
-            document.removeEventListener('touchmove', handlePhotoTouchMove);
-            document.removeEventListener('touchend', handlePhotoTouchEnd);
+      const handlePhotoTouchEnd = () => {
+        if (isDraggingPhoto) {
+          isDraggingPhoto = false;
+          document.removeEventListener('touchmove', handlePhotoTouchMove);
+          document.removeEventListener('touchend', handlePhotoTouchEnd);
 
-            if (photoDragMoved) {
-              renderApp();
-            }
-            activePhotoSection = null;
+          if (photoDragMoved) {
+            renderApp();
           }
-        };
+          activePhotoSection = null;
+        }
+      };
 
-        document.addEventListener('touchmove', handlePhotoTouchMove, { passive: false });
-        document.addEventListener('touchend', handlePhotoTouchEnd);
-        return;
-      }
+      document.addEventListener('touchmove', handlePhotoTouchMove, { passive: false });
+      document.addEventListener('touchend', handlePhotoTouchEnd);
+      return;
     }
 
-    // 當不在拖曳貼圖、且不在拖曳相片、且為單頁檢視時，記錄起始觸控點以判定左右翻頁滑動
-    if (state.viewMode === 'single' && !isDraggingPhoto && !isTouchDraggingSticker && e.touches.length === 1) {
+    // 當不在拖曳相片、沒有選取貼圖、且為單頁檢視時，記錄起始觸控點以判定左右翻頁滑動
+    if (state.viewMode === 'single' && !isDraggingPhoto && e.touches.length === 1) {
       const firstTouch = e.touches[0];
       touchStartX = firstTouch.clientX;
       touchStartY = firstTouch.clientY;
     }
   }, { passive: true });
 
-  // Touch Move Handler
-  DOM.stage.addEventListener('touchmove', (e) => {
-    if (activeGestureStickerId !== null) {
-      const sticker = state.stickers.find(s => s.id === activeGestureStickerId);
-      if (!sticker) return;
-
-      if (isTouchDraggingSticker && e.touches.length === 1 && touchStickerStartRect) {
-        // Solution A: Single finger dragging with safety boundaries
-        const touch = e.touches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-
-        let pctX = startLeft + (dx / touchStickerStartRect.width) * 100;
-        let pctY = startTop + (dy / touchStickerStartRect.height) * 100;
-
-        // Clamping boundaries to prevent dragging completely off-canvas (Solution A Boundary Clamping)
-        sticker.x = Math.round(Math.max(-10, Math.min(110, pctX)));
-        sticker.y = Math.round(Math.max(-10, Math.min(110, pctY)));
-
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${activeGestureStickerId}"]`);
-        if (el) {
-          el.style.left = sticker.x + '%';
-          el.style.top = sticker.y + '%';
-        }
-        DOM.stickerXSlider.value = sticker.x;
-        DOM.stickerXValue.textContent = sticker.x + '%';
-        DOM.stickerYSlider.value = sticker.y;
-        DOM.stickerYValue.textContent = sticker.y + '%';
-      } else if (isPinched && e.touches.length === 2) {
-        // Solution B: Two-finger Pinch Scaling
-        const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
-        const scale = currentDist / startDist;
-        let newWidth = Math.round(startWidth * scale);
-        sticker.width = Math.max(30, Math.min(250, newWidth));
-
-        // Solution C: Two-finger rotation
-        const currentAngle = getTouchAngle(e.touches[0], e.touches[1]);
-        let angleDiff = currentAngle - startAngle;
-        let newRotation = Math.round((startRotation + angleDiff) % 360);
-        if (newRotation > 180) newRotation -= 360;
-        if (newRotation < -180) newRotation += 360;
-        sticker.rotation = newRotation;
-
-        const el = document.querySelector(`.sticker-container[data-sticker-id="${activeGestureStickerId}"]`);
-        if (el) {
-          el.style.width = sticker.width + 'px';
-          el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
-        }
-
-        DOM.stickerSizeSlider.value = sticker.width;
-        DOM.stickerSizeValue.textContent = sticker.width + 'px';
-        DOM.stickerRotateSlider.value = sticker.rotation;
-        DOM.stickerRotateValue.textContent = sticker.rotation + '°';
-      }
-    }
-  }, { passive: true });
-
   DOM.stage.addEventListener('touchend', (e) => {
-    // 結束手機貼圖拖曳狀態
-    if (activeGestureStickerId !== null) {
-      activeGestureStickerId = null;
-      isTouchDraggingSticker = false;
-      touchDragStickerId = null;
-      touchStickerStartRect = null;
-      isPinched = false;
-      renderApp();
-      triggerAutoSave();
+    if (state.selectedStickerId !== null || stickerGesture !== null) {
+      touchStartX = 0;
+      touchStartY = 0;
       return;
     }
 
-    if (state.viewMode === 'single' && !isDraggingPhoto && !isTouchDraggingSticker && touchStartX !== 0) {
+    if (state.viewMode === 'single' && !isDraggingPhoto && touchStartX !== 0) {
       const touch = e.changedTouches[0];
       const diffX = touch.clientX - touchStartX;
       const diffY = touch.clientY - touchStartY;
@@ -3021,8 +3211,12 @@ function trackAppEvent(eventName, params = {}) {}
             x: s.x,
             y: s.y,
             width: s.width,
-            rotation: s.rotation,
-            month: s.month
+            rotation: s.rotation || 0,
+            month: s.month,
+            initialX: s.initialX !== undefined ? s.initialX : s.x,
+            initialY: s.initialY !== undefined ? s.initialY : s.y,
+            initialWidth: s.initialWidth !== undefined ? s.initialWidth : s.width,
+            initialRotation: s.initialRotation !== undefined ? s.initialRotation : (s.rotation || 0)
           };
         }));
 
@@ -3045,9 +3239,10 @@ function trackAppEvent(eventName, params = {}) {}
         await new Promise((resolve, reject) => {
           const tx = db.transaction(this.STORE_NAME, 'readwrite');
           const store = tx.objectStore(this.STORE_NAME);
-          const putReq = store.put(projectData, 'current_state');
-          putReq.onsuccess = () => resolve();
-          putReq.onerror = () => reject(putReq.error);
+          store.put(projectData, 'current_state');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
         });
 
         // 狀態已寫入單一資料源 IndexedDB，不再寫入 LocalStorage，避免雙軌儲存與狀態同步冗餘
@@ -3125,7 +3320,11 @@ function trackAppEvent(eventName, params = {}) {}
               y: s.y,
               width: s.width,
               rotation: s.rotation || 0,
-              month: s.month
+              month: s.month,
+              initialX: s.initialX !== undefined ? s.initialX : s.x,
+              initialY: s.initialY !== undefined ? s.initialY : s.y,
+              initialWidth: s.initialWidth !== undefined ? s.initialWidth : s.width,
+              initialRotation: s.initialRotation !== undefined ? s.initialRotation : (s.rotation || 0)
             };
           });
         }
@@ -3150,6 +3349,37 @@ function trackAppEvent(eventName, params = {}) {}
   };
 
   let autoSaveTimer = null;
+  let isSavingProject = false;
+  let queuedSaveOptions = null;
+
+  async function flushSaveProject(isSilent = true) {
+    if (isSavingProject) {
+      queuedSaveOptions = {
+        isSilent: queuedSaveOptions ? (queuedSaveOptions.isSilent && isSilent) : isSilent
+      };
+      return true;
+    }
+    isSavingProject = true;
+    let ok = false;
+    try {
+      ok = await ProjectStorage.saveProject(isSilent);
+    } finally {
+      isSavingProject = false;
+      if (queuedSaveOptions) {
+        const next = queuedSaveOptions;
+        queuedSaveOptions = null;
+        flushSaveProject(next.isSilent);
+      }
+    }
+    return ok;
+  }
+
+  function saveProjectNow(isSilent = true) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+    return flushSaveProject(isSilent);
+  }
+
   function triggerAutoSave() {
     const dot = document.getElementById('saveStatusDot');
     const text = document.getElementById('saveStatusText');
@@ -3158,9 +3388,21 @@ function trackAppEvent(eventName, params = {}) {}
 
     clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(() => {
-      ProjectStorage.saveProject(true);
+      autoSaveTimer = null;
+      flushSaveProject(true);
     }, 600);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && autoSaveTimer !== null) {
+      saveProjectNow(true);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (autoSaveTimer !== null) {
+      saveProjectNow(true);
+    }
+  });
 
   // Reset Project Guard
   const resetModal = document.getElementById('resetModal');
@@ -3204,6 +3446,10 @@ function trackAppEvent(eventName, params = {}) {}
   if (confirmResetBtn) {
     confirmResetBtn.addEventListener('click', async () => {
       clearInterval(resetCountdownTimer);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      queuedSaveOptions = null;
+      clearStickerGesture();
       resetModal.classList.remove('open');
 
       state.months.forEach(m => releaseObjectUrl(m.photo));
@@ -3240,8 +3486,12 @@ function trackAppEvent(eventName, params = {}) {}
 
       try {
         const db = await ProjectStorage.openDb();
-        const tx = db.transaction(ProjectStorage.STORE_NAME, 'readwrite');
-        tx.objectStore(ProjectStorage.STORE_NAME).clear();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(ProjectStorage.STORE_NAME, 'readwrite');
+          tx.objectStore(ProjectStorage.STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
         localStorage.removeItem('JKR_HAS_AUTOSAVE');
         localStorage.removeItem('JKR_LAST_SAVE_TIME');
       } catch (e) {}
@@ -3476,8 +3726,14 @@ function trackAppEvent(eventName, params = {}) {}
     }
 
     if (state.selectedStickerId !== null) {
-      const s = state.stickers.find(st => st.id === state.selectedStickerId);
+      const s = findStickerById(state.selectedStickerId);
       if (!s) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        deselectStickerInPlace();
+        return;
+      }
 
       const container = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
 
@@ -3493,17 +3749,8 @@ function trackAppEvent(eventName, params = {}) {}
         if (e.key === 'ArrowRight') s.x = Math.max(0, Math.min(100, Math.round((s.x + stepPercent) * 10) / 10));
 
         // 即時反應至 DOM
-        if (container) {
-          container.style.left = s.x + '%';
-          container.style.top = s.y + '%';
-        }
-
-        // 即時連動左側調整 Slider
-        DOM.stickerXSlider.value = s.x;
-        DOM.stickerXValue.textContent = Math.round(s.x) + '%';
-        DOM.stickerYSlider.value = s.y;
-        DOM.stickerYValue.textContent = Math.round(s.y) + '%';
-
+        applyStickerDomTransform(container, s);
+        syncStickerUi(false);
         triggerAutoSave();
         return;
       }
@@ -3511,14 +3758,7 @@ function trackAppEvent(eventName, params = {}) {}
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         e.stopPropagation();
-        const idx = state.stickers.findIndex(st => st.id === s.id);
-        if (idx !== -1) {
-          state.stickers.splice(idx, 1);
-          state.selectedStickerId = null;
-          renderApp();
-          showToast('🗑️ 已透過鍵盤刪除貼圖！');
-          triggerAutoSave();
-        }
+        deleteStickerById(s.id, '🗑️ 已透過鍵盤刪除貼圖！');
         return;
       }
     }

@@ -622,6 +622,18 @@
           <!-- Calendar Sheets rendered dynamically -->
         </div>
       </div>
+
+      <!-- Floating Quick Action Bar for Selected Sticker (Mobile & Desktop) -->
+      <div class="sticker-quick-bar" id="stickerQuickBar" role="toolbar" aria-label="貼圖快捷工具列">
+        <span class="sticker-quick-readout" id="stickerQuickReadout">80px · 0°</span>
+        <div class="sticker-quick-divider"></div>
+        <button type="button" class="sticker-quick-btn" id="quickStickerFrontBtn" title="移至最上層">⇧ 上層</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerBackBtn" title="移至最下層">⇩ 下層</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerDuplicateBtn" title="複製貼圖">複製</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerResetBtn" title="回復初始位置與大小">回復</button>
+        <button type="button" class="sticker-quick-btn sticker-quick-btn-danger" id="quickStickerDeleteBtn" title="刪除貼圖">刪除</button>
+        <button type="button" class="sticker-quick-btn sticker-quick-btn-done" id="quickStickerDoneBtn" title="完成貼圖編輯">完成</button>
+      </div>
     </main>
   </div>
 

@@ -1283,11 +1283,26 @@ textarea.form-control {
 }
 
 /* Sticker Styles */
+.cal-sheet.has-selected-sticker {
+  touch-action: none;
+}
 .sticker-container {
   position: absolute;
   transform: translate(-50%, -50%);
   transition: outline 0.1s ease;
   touch-action: none; /* 關鍵：阻止手機預設手勢（如頁面滾動），確保觸控能直接被 JavaScript 移動捕獲 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: left, top, transform, width;
+}
+.sticker-container img {
+  width: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 .sticker-container.selected-sticker {
   outline: 2px solid #2563eb;
@@ -1299,6 +1314,187 @@ textarea.form-control {
   inset: -4px;
   border: 1.5px dashed rgba(37, 99, 235, 0.6);
   pointer-events: none;
+}
+
+/* Zoom-compensated, touch-friendly sticker handles */
+.sticker-delete-handle,
+.sticker-resize-handle,
+.sticker-rotate-handle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 2px solid white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  box-shadow: var(--shadow-md);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --handle-scale: clamp(0.85, calc(1 / var(--stage-zoom, 1)), 1.8);
+}
+/* Enlarged invisible 44px+ touch hit area on mobile */
+.sticker-delete-handle::before,
+.sticker-resize-handle::before,
+.sticker-rotate-handle::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+.sticker-delete-handle {
+  left: -14px;
+  top: -14px;
+  background: #ef4444;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 120;
+  transform: scale(var(--handle-scale));
+}
+.sticker-resize-handle {
+  right: -14px;
+  bottom: -14px;
+  background: #2563eb;
+  font-size: 12px;
+  line-height: 1;
+  cursor: nwse-resize;
+  z-index: 115;
+  transform: scale(var(--handle-scale));
+}
+.sticker-rotate-handle {
+  left: 50%;
+  top: -36px;
+  background: #e76f51;
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  z-index: 115;
+  transform: translateX(-50%) scale(var(--handle-scale));
+}
+.sticker-rotate-handle:active {
+  cursor: grabbing;
+}
+.sticker-rotate-stem {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 1.5px;
+  height: 10px;
+  background: #e76f51;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Magnetic Center Alignment Snap Guides */
+.sticker-snap-guide-v,
+.sticker-snap-guide-h {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 95;
+}
+.sticker-snap-guide-v {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(37, 99, 235, 0.8);
+  box-shadow: 0 0 4px rgba(37, 99, 235, 0.45);
+  transform: translateX(-50%);
+}
+.sticker-snap-guide-h {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: rgba(37, 99, 235, 0.8);
+  box-shadow: 0 0 4px rgba(37, 99, 235, 0.45);
+  transform: translateY(-50%);
+}
+.sticker-snap-guide-v.visible,
+.sticker-snap-guide-h.visible {
+  opacity: 1;
+}
+
+/* Floating Sticker Quick-Action Toolbar */
+.sticker-quick-bar {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: white;
+  border-radius: 999px;
+  box-shadow: var(--shadow-lg);
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: calc(100% - 24px);
+}
+.sticker-quick-bar.visible {
+  display: flex;
+}
+.sticker-quick-readout {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+.sticker-quick-readout.is-snapped {
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.35);
+}
+.sticker-quick-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.sticker-quick-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.sticker-quick-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.sticker-quick-btn:active {
+  transform: scale(0.96);
+}
+.sticker-quick-btn-danger {
+  background: rgba(239, 68, 68, 0.85);
+}
+.sticker-quick-btn-danger:hover {
+  background: #dc2626;
+}
+.sticker-quick-btn-done {
+  background: var(--primary);
+}
+.sticker-quick-btn-done:hover {
+  background: var(--primary-hover);
 }
 
 /* Bleed Margin & Binder Ring Safe Area Indicators */
@@ -1522,7 +1718,8 @@ textarea.form-control {
   .preview-toolbar,
   .modal-backdrop,
   .app-workspace,
-  .toast-message {
+  .toast-message,
+  .sticker-quick-bar {
     display: none !important;
   }
   #purePrintHost {
@@ -1571,6 +1768,25 @@ textarea.form-control {
   }
   .preview-viewport {
     padding: 12px !important;
+  }
+  .sticker-quick-bar {
+    position: sticky;
+    bottom: 8px;
+    left: auto;
+    transform: none;
+    margin: 0 auto 10px;
+    border-radius: var(--radius-lg);
+    padding: 8px 10px;
+    gap: 5px;
+    max-width: calc(100% - 16px);
+  }
+  .sticker-quick-divider {
+    display: none;
+  }
+  .sticker-quick-btn {
+    padding: 7px 11px;
+    min-height: 36px;
+    font-size: 12px;
   }
   .sidebar-tabs {
     order: 3 !important;
