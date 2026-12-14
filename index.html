@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027_JKR_Calendar</title>
+  <!-- Custom Favicon (Butterfly Icon) -->
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLWuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43N">
+  <!-- 引入外部 CDN 依賴庫 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+  <!-- 引入剛建立的樣式檔 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+  <div id="app" class="flex flex-col h-screen">
+    <!-- 頂部導航控制列 -->
+    <header class="glass-panel px-6 py-4 flex items-center justify-between border-b border-slate-800 z-50">
+      <div class="flex items-center space-x-3">
+        <span class="text-2xl">🗓️</span>
+        <h1 class="text-xl font-bold tracking-wide bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">JKR 2027 精緻相片月曆產生器</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button id="btnExportPDF" class="px-5 py-2 bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white rounded-lg shadow-lg font-medium transition duration-200">
+          📥 導出 300DPI 印刷級 PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- 主編輯區域 -->
+    <main class="flex-1 flex overflow-hidden">
+      <!-- 左側：設定控制面板 -->
+      <aside class="w-80 glass-panel border-r border-slate-800 p-6 overflow-y-auto space-y-6">
+        <!-- 照片上傳 & 出血輔助線切換 -->
+        <div>
+          <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">版面與輔助線</h2>
+          <div class="space-y-3">
+            <label class="flex items-center space-x-3 cursor-pointer">
+              <input type="checkbox" id="chkShowBleed" class="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-700 bg-slate-800" checked>
+              <span class="text-sm font-medium">顯示 15px 出血裁切線 (紅線)</span>
+            </label>
+            <label class="flex items-center space-x-3 cursor-pointer">
+              <input type="checkbox" id="chkShowBinding" class="form-checkbox h-4 w-4 text-blue-500 rounded border-slate-700 bg-slate-800" checked>
+              <span class="text-sm font-medium">顯示頂部 40px 線圈安全區</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中間：月曆預覽區 -->
+      <section class="flex-1 bg-slate-950 p-8 flex items-center justify-center overflow-auto relative">
+        <div id="calendarPaper" class="relative bg-white text-slate-900 shadow-2xl rounded-sm transition-all duration-300" style="width: 2100px; height: 1400px; transform: scale(0.35); transform-origin: center center;">
+          <!-- 紅色出血輔助線 -->
+          <div class="bleed-guide-line bleed-left"></div>
+          <div class="bleed-guide-line bleed-right"></div>
+          <div class="bleed-guide-line bleed-top"></div>
+          <div class="bleed-guide-line bleed-bottom"></div>
+          <!-- 頂部線圈安全區 -->
+          <div class="absolute top-0 left-0 right-0 h-[40px] binding-safe-zone z-20"></div>
+
+          <!-- 月曆實際內容（1月份～12月份） -->
+          <div class="w-full h-full p-12 flex flex-col justify-between relative">
+            <div id="photoArea" class="w-full h-[750px] bg-slate-100 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative">
+              <!-- 照片背景 & 貼圖 -->
+            </div>
+            <div id="calendarGrid" class="h-[500px] w-full grid grid-cols-7 gap-4">
+              <!-- 月曆日期與紀念日網格 -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 引入核心 JavaScript 邏輯檔 -->
+  <script src="script.js"></script>
+</body>
+</html>
