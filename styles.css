@@ -1303,7 +1303,7 @@ textarea.form-control {
   grid-template-columns: repeat(12, 1fr);
   gap: 5px;
   height: 90px;
-  margin: 12px 0 9px;
+  margin: 10px 0 6px;
   padding: 6px;
   border-radius: var(--radius-md);
   background: var(--theme-secondary);
@@ -1314,7 +1314,7 @@ textarea.form-control {
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, 1fr);
   height: 126px;
-  margin: 10px 0 7px;
+  margin: 8px 0 5px;
   gap: 5px;
   padding: 6px;
 }
@@ -1322,7 +1322,7 @@ textarea.form-control {
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(2, 1fr);
   height: 120px;
-  margin: 8px 0 5px;
+  margin: 7px 0 4px;
   gap: 4px;
   padding: 5px;
 }
@@ -1390,20 +1390,20 @@ textarea.form-control {
 
 .cover-footer {
   border-top: 1px solid var(--theme-border);
-  padding: 10px 0;
+  padding: 6px 0;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
-  font-size: 10.5px;
-  line-height: 1.25;
+  font-size: 10px;
+  line-height: 1.2;
   color: var(--theme-text);
   opacity: 0.7;
   flex-shrink: 0;
 }
 .size-portrait .cover-footer,
 .size-postcard .cover-footer {
-  padding: 8px 0;
+  padding: 5.5px 0;
 }
 
 /* LAYOUT TEMPLATES CSS RULES */

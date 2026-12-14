@@ -1100,13 +1100,16 @@
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, widthPx, heightPx);
 
-      const margin = mm2px(spec.orientation === 'landscape' ? 6 : 5);
+      const isLandscapeCover = spec.orientation === 'landscape';
+      const margin = mm2px(isLandscapeCover ? 6 : 5);
       const heroW = widthPx - margin * 2;
-      const filmGap = mm2px(hideEditableCoverText ? 4 : 3.5);
+      const filmGap = mm2px(hideEditableCoverText ? 4 : (isLandscapeCover ? 2.8 : 2.5));
       const filmH = heightPx * (hideEditableCoverText ? 0.23 : 0.22);
+      const footerGapPx = mm2px(1.8);
+      const footerBandPx = mm2px(isLandscapeCover ? 5.6 : 6.0);
       const heroH = hideEditableCoverText
         ? (heightPx - margin * 2 - filmGap - filmH)
-        : (heightPx * 0.64);
+        : (heightPx - margin - filmGap - filmH - footerGapPx - footerBandPx);
       const heroX = margin;
       const heroY = margin;
 
@@ -1192,7 +1195,6 @@
       drawRoundRect(ctx, heroX, filmY, filmW, filmH, mm2px(2.5));
       ctx.fill();
 
-      const isLandscapeCover = spec.orientation === 'landscape';
       const cols = isLandscapeCover ? TOTAL_MONTH_PAGES : 6;
       const rows = isLandscapeCover ? 1 : 2;
       const stripPad = mm2px(isLandscapeCover ? 1.4 : 1.5);
@@ -1225,9 +1227,9 @@
         ctx.textAlign = 'left';
       }
 
-      // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled; 頁尾佔據高度降低約 10%)
+      // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled; 分隔線下移並擴大上方主圖空間)
       if (!hideEditableCoverText) {
-        const footerY = filmY + filmH + mm2px(2.6);
+        const footerY = filmY + filmH + footerGapPx;
         ctx.strokeStyle = theme.border;
         ctx.lineWidth = mm2px(0.3);
         ctx.beginPath();
@@ -1235,7 +1237,7 @@
         ctx.lineTo(heroX + heroW, footerY);
         ctx.stroke();
 
-        ctx.font = `500 ${mm2px(2.45)}px ${fontStack}`;
+        ctx.font = `500 ${mm2px(2.3)}px ${fontStack}`;
         ctx.fillStyle = theme.text;
         ctx.globalAlpha = 0.7;
         ctx.textAlign = 'center';
@@ -3022,18 +3024,18 @@
   }
 
   function computeFallbackFocus(imgW, imgH) {
-    // #F3: 直圖未偵測到人臉時改採 22%（比原 15% 更不易切到頭頂或撞上方 15mm 裝訂孔）
+    // 直圖未偵測到人臉時設較低 objectPositionY（12%）保留上方頭頂留白，讓主體往下移離頂邊
     const isVertical = imgH > imgW;
     return {
       objectPositionX: 50,
-      objectPositionY: isVertical ? 22 : 50,
+      objectPositionY: isVertical ? 12 : 50,
       photoZoom: 100,
       detectedFaces: 0,
       engine: 'fallback'
     };
   }
 
-  function computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine = 'ai') {
+  function computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine = 'ai', targetContext = null) {
     if (!Array.isArray(rawFaces) || rawFaces.length === 0 || !detectW || !detectH) {
       return computeFallbackFocus(imgW, imgH);
     }
@@ -3076,13 +3078,41 @@
     const groupW = maxX - minX;
     const groupH = maxY - minY;
 
-    const anchorX = minX + groupW * 0.5;
-    // #F3: 垂直對焦偏眼部上方（單人 0.36、多人 0.40），預留頭髮與頭頂留白不切額頭
-    const verticalWeight = primaryFaces.length === 1 ? 0.36 : 0.40;
-    const anchorY = minY + groupH * verticalWeight;
+    const fx = (minX + groupW * 0.5) / detectW;
+    const fy = (minY + groupH * 0.5) / detectH;
 
-    const pctX = Math.max(5, Math.min(95, Math.round((anchorX / detectW) * 100)));
-    const pctY = Math.max(5, Math.min(88, Math.round((anchorY / detectH) * 100)));
+    // 依實際照片畫框比例反解 CSS background-position 公式：
+    //   visibleFramePos = (f - p * (1 - r)) / r  =>  p = (f - targetFrame * r) / (1 - r)
+    // 將人臉中心精準下移至畫框中央偏下（targetFrameY = 0.54~0.58），徹底遠離頂邊與 15mm 線圈打孔區
+    const size = (targetContext && targetContext.size) || state.size || 'portrait';
+    const layout = (targetContext && targetContext.layout) || state.layout || 'classic';
+    const spec = PRINT_SPECS[size] || PRINT_SPECS.portrait;
+    const slot = getMonthPhotoSlotMm(spec, size, layout);
+    const dstRatio = (slot && slot.wMm && slot.hMm) ? (slot.wMm / slot.hMm) : (110 / 75);
+    const imgRatio = (imgW && imgH) ? (imgW / imgH) : (detectW / detectH);
+
+    let pctX = 50;
+    if (imgRatio > dstRatio * 1.01) {
+      const rx = dstRatio / imgRatio;
+      const px = (fx - 0.50 * rx) / (1 - rx);
+      pctX = Math.max(0, Math.min(100, Math.round(px * 100)));
+    } else {
+      pctX = Math.max(0, Math.min(100, Math.round(fx * 100)));
+    }
+
+    const isBoundTopEdge = (size !== 'postcard') && (layout !== 'polaroid');
+    const targetFrameY = (size === 'landscape' && layout === 'classic')
+      ? 0.58
+      : (isBoundTopEdge ? 0.54 : 0.50);
+
+    let pctY = 50;
+    if (imgRatio < dstRatio * 0.99) {
+      const ry = imgRatio / dstRatio;
+      const py = (fy - targetFrameY * ry) / (1 - ry);
+      pctY = Math.max(0, Math.min(100, Math.round(py * 100)));
+    } else {
+      pctY = Math.max(0, Math.min(100, Math.round((fy - 0.08) * 100)));
+    }
 
     return {
       objectPositionX: pctX,
@@ -3093,7 +3123,7 @@
     };
   }
 
-  function detectPhotoFocusAsync(dataUrl) {
+  function detectPhotoFocusAsync(dataUrl, targetContext = null) {
     return new Promise((resolve) => {
       if (!dataUrl) {
         resolve({ objectPositionX: 50, objectPositionY: 50, photoZoom: 100, detectedFaces: 0, engine: 'fallback' });
@@ -3135,7 +3165,7 @@
             engine = 'tracking';
           }
 
-          resolve(computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine));
+          resolve(computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine, targetContext));
         } catch (_) {
           resolve(computeFallbackFocus(imgW, imgH));
         } finally {
@@ -3150,7 +3180,7 @@
 
   // #F4: 單張／拖曳上傳統一共用 detectPhotoFocusAsync，消除重複實作並補齊 onerror／initialPosition／isSilent 防護
   function autoDetectFace(base64OrUrl, monthIndex, isSilent = false, callback = null) {
-    detectPhotoFocusAsync(base64OrUrl)
+    detectPhotoFocusAsync(base64OrUrl, { size: state.size, layout: state.layout })
       .then((focus) => {
         const targetMonth = state.months[monthIndex];
         if (targetMonth) {
@@ -3561,7 +3591,7 @@
             progressText.textContent = `正在處理第 ${i + 1} / ${TOTAL_MONTH_PAGES} 張照片與人臉智慧對焦...`;
           }
           const resizedBase64 = await resizeImageAsync(selectedFiles[i], maxDim);
-          const focus = await detectPhotoFocusAsync(resizedBase64);
+          const focus = await detectPhotoFocusAsync(resizedBase64, { size: 'portrait', layout: 'classic' });
           quickMonths.push({
             month: i + 1,
             photo: resizedBase64,
