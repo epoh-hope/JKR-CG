@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261214g">
+  <link rel="stylesheet" href="styles.css?v=20261214i">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -50,31 +50,38 @@
       <div class="brand-icon">27</div>
       <div class="brand-titles">
         <h1>
-          <span class="label-full">JKR 月曆產生器</span>
-          <span class="label-short">JKR 月曆</span>
+          <span class="label-full" data-i18n="brand_full">JKR 月曆產生器</span>
+          <span class="label-short" data-i18n="brand_short">JKR 月曆</span>
         </h1>
       </div>
       <!-- Quiet Auto-Save Status Indicator (Google Docs / Figma Pattern) -->
-      <div id="saveStatusIndicator" class="save-status-quiet" title="所有照片與設定僅儲存在您的本機瀏覽器中（絕不上傳）。若使用公用電腦，完成後請點左側最下方「重新開始」清除資料。">
+      <div id="saveStatusIndicator" class="save-status-quiet" data-i18n-title="save_status_title" title="所有照片與設定僅儲存在您的本機瀏覽器中（絕不上傳）。若使用公用電腦，完成後請點左側最下方「重新開始」清除資料。">
         <span id="saveStatusDot" class="save-status-dot"></span>
-        <span id="saveStatusText" class="save-status-text">已自動存檔</span>
+        <span id="saveStatusText" class="save-status-text" data-i18n="save_status_saved">已自動存檔</span>
       </div>
     </div>
 
     <div class="header-actions">
+      <!-- Language Toggle Pill (ZH / EN) -->
+      <button type="button" class="btn btn-outline header-btn lang-toggle-btn" id="langToggleBtn" title="Switch to English" aria-label="Switch language">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        <span id="langToggleLabel">EN</span>
+      </button>
+
       <!-- Secondary Export Button (Custom Edited Calendar) -->
-      <button type="button" class="btn btn-tonal header-btn" id="exportPdfBtn" title="匯出目前編輯完成的客製化月曆 PDF">
+      <button type="button" class="btn btn-tonal header-btn" id="exportPdfBtn" data-i18n-title="btn_export_pdf_title" title="匯出目前編輯完成的客製化月曆 PDF">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span>下載 PDF</span>
+        <span class="label-full" data-i18n="btn_export_pdf">下載 PDF</span>
+        <span class="label-short" data-i18n="btn_export_pdf_short">下載 PDF</span>
       </button>
 
       <div class="header-divider" aria-hidden="true"></div>
 
       <!-- Hero Super Button: 1-Click Quick Calendar PDF -->
-      <button type="button" class="btn btn-super header-btn" id="quickPdfBtn" title="選取 12 張照片，套用預設規格不修改，直接快速產生月曆 PDF（不含封面文字與每月語錄）">
+      <button type="button" class="btn btn-super header-btn" id="quickPdfBtn" data-i18n-title="btn_quick_pdf_title" title="選取 12 張照片，套用預設規格不修改，直接快速產生月曆 PDF（不含封面文字與每月語錄）">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span class="label-full">快速生成月曆</span>
-        <span class="label-short">快速生成</span>
+        <span class="label-full" data-i18n="btn_quick_pdf_full">快速生成月曆</span>
+        <span class="label-short" data-i18n="btn_quick_pdf_short">快速生成</span>
       </button>
       <input type="file" id="quickPdfUploadInput" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
     </div>
@@ -88,16 +95,16 @@
         <div class="form-group" style="margin-bottom: 10px;">
           <div class="month-selector-header">
             <label class="form-label" for="monthPillsSelect" style="margin-bottom: 0;">
-              <span>選擇編輯月份</span>
+              <span data-i18n="label_select_month">選擇編輯月份</span>
             </label>
-            <button type="button" class="btn btn-outline btn-sm batch-upload-inline-btn" id="batchUploadBtn" title="批次上傳圖片自動依序填入 1~12 月">
+            <button type="button" class="btn btn-outline btn-sm batch-upload-inline-btn" id="batchUploadBtn" data-i18n-title="btn_batch_upload_title" title="批次上傳圖片自動依序填入 1~12 月">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>批次上傳圖片</span>
+              <span data-i18n="btn_batch_upload">批次上傳圖片</span>
             </button>
             <input type="file" id="batchUploadInput" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
           </div>
           <div class="month-pills-grid" id="monthPillsSelect">
-            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (全年合集)</button>
+            <button class="month-pill cover-pill active" data-month-target="cover" data-i18n="pill_cover">★ 封面 (全年合集)</button>
             <button class="month-pill" data-month-target="1">1 月</button>
             <button class="month-pill" data-month-target="2">2 月</button>
             <button class="month-pill" data-month-target="3">3 月</button>
@@ -117,11 +124,11 @@
       <div class="sidebar-tabs">
         <button class="sidebar-tab active" data-tab="tab-monthly">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          圖文設定
+          <span data-i18n="tab_monthly">圖文設定</span>
         </button>
         <button class="sidebar-tab" data-tab="tab-style">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-          版型色彩
+          <span data-i18n="tab_style">版型色彩</span>
         </button>
       </div>
 
@@ -132,12 +139,12 @@
             <div class="form-group">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
                 <span class="form-label" style="margin-bottom: 0;">
-                  月份主圖片設定 
+                  <span data-i18n="label_month_photo">月份主圖片設定</span>
                   <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary); font-size: 11px; margin-left: 6px;">直式 (110×150mm)</span>
                 </span>
                 <div style="display: flex; gap: 4px;">
-                  <label for="singlePhotoInput" class="btn btn-sm btn-primary" style="cursor: pointer; padding: 5px 10px; font-size: 12px; margin: 0;">更換圖片</label>
-                  <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">回復</button>
+                  <label for="singlePhotoInput" class="btn btn-sm btn-primary" data-i18n="btn_change_photo" style="cursor: pointer; padding: 5px 10px; font-size: 12px; margin: 0;">更換圖片</label>
+                  <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn" data-i18n="btn_reset_short">回復</button>
                 </div>
               </div>
               <input type="file" id="singlePhotoInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
@@ -146,12 +153,12 @@
             <!-- Photo Position Tuning -->
             <div class="form-group" style="margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <label class="form-label" style="font-size: 12px; margin-bottom: 6px; font-weight: 600;">
-                <span>調整主圖片顯示位置</span>
+                <span data-i18n="label_photo_pos">調整主圖片顯示位置</span>
               </label>
               
               <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="vOffsetSlider">上下垂直位移</label>
+                  <label for="vOffsetSlider" data-i18n="label_v_offset">上下垂直位移</label>
                   <span id="vOffsetValue">50%</span>
                 </div>
                 <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
@@ -159,7 +166,7 @@
 
               <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="hOffsetSlider">左右水平位移</label>
+                  <label for="hOffsetSlider" data-i18n="label_h_offset">左右水平位移</label>
                   <span id="hOffsetValue">50%</span>
                 </div>
                 <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
@@ -167,7 +174,7 @@
 
               <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="photoZoomSlider">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
+                  <label for="photoZoomSlider" data-i18n="label_photo_zoom">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
                   <span id="photoZoomValue">100%</span>
                 </div>
                 <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
@@ -177,16 +184,16 @@
             <!-- Monthly Personal Quote -->
             <div class="form-group">
               <label class="form-label" id="quoteSectionHeader" for="monthlyQuoteInput">
-                <span>自訂每月對話</span>
-                <span class="form-hint">自由編修</span>
+                <span data-i18n="label_monthly_quote">自訂每月對話</span>
+                <span class="form-hint" data-i18n="hint_free_edit">自由編修</span>
               </label>
               <textarea class="form-control" id="monthlyQuoteInput" rows="3" placeholder="I love my job..."></textarea>
               <div style="margin-top: 8px;">
-                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;" for="quoteInspirationSelect">靈感推薦：</label>
+                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;" for="quoteInspirationSelect" data-i18n="label_quote_inspiration">靈感推薦：</label>
                 <select class="form-control" id="quoteInspirationSelect" style="font-size: 12px; padding: 6px 10px; height: auto;">
-                  <option value="" disabled selected>— 選擇語錄 —</option>
+                  <option value="" disabled selected data-i18n="opt_choose_quote">— 選擇語錄 —</option>
                   
-                  <optgroup label="🐘 泰語原版 (Thai Quotes)">
+                  <optgroup data-i18n-label="optgroup_thai" label="🐘 泰語原版 (Thai Quotes)">
                     <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย">อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย (Ling)</option>
                     <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
                     <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
@@ -203,7 +210,7 @@
                     <option value="มีสิทธิ์แล้วค่ะ">มีสิทธิ์แล้วค่ะ (Ling)</option>
                   </optgroup>
 
-                  <optgroup label="🧋 正體中文 (Traditional Chinese)">
+                  <optgroup data-i18n-label="optgroup_zh" label="🧋 正體中文 (Traditional Chinese)">
                     <option value="不要執著於過去，未來還有許多美好的事物。">不要執著於過去，未來還有許多美好的事物。 (Ling)</option>
                     <option value="在未來，還有很多美好的事物正等待著。">在未來，還有很多美好的事物正等待著。 (Ling)</option>
                     <option value="不要害怕，繼續往前走吧。">不要害怕，繼續往前走吧。 (Ling)</option>
@@ -220,7 +227,7 @@
                     <option value="現在有權利啦！">現在有權利啦！ (Ling)</option>
                   </optgroup>
 
-                  <optgroup label="🅰️ 英文 (English)">
+                  <optgroup data-i18n-label="optgroup_en" label="🅰️ 英文 (English)">
                     <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great things ahead. (Ling)</option>
                     <option value="Many good things are waiting in the future.">Many good things are waiting in the future. (Ling)</option>
                     <option value="Don't be afraid, just keep moving forward.">Don't be afraid, just keep moving forward. (Ling)</option>
@@ -239,8 +246,8 @@
                 </select>
               </div>
               <div style="display: flex; gap: 6px; margin-top: 10px;">
-                <button class="btn btn-sm btn-outline" id="applyInspirationalQuoteBtn">隨機更換</button>
-                <button class="btn btn-sm btn-outline" id="clearQuoteBtn">清空文字</button>
+                <button class="btn btn-sm btn-outline" id="applyInspirationalQuoteBtn" data-i18n="btn_random_quote">隨機更換</button>
+                <button class="btn btn-sm btn-outline" id="clearQuoteBtn" data-i18n="btn_clear_quote">清空文字</button>
               </div>
             </div>
           </div>
@@ -248,20 +255,60 @@
           <!-- Cover Setting Fields -->
           <div id="coverEditFields" style="display: block;">
             <div class="form-group">
+              <label class="form-label">
+                <span data-i18n="label_cover_style">封面版型風格</span>
+              </label>
+              <div style="display: flex; flex-direction: column; gap: 6px;" id="coverStyleSelector">
+                <div class="font-card layout-option-card cover-style-card active" data-cover-style="collage">
+                  <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                    <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
+                    <rect x="3" y="3" width="24" height="20" rx="1.6" fill="currentColor" fill-opacity="0.22"/>
+                    <circle cx="9.5" cy="9" r="2" fill="currentColor" fill-opacity="0.45"/>
+                    <path d="M4.2 21.5L11.5 14.5L17 18.8L21 15.8L25.8 21.5H4.2Z" fill="currentColor" fill-opacity="0.35"/>
+                    <rect x="3" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                    <rect x="11.4" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                    <rect x="19.8" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                    <rect x="3" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                    <rect x="11.4" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                    <rect x="19.8" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  </svg>
+                  <div class="layout-card-info">
+                    <div class="font-card-title" data-i18n="cover_style_collage_title">經典合集 (12 月縮圖)</div>
+                    <div class="font-card-sample" style="font-size: 11px;" data-i18n="cover_style_collage_desc">主視覺大圖搭配下方 12 個月膠捲縮圖</div>
+                  </div>
+                </div>
+                <div class="font-card layout-option-card cover-style-card" data-cover-style="editorial">
+                  <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                    <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="currentColor" fill-opacity="0.20"/>
+                    <line x1="4" y1="7.5" x2="26" y2="7.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.9"/>
+                    <circle cx="11" cy="14" r="2.2" fill="currentColor" fill-opacity="0.42"/>
+                    <path d="M2 27L11 18L17.5 23.5L22.5 19.5L28 25.5V36H2V27Z" fill="currentColor" fill-opacity="0.30"/>
+                    <rect x="4" y="24.5" width="13.5" height="4.2" rx="1" fill="white" fill-opacity="0.92"/>
+                    <rect x="4" y="30" width="10" height="1.6" rx="0.8" fill="white" fill-opacity="0.78"/>
+                    <line x1="4" y1="33.8" x2="26" y2="33.8" stroke="white" stroke-opacity="0.45" stroke-width="0.7"/>
+                  </svg>
+                  <div class="layout-card-info">
+                    <div class="font-card-title" data-i18n="cover_style_editorial_title">風格 A：雜誌畫報風 (Editorial)</div>
+                    <div class="font-card-sample" style="font-size: 11px;" data-i18n="cover_style_editorial_desc">全幅滿版大片，刊頭與單一大字 2027 排版</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
               <label class="form-label" for="coverTitleInput">
-                <span>封面主標題</span>
+                <span data-i18n="label_cover_title">封面主標題</span>
               </label>
               <input type="text" class="form-control" id="coverTitleInput" value="2027 MEMORIES">
             </div>
             <div class="form-group">
               <label class="form-label" for="coverSubtitleInput">
-                <span>封面副標題</span>
+                <span data-i18n="label_cover_subtitle">封面副標題</span>
               </label>
               <input type="text" class="form-control" id="coverSubtitleInput" value="Jao Kwam Rak">
             </div>
             <div class="form-group">
               <label class="form-label" for="coverHeroMonthSelect">
-                <span>選擇封面主視覺展示月份</span>
+                <span data-i18n="label_cover_hero_month">選擇封面主視覺展示月份</span>
               </label>
               <select class="form-control" id="coverHeroMonthSelect">
                 <option value="0">一月 (January)</option>
@@ -280,7 +327,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="coverFooterInput">
-                <span>封面頁尾簽名標誌</span>
+                <span data-i18n="label_cover_footer">封面頁尾簽名標誌</span>
               </label>
               <input type="text" class="form-control" id="coverFooterInput" value="DESIGNED WITH HEART · 2027 CALENDAR COLLECTION">
             </div>
@@ -289,18 +336,25 @@
           <!-- Custom Memorial Days Manager -->
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="newMemorialMonth">
-              <span>自訂紀念日</span>
+              <span data-i18n="label_custom_memorials">自訂紀念日</span>
             </label>
 
-            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 8px;">
               <input type="checkbox" id="jkrMemorialsCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
-              <label for="jkrMemorialsCheckbox" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
+              <label for="jkrMemorialsCheckbox" data-i18n="label_jkr_memorials" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
                 顯示 JKR 專屬紀念日（7 號 、生日、官方紀念日）
+              </label>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
+              <input type="checkbox" id="taiwanHolidaysCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
+              <label for="taiwanHolidaysCheckbox" data-i18n="label_tw_holidays" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
+                顯示 2027 台灣國定假日與節慶
               </label>
             </div>
             
             <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <select class="form-control" id="newMemorialMonth" style="flex: 1;" aria-label="選擇紀念月份">
+              <select class="form-control" id="newMemorialMonth" style="flex: 1;" data-i18n-aria="aria_memorial_month" aria-label="選擇紀念月份">
                 <option value="1">1月</option>
                 <option value="2">2月</option>
                 <option value="3">3月</option>
@@ -314,64 +368,64 @@
                 <option value="11">11月</option>
                 <option value="12">12月</option>
               </select>
-              <select class="form-control" id="newMemorialDay" style="flex: 1;" aria-label="選擇紀念日期"></select>
+              <select class="form-control" id="newMemorialDay" style="flex: 1;" data-i18n-aria="aria_memorial_day" aria-label="選擇紀念日期"></select>
             </div>
 
             <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <input type="text" class="form-control" id="newMemorialLabel" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="6" aria-label="輸入紀念日名稱">
-              <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" aria-label="輸入紀念日Emoji">
+              <input type="text" class="form-control" id="newMemorialLabel" data-i18n-placeholder="placeholder_memorial_label" data-i18n-aria="aria_memorial_label" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="12" aria-label="輸入紀念日名稱">
+              <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" data-i18n-aria="aria_memorial_emoji" aria-label="輸入紀念日Emoji">
             </div>
 
             <div id="quickEmojiContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; background: #f8fafc; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);"></div>
 
-            <button class="btn btn-primary btn-sm" id="addMemorialBtn" style="width: 100%; margin-bottom: 12px;">
+            <button class="btn btn-primary btn-sm" id="addMemorialBtn" data-i18n="btn_add_memorial" style="width: 100%; margin-bottom: 12px;">
               ＋ 新增此紀念日
             </button>
 
             <!-- Custom Memorial List -->
             <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #f8fafc;">
-              <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">尚未新增自訂紀念日</div>
+              <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;" data-i18n="empty_memorials">尚未新增自訂紀念日</div>
             </div>
           </div>
 
           <!-- Section E: Custom Stickers -->
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="stickerInput">
-              <span>自訂貼圖</span>
-              <span class="form-hint">上傳手繪、Emoji 或裝飾圖</span>
+              <span data-i18n="label_custom_stickers">自訂貼圖</span>
+              <span class="form-hint" data-i18n="hint_custom_stickers">上傳手繪、Emoji 或裝飾圖</span>
             </label>
             
             <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px;">
               <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
               <div class="upload-box-icon">✨</div>
-              <div class="upload-box-title">點擊上傳貼圖圖片</div>
-              <div class="upload-box-hint">支援 PNG, JPG (多選上傳)</div>
+              <div class="upload-box-title" data-i18n="upload_sticker_title">點擊上傳貼圖圖片</div>
+              <div class="upload-box-hint" data-i18n="upload_sticker_hint">支援 PNG, JPG (多選上傳)</div>
             </div>
 
             <!-- Active Sticker Controls -->
             <div id="activeStickerControls" style="display: none; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
               <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
-                <span>調整貼圖</span>
+                <span data-i18n="label_adjust_sticker">調整貼圖</span>
                 <div style="display: flex; gap: 4px;">
-                  <button class="btn btn-sm btn-outline" id="resetStickerBtn" style="padding: 1px 6px; font-size: 10px;">回復</button>
-                  <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" style="padding: 1px 6px; font-size: 10px;">複製</button>
-                  <button class="btn btn-sm btn-outline" id="deleteStickerBtn" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
+                  <button class="btn btn-sm btn-outline" id="resetStickerBtn" data-i18n="btn_reset_short" style="padding: 1px 6px; font-size: 10px;">回復</button>
+                  <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" data-i18n="btn_duplicate" style="padding: 1px 6px; font-size: 10px;">複製</button>
+                  <button class="btn btn-sm btn-outline" id="deleteStickerBtn" data-i18n="btn_delete" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
                 </div>
               </div>
 
               <!-- Layer Order Controls -->
               <div style="margin-bottom: 8px; display: flex; gap: 6px;">
-                <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
+                <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" data-i18n="btn_bring_front" data-i18n-title="btn_bring_front_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
                   ⇧ 移至最上層
                 </button>
-                <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
+                <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" data-i18n="btn_send_back" data-i18n-title="btn_send_back_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
                   ⇩ 移至最下層
                 </button>
               </div>
 
               <div style="margin-bottom: 6px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerXSlider">水平位置 (X)</label>
+                  <label for="stickerXSlider" data-i18n="label_sticker_x">水平位置 (X)</label>
                   <span id="stickerXValue">50%</span>
                 </div>
                 <input type="range" id="stickerXSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
@@ -379,7 +433,7 @@
 
               <div style="margin-bottom: 6px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerYSlider">垂直位置 (Y)</label>
+                  <label for="stickerYSlider" data-i18n="label_sticker_y">垂直位置 (Y)</label>
                   <span id="stickerYValue">50%</span>
                 </div>
                 <input type="range" id="stickerYSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
@@ -387,7 +441,7 @@
 
               <div style="margin-bottom: 6px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerRotateSlider">旋轉角度</label>
+                  <label for="stickerRotateSlider" data-i18n="label_sticker_rotate">旋轉角度</label>
                   <span id="stickerRotateValue">0°</span>
                 </div>
                 <input type="range" id="stickerRotateSlider" min="-180" max="180" value="0" style="width: 100%; height: 4px; cursor: pointer;">
@@ -395,7 +449,7 @@
 
               <div>
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerSizeSlider">貼圖大小</label>
+                  <label for="stickerSizeSlider" data-i18n="label_sticker_size">貼圖大小</label>
                   <span id="stickerSizeValue">80px</span>
                 </div>
                 <input type="range" id="stickerSizeSlider" min="30" max="250" value="80" style="width: 100%; height: 4px; cursor: pointer;">
@@ -408,20 +462,20 @@
         <div class="tab-pane" id="tab-style">
           <div class="form-group">
             <label class="form-label">
-              <span>款式規格選擇</span>
+              <span data-i18n="label_size_spec">款式規格選擇</span>
             </label>
             <div class="segmented-grid" id="sizeSelector">
               <div class="segmented-card" data-size="landscape">
-                <div class="size-name">橫式</div>
-                <div class="size-desc">190 × 130 mm<br>經典桌曆 (長邊裝訂)</div>
+                <div class="size-name" data-i18n="size_landscape_name">橫式</div>
+                <div class="size-desc" data-i18n-html="size_landscape_desc_html">190 × 130 mm<br>經典桌曆 (長邊裝訂)</div>
               </div>
               <div class="segmented-card active" data-size="portrait">
-                <div class="size-name">直式</div>
-                <div class="size-desc">110 × 150 mm<br>直立大桌曆 (短邊裝訂)</div>
+                <div class="size-name" data-i18n="size_portrait_name">直式</div>
+                <div class="size-desc" data-i18n-html="size_portrait_desc_html">110 × 150 mm<br>直立大桌曆 (短邊裝訂)</div>
               </div>
               <div class="segmented-card" data-size="postcard">
-                <div class="size-name">明信片</div>
-                <div class="size-desc">100 × 148 mm<br>寫真明信片 (不裝訂)</div>
+                <div class="size-name" data-i18n="size_postcard_name">明信片</div>
+                <div class="size-desc" data-i18n-html="size_postcard_desc_html">100 × 148 mm<br>寫真明信片 (不裝訂)</div>
               </div>
             </div>
           </div>
@@ -429,7 +483,7 @@
           <!-- Desktop Calendar Templates -->
           <div class="form-group">
             <label class="form-label">
-              <span>版型範本</span>
+              <span data-i18n="label_layout_templates">版型範本</span>
             </label>
             <div style="display: flex; flex-direction: column; gap: 6px;" id="layoutSelector">
               <div class="font-card layout-option-card active" data-layout="classic">
@@ -445,8 +499,8 @@
                   <line x1="4" y1="33" x2="26" y2="33" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2 2"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title">版型 A：經典上圖下曆 (Classic)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">上方滿版寫真，下方清爽大日期網格</div>
+                  <div class="font-card-title" data-i18n="layout_a_title">版型 A：經典上圖下曆 (Classic)</div>
+                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_a_desc">上方滿版寫真，下方清爽大日期網格</div>
                 </div>
               </div>
               
@@ -465,8 +519,8 @@
                   <line x1="16" y1="33" x2="26.5" y2="33" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title">版型 B：左右雙拼記事 (Split)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">左置滿高寫真，右置日曆與記事欄</div>
+                  <div class="font-card-title" data-i18n="layout_b_title">版型 B：左右雙拼記事 (Split)</div>
+                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_b_desc">左置滿高寫真，右置日曆與記事欄</div>
                 </div>
               </div>
 
@@ -482,8 +536,8 @@
                   <line x1="6.5" y1="30.2" x2="23.5" y2="30.2" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.1" stroke-dasharray="1.8 1.6"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title">版型 C：全幅滿版圖片 (Glassmorphism)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">全幅圖片底座，懸浮圓角毛玻璃日曆卡</div>
+                  <div class="font-card-title" data-i18n="layout_c_title">版型 C：全幅滿版圖片 (Glassmorphism)</div>
+                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_c_desc">全幅圖片底座，懸浮圓角毛玻璃日曆卡</div>
                 </div>
               </div>
 
@@ -500,8 +554,8 @@
                   <line x1="5" y1="33" x2="25" y2="33" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.1" stroke-dasharray="2 1.8"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title">版型 D：拍立得留白畫框 (Polaroid)</div>
-                  <div class="font-card-sample" style="font-size: 11px;">微傾角拍立得相紙＋和紙膠帶，白下巴嵌月份印記</div>
+                  <div class="font-card-title" data-i18n="layout_d_title">版型 D：拍立得留白畫框 (Polaroid)</div>
+                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_d_desc">微傾角拍立得相紙＋和紙膠帶，白下巴嵌月份印記</div>
                 </div>
               </div>
             </div>
@@ -510,37 +564,37 @@
           <!-- Free Font Choice -->
           <div class="form-group">
             <label class="form-label">
-              <span>免費字型選擇</span>
+              <span data-i18n="label_free_fonts">免費字型選擇</span>
             </label>
             <div class="font-select-list" id="fontSelector">
               <div class="font-card active" data-font="'Noto Sans TC', sans-serif">
                 <div>
-                  <div class="font-card-title">思源黑體 (Noto Sans TC)</div>
-                  <div class="font-card-sample" style="font-family: 'Noto Sans TC';">俐落現代，清晰易讀</div>
+                  <div class="font-card-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
+                  <div class="font-card-sample" style="font-family: 'Noto Sans TC';" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
                 </div>
               </div>
               <div class="font-card" data-font="'Noto Serif TC', serif">
                 <div>
-                  <div class="font-card-title">思源宋體 (Noto Serif TC)</div>
-                  <div class="font-card-sample" style="font-family: 'Noto Serif TC';">文藝典雅，雋永書卷風</div>
+                  <div class="font-card-title" data-i18n="font_serif_title">思源宋體 (Noto Serif TC)</div>
+                  <div class="font-card-sample" style="font-family: 'Noto Serif TC';" data-i18n="font_serif_sample">文藝典雅，雋永書卷風</div>
                 </div>
               </div>
               <div class="font-card" data-font="'Zen Maru Gothic', sans-serif">
                 <div>
-                  <div class="font-card-title">丸哥特圓體 (Zen Maru Gothic)</div>
-                  <div class="font-card-sample" style="font-family: 'Zen Maru Gothic';">圓潤親切，溫柔日常感</div>
+                  <div class="font-card-title" data-i18n="font_maru_title">丸哥特圓體 (Zen Maru Gothic)</div>
+                  <div class="font-card-sample" style="font-family: 'Zen Maru Gothic';" data-i18n="font_maru_sample">圓潤親切，溫柔日常感</div>
                 </div>
               </div>
               <div class="font-card" data-font="'Playfair Display', 'Noto Serif TC', serif">
                 <div>
-                  <div class="font-card-title">Playfair 歐風襯線</div>
-                  <div class="font-card-sample" style="font-family: 'Playfair Display';">雜誌排版，精緻時尚感</div>
+                  <div class="font-card-title" data-i18n="font_playfair_title">Playfair 歐風襯線</div>
+                  <div class="font-card-sample" style="font-family: 'Playfair Display';" data-i18n="font_playfair_sample">雜誌排版，精緻時尚感</div>
                 </div>
               </div>
               <div class="font-card" data-font="'Caveat', 'Noto Sans TC', cursive">
                 <div>
-                  <div class="font-card-title">Caveat 自由手寫體</div>
-                  <div class="font-card-sample" style="font-family: 'Caveat';">手帳隨筆，溫度生活感</div>
+                  <div class="font-card-title" data-i18n="font_caveat_title">Caveat 自由手寫體</div>
+                  <div class="font-card-sample" style="font-family: 'Caveat';" data-i18n="font_caveat_sample">手帳隨筆，溫度生活感</div>
                 </div>
               </div>
             </div>
@@ -549,7 +603,7 @@
           <!-- Color Theme Palette -->
           <div class="form-group">
             <label class="form-label">
-              <span>色彩風格</span>
+              <span data-i18n="label_color_theme">色彩風格</span>
             </label>
             <div class="theme-grid" id="themeSelector">
               <div class="theme-chip" data-theme="purple">
@@ -557,49 +611,49 @@
                   <div class="theme-color-1" style="background: #faf5ff;"></div>
                   <div class="theme-color-2" style="background: #663399;"></div>
                 </div>
-                <span>經典紫</span>
+                <span data-i18n="theme_purple">經典紫</span>
               </div>
               <div class="theme-chip" data-theme="warm">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #fdfbf7;"></div>
                   <div class="theme-color-2" style="background: #e76f51;"></div>
                 </div>
-                <span>暖煦橘</span>
+                <span data-i18n="theme_warm">暖煦橘</span>
               </div>
               <div class="theme-chip active" data-theme="minimal">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #ffffff;"></div>
                   <div class="theme-color-2" style="background: #18181b;"></div>
                 </div>
-                <span>極黑白</span>
+                <span data-i18n="theme_minimal">極黑白</span>
               </div>
               <div class="theme-chip" data-theme="sage">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #f7faf8;"></div>
                   <div class="theme-color-2" style="background: #2d6a4f;"></div>
                 </div>
-                <span>森林綠</span>
+                <span data-i18n="theme_sage">森林綠</span>
               </div>
               <div class="theme-chip" data-theme="navy">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #f4f8fa;"></div>
                   <div class="theme-color-2" style="background: #0B486B;"></div>
                 </div>
-                <span>沈穩藍</span>
+                <span data-i18n="theme_navy">沈穩藍</span>
               </div>
               <div class="theme-chip" data-theme="rose">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #fff9fa;"></div>
                   <div class="theme-color-2" style="background: #be185d;"></div>
                 </div>
-                <span>丹楓染</span>
+                <span data-i18n="theme_rose">丹楓染</span>
               </div>
               <div class="theme-chip" data-theme="custom" style="grid-column: span 3;">
                 <div class="theme-preview">
                   <div class="theme-color-1" id="customThemePreview1" style="background: #ffffff; border: 1px dashed #cbd5e1;"></div>
                   <div class="theme-color-2" id="customThemePreview2" style="background: #2563eb;"></div>
                 </div>
-                <span>🎨 點擊自訂色彩</span>
+                <span data-i18n="theme_custom">🎨 點擊自訂色彩</span>
               </div>
             </div>
 
@@ -607,33 +661,33 @@
             <div id="customColorPanel" style="display: none; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 13px;">
               <!-- Quick circular color swatches (項目 11) -->
               <div style="margin-bottom: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 10px;">
-                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 6px;">快速風格推薦色票 (單手點擊直接套用)：</label>
+                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 6px;" data-i18n="label_quick_swatches">快速風格推薦色票 (單手點擊直接套用)：</label>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="quickSwatchesContainer">
-                  <button class="btn btn-outline" data-swatch-primary="#2563eb" data-swatch-bg="#ffffff" title="經典科技藍" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2563eb 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#e76f51" data-swatch-bg="#fdfbf7" title="暖煦亮橘" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#e76f51 50%, #fdfbf7 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#2d6a4f" data-swatch-bg="#f7faf8" title="森林 Sage 綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2d6a4f 50%, #f7faf8 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#be185d" data-swatch-bg="#fff9fa" title="丹楓染粉紅" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#be185d 50%, #fff9fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#0B486B" data-swatch-bg="#f4f8fa" title="沈穩 Navy 藍" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#0B486B 50%, #f4f8fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#663399" data-swatch-bg="#faf5ff" title="應援經典紫" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#663399 50%, #faf5ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#ec4899" data-swatch-bg="#ffffff" title="玫瑰少女粉" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#ec4899 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#f59e0b" data-swatch-bg="#fffbeb" title="蜂蜜澄黃" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#f59e0b 50%, #fffbeb 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#10b981" data-swatch-bg="#f0fdf4" title="翡翠嫩綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#10b981 50%, #f0fdf4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#14b8a6" data-swatch-bg="#f0fdfa" title="薄荷湖水綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#14b8a6 50%, #f0fdfa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#6366f1" data-swatch-bg="#f5f3ff" title="星空深邃靛" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#6366f1 50%, #f5f3ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
-                  <button class="btn btn-outline" data-swatch-primary="#708090" data-swatch-bg="#f4f4f4" title="莫蘭迪煙灰" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#708090 50%, #f4f4f4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#2563eb" data-swatch-bg="#ffffff" title="Tech Blue" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2563eb 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#e76f51" data-swatch-bg="#fdfbf7" title="Warm Apricot" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#e76f51 50%, #fdfbf7 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#2d6a4f" data-swatch-bg="#f7faf8" title="Forest Sage" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2d6a4f 50%, #f7faf8 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#be185d" data-swatch-bg="#fff9fa" title="Rosewood" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#be185d 50%, #fff9fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#0B486B" data-swatch-bg="#f4f8fa" title="Ocean Navy" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#0B486B 50%, #f4f8fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#663399" data-swatch-bg="#faf5ff" title="Classic Purple" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#663399 50%, #faf5ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#ec4899" data-swatch-bg="#ffffff" title="Blossom Pink" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#ec4899 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#f59e0b" data-swatch-bg="#fffbeb" title="Honey Amber" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#f59e0b 50%, #fffbeb 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#10b981" data-swatch-bg="#f0fdf4" title="Emerald" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#10b981 50%, #f0fdf4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#14b8a6" data-swatch-bg="#f0fdfa" title="Mint Teal" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#14b8a6 50%, #f0fdfa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#6366f1" data-swatch-bg="#f5f3ff" title="Indigo Night" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#6366f1 50%, #f5f3ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#708090" data-swatch-bg="#f4f4f4" title="Morandi Slate" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#708090 50%, #f4f4f4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
                 </div>
               </div>
 
               <div style="display: flex; gap: 12px; align-items: center;">
                 <div style="flex: 1;">
-                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;" for="customPrimaryColor">月曆主色</label>
+                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;" for="customPrimaryColor" data-i18n="label_custom_primary">月曆主色</label>
                   <div style="display: flex; align-items: center; gap: 6px;">
                     <input type="color" id="customPrimaryColor" value="#2563eb" style="width: 28px; height: 28px; border: none; cursor: pointer; border-radius: 4px; padding: 0;">
                     <span id="customPrimaryText" style="font-size: 11px; font-family: monospace;">#2563eb</span>
                   </div>
                 </div>
                 <div style="flex: 1;">
-                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;" for="customBgColor">背景底色</label>
+                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;" for="customBgColor" data-i18n="label_custom_bg">背景底色</label>
                   <div style="display: flex; align-items: center; gap: 6px;">
                     <input type="color" id="customBgColor" value="#ffffff" style="width: 28px; height: 28px; border: none; cursor: pointer; border-radius: 4px; padding: 0;">
                     <span id="customBgText" style="font-size: 11px; font-family: monospace;">#ffffff</span>
@@ -646,22 +700,22 @@
           <!-- Calendar Week Start -->
           <div class="form-group">
             <label class="form-label">
-              <span>每週起始日</span>
+              <span data-i18n="label_week_start">每週起始日</span>
             </label>
             <div style="display: flex; gap: 8px;">
-              <button class="btn btn-outline btn-sm active" id="weekStartSunBtn" style="flex: 1;">星期日開始 (週日~週六)</button>
-              <button class="btn btn-outline btn-sm" id="weekStartMonBtn" style="flex: 1;">星期一開始 (週一~週日)</button>
+              <button class="btn btn-outline btn-sm active" id="weekStartSunBtn" style="flex: 1;" data-i18n="btn_week_sun">星期日開始 (週日~週六)</button>
+              <button class="btn btn-outline btn-sm" id="weekStartMonBtn" style="flex: 1;" data-i18n="btn_week_mon">星期一開始 (週一~週日)</button>
             </div>
           </div>
 
           <!-- Professional Print Settings -->
           <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
             <label class="form-label" for="bleedCheckbox">
-              <span>印刷確認</span>
+              <span data-i18n="label_print_check">印刷確認</span>
             </label>
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <input type="checkbox" id="bleedCheckbox" style="width: 16px; height: 16px; cursor: pointer;">
-              <label for="bleedCheckbox" style="font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none;">
+              <label for="bleedCheckbox" style="font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none;" data-i18n-html="label_bleed_guide_html">
                 顯示 2mm 出血與 1.5cm 裝訂引導 <span style="font-size: 11px; color: var(--ink-muted); font-weight: 400;">（僅預覽，不會印出）</span>
               </label>
             </div>
@@ -670,15 +724,15 @@
 
         <!-- Sidebar Footer Actions (Scrolled at bottom of sidebar to maximize viewport height) -->
         <div class="sidebar-reset-section">
-          <button type="button" class="btn btn-outline sidebar-feedback-btn" id="sidebarFeedbackBtn" title="回報問題、許願新功能或給予建議">
+          <button type="button" class="btn btn-outline sidebar-feedback-btn" id="sidebarFeedbackBtn" title="回報問題、許願新功能或給予建議" data-i18n-title="btn_feedback_title">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-            <span>意見回饋與許願</span>
+            <span data-i18n="btn_feedback">意見回饋與許願</span>
           </button>
-          <button class="btn btn-outline" id="resetProjectBtn" style="width: 100%; color: #dc2626; border-color: rgba(220, 38, 38, 0.15); background: white; font-size: 13px; font-weight: 500;" title="重設所有自訂相片、文字與紀念日設定">
+          <button class="btn btn-outline" id="resetProjectBtn" style="width: 100%; color: #dc2626; border-color: rgba(220, 38, 38, 0.15); background: white; font-size: 13px; font-weight: 500;" title="重設所有自訂相片、文字與紀念日設定" data-i18n-title="btn_reset_project_title">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span>重新開始 (重置所有變動)</span>
+            <span data-i18n="btn_reset_project">重新開始 (重置所有變動)</span>
           </button>
-          <button type="button" class="sidebar-legal-link" id="openLegalModalBtn">
+          <button type="button" class="sidebar-legal-link" id="openLegalModalBtn" data-i18n="btn_legal_link">
             隱私權政策 · 非官方免責聲明 · 開源致謝
           </button>
         </div>
@@ -690,42 +744,42 @@
       <div class="preview-toolbar">
         <div class="view-mode-toggle">
           <button class="view-btn active" id="singlePageViewBtn">
-            <span class="label-full">單頁檢視</span><span class="label-short">單頁</span>
+            <span class="label-full" data-i18n="view_single_full">單頁檢視</span><span class="label-short" data-i18n="view_single_short">單頁</span>
           </button>
           <button class="view-btn" id="allPagesViewBtn">
-            <span class="label-full">全年預覽 (13 頁)</span><span class="label-short">13 頁</span>
+            <span class="label-full" data-i18n="view_all_full">全年預覽 (13 頁)</span><span class="label-short" data-i18n="view_all_short">13 頁</span>
           </button>
         </div>
 
         <!-- Zoom Controller -->
         <div class="view-mode-toggle" id="zoomControllerGroup">
-          <button class="view-btn" id="zoomOutBtn" title="縮小月曆畫面">
+          <button class="view-btn" id="zoomOutBtn" title="縮小月曆畫面" data-i18n-title="btn_zoom_out_title">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 12H4"/></svg>
           </button>
           <span style="font-size: 11.5px; font-weight: 700; min-width: 46px; text-align: center; color: var(--ink-muted); line-height: 22px;" id="zoomPercentBadge">100%</span>
-          <button class="view-btn" id="zoomInBtn" title="放大月曆畫面">
+          <button class="view-btn" id="zoomInBtn" title="放大月曆畫面" data-i18n-title="btn_zoom_in_title">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
           </button>
         </div>
 
         <div class="toolbar-right-group">
           <div class="page-nav-controls" id="pageNavControls">
-            <button class="btn btn-outline btn-sm" id="prevPageBtn" aria-label="上一頁">
+            <button class="btn btn-outline btn-sm" id="prevPageBtn" aria-label="上一頁" data-i18n-aria="btn_prev_page">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
-              <span class="nav-btn-label">上一頁</span>
+              <span class="nav-btn-label" data-i18n="btn_prev_page">上一頁</span>
             </button>
             <div class="page-indicator" id="pageIndicator">1 月 / 12 月</div>
-            <button class="btn btn-outline btn-sm" id="nextPageBtn" aria-label="下一頁">
-              <span class="nav-btn-label">下一頁</span>
+            <button class="btn btn-outline btn-sm" id="nextPageBtn" aria-label="下一頁" data-i18n-aria="btn_next_page">
+              <span class="nav-btn-label" data-i18n="btn_next_page">下一頁</span>
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
-          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewExpandBtn" title="放大 / 恢復預覽高度" aria-label="放大或恢復預覽高度">⤢</button>
-          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewToggleBtn" title="收合 / 展開預覽畫面" aria-label="收合或展開預覽畫面">收合</button>
-          <button type="button" class="tour-help-btn" id="feedbackBtn" title="意見回饋與許願" aria-label="意見回饋與許願">
+          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewExpandBtn" title="放大 / 恢復預覽高度" aria-label="放大 / 恢復預覽高度" data-i18n-title="btn_mobile_expand_title" data-i18n-aria="btn_mobile_expand_title">⤢</button>
+          <button type="button" class="mobile-preview-btn mobile-only-btn" id="mobilePreviewToggleBtn" title="收合 / 展開預覽畫面" aria-label="收合 / 展開預覽畫面" data-i18n-title="btn_mobile_toggle_title" data-i18n-aria="btn_mobile_toggle_title">收合</button>
+          <button type="button" class="tour-help-btn" id="feedbackBtn" title="意見回饋與許願" aria-label="意見回饋與許願" data-i18n-title="btn_feedback" data-i18n-aria="btn_feedback">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
           </button>
-          <button type="button" class="tour-help-btn" id="replayTourBtn" title="重新觀看使用教學" aria-label="重新觀看使用教學">?</button>
+          <button type="button" class="tour-help-btn" id="replayTourBtn" title="重新觀看使用教學" aria-label="重新觀看使用教學" data-i18n-title="btn_replay_tour_title" data-i18n-aria="btn_replay_tour_title">?</button>
         </div>
       </div>
 
@@ -736,15 +790,15 @@
       </div>
 
       <!-- Floating Quick Action Bar for Selected Sticker (Mobile & Desktop) -->
-      <div class="sticker-quick-bar" id="stickerQuickBar" role="toolbar" aria-label="貼圖快捷工具列">
+      <div class="sticker-quick-bar" id="stickerQuickBar" role="toolbar" aria-label="貼圖快捷工具列" data-i18n-aria="quick_bar_aria">
         <span class="sticker-quick-readout" id="stickerQuickReadout">80px · 0°</span>
         <div class="sticker-quick-divider"></div>
-        <button type="button" class="sticker-quick-btn" id="quickStickerFrontBtn" title="移至最上層">⇧ 上層</button>
-        <button type="button" class="sticker-quick-btn" id="quickStickerBackBtn" title="移至最下層">⇩ 下層</button>
-        <button type="button" class="sticker-quick-btn" id="quickStickerDuplicateBtn" title="複製貼圖">複製</button>
-        <button type="button" class="sticker-quick-btn" id="quickStickerResetBtn" title="回復初始位置與大小">回復</button>
-        <button type="button" class="sticker-quick-btn sticker-quick-btn-danger" id="quickStickerDeleteBtn" title="刪除貼圖">刪除</button>
-        <button type="button" class="sticker-quick-btn sticker-quick-btn-done" id="quickStickerDoneBtn" title="完成貼圖編輯">完成</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerFrontBtn" title="移至最上層" data-i18n-title="btn_bring_front_title" data-i18n="quick_bar_front">⇧ 上層</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerBackBtn" title="移至最下層" data-i18n-title="btn_send_back_title" data-i18n="quick_bar_back">⇩ 下層</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerDuplicateBtn" title="複製貼圖" data-i18n-title="quick_bar_dup_title" data-i18n="btn_duplicate">複製</button>
+        <button type="button" class="sticker-quick-btn" id="quickStickerResetBtn" title="回復初始位置與大小" data-i18n-title="quick_bar_reset_title" data-i18n="btn_reset_short">回復</button>
+        <button type="button" class="sticker-quick-btn sticker-quick-btn-danger" id="quickStickerDeleteBtn" title="刪除貼圖" data-i18n-title="quick_bar_del_title" data-i18n="btn_delete">刪除</button>
+        <button type="button" class="sticker-quick-btn sticker-quick-btn-done" id="quickStickerDoneBtn" title="完成貼圖編輯" data-i18n-title="quick_bar_done_title" data-i18n="quick_bar_done">完成</button>
       </div>
     </main>
   </div>
@@ -757,58 +811,58 @@
     <div class="modal-card pdf-modal-card">
       <div class="modal-title" id="pdfModalTitle" style="color: var(--primary);">
         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>下載與列印月曆</span>
+        <span data-i18n="pdf_modal_title">下載與列印月曆</span>
       </div>
       <div class="modal-body">
         <div class="pdf-quality-section">
-          <div class="pdf-quality-heading">PDF 輸出畫質模式</div>
-          <div class="pdf-quality-group" id="pdfQualityGroup" role="radiogroup" aria-label="PDF 輸出畫質模式">
+          <div class="pdf-quality-heading" data-i18n="pdf_quality_heading">PDF 輸出畫質模式</div>
+          <div class="pdf-quality-group" id="pdfQualityGroup" role="radiogroup" aria-label="PDF 輸出畫質模式" data-i18n-aria="pdf_quality_heading">
             <label class="pdf-quality-option is-active" data-quality="lossless">
               <input type="radio" name="pdfQualityMode" value="lossless" checked>
               <div class="pdf-quality-content">
                 <div class="pdf-quality-title">
-                  <span>💎 送印品質（無損 PNG）</span>
-                  <span class="pdf-quality-badge">送印推薦</span>
+                  <span data-i18n="pdf_quality_lossless_title">💎 送印品質（無損 PNG）</span>
+                  <span class="pdf-quality-badge" data-i18n="pdf_quality_badge">送印推薦</span>
                 </div>
-                <div class="pdf-quality-desc">零壓縮雜訊，適合印刷廠／影印店</div>
+                <div class="pdf-quality-desc" data-i18n="pdf_quality_lossless_desc">零壓縮雜訊，適合印刷廠／影印店</div>
               </div>
             </label>
             <label class="pdf-quality-option" data-quality="lightweight">
               <input type="radio" name="pdfQualityMode" value="lightweight">
               <div class="pdf-quality-content">
-                <div class="pdf-quality-title"><span>📱 輕量檢視（JPEG 98%）</span></div>
-                <div class="pdf-quality-desc">檔案省約 65%，適合手機保存或 LINE 分享</div>
+                <div class="pdf-quality-title"><span data-i18n="pdf_quality_lite_title">📱 輕量檢視（JPEG 98%）</span></div>
+                <div class="pdf-quality-desc" data-i18n="pdf_quality_lite_desc">檔案省約 65%，適合手機保存或 LINE 分享</div>
               </div>
             </label>
           </div>
-          <div class="pdf-dpi-banner is-checking" id="pdfDpiCheckBanner" role="status">
+          <div class="pdf-dpi-banner is-checking" id="pdfDpiCheckBanner" role="status" data-i18n="pdf_dpi_checking">
             🔍 畫質健檢中...
           </div>
         </div>
 
         <details class="pdf-print-tips">
           <summary class="pdf-print-tips-summary">
-            <span>🖨️ 自行列印建議設定（家用印表機／另存列印參考）</span>
+            <span data-i18n="pdf_print_tips_summary">🖨️ 自行列印建議設定（家用印表機／另存列印參考）</span>
             <span class="pdf-print-tips-chevron" aria-hidden="true">▾</span>
           </summary>
           <ul class="pdf-print-tips-list">
-            <li><strong>目標</strong>：另存為 PDF 或實體印表機</li>
-            <li><strong>方向</strong>：與月曆規格一致（橫式／直向）</li>
-            <li><strong>邊距</strong>：設為<strong>「無」(None)</strong>，避免被加白邊縮放</li>
-            <li><strong>背景圖形</strong>：<strong>勾選啟用</strong>，確保底色與相片印出</li>
-            <li><strong>比例</strong>：設為 <strong>100%</strong> 輸出實體原尺寸</li>
+            <li data-i18n-html="pdf_tip_1_html"><strong>目標</strong>：另存為 PDF 或實體印表機</li>
+            <li data-i18n-html="pdf_tip_2_html"><strong>方向</strong>：與月曆規格一致（橫式／直向）</li>
+            <li data-i18n-html="pdf_tip_3_html"><strong>邊距</strong>：設為<strong>「無」(None)</strong>，避免被加白邊縮放</li>
+            <li data-i18n-html="pdf_tip_4_html"><strong>背景圖形</strong>：<strong>勾選啟用</strong>，確保底色與相片印出</li>
+            <li data-i18n-html="pdf_tip_5_html"><strong>比例</strong>：設為 <strong>100%</strong> 輸出實體原尺寸</li>
           </ul>
         </details>
 
         <ul class="pdf-footnotes">
-          <li>LINE／FB 內嵌瀏覽器若無法下載，請改以 Safari／Chrome 開啟。</li>
-          <li>2027 台灣節假日僅供參考，送印前請依人事行政總處公告核對。</li>
-          <li>請確認照片與貼圖具合法授權，成品僅供個人收藏、勿作商業販售。</li>
+          <li data-i18n="pdf_note_1">LINE／FB 內嵌瀏覽器若無法下載，請改以 Safari／Chrome 開啟。</li>
+          <li data-i18n="pdf_note_2">2027 台灣節假日僅供參考，送印前請依人事行政總處公告核對。</li>
+          <li data-i18n="pdf_note_3">請確認照片與貼圖具合法授權，成品僅供個人收藏、勿作商業販售。</li>
         </ul>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-outline" id="closeModalBtn">返回</button>
-        <button type="button" class="btn btn-primary" id="downloadPdfDirectBtn">下載 PDF</button>
+        <button type="button" class="btn btn-outline" id="closeModalBtn" data-i18n="btn_back">返回</button>
+        <button type="button" class="btn btn-primary" id="downloadPdfDirectBtn" data-i18n="btn_download_pdf">下載 PDF</button>
       </div>
     </div>
   </div>
@@ -818,16 +872,16 @@
     <div class="modal-card">
       <div class="modal-title" style="color: #dc2626;">
         <svg width="22" height="22" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        <span>確定要重新開始嗎？</span>
+        <span data-i18n="reset_modal_title">確定要重新開始嗎？</span>
       </div>
       <div class="modal-body">
-        <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink);">
+        <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink);" data-i18n-html="reset_modal_body_html">
           此動作將會<strong>清除您所有的自訂圖片、貼圖、紀念日與自訂文字</strong>，並恢復為預設狀態。<br><br>
           請稍候倒數完成以解鎖確認按鈕：
         </p>
       </div>
       <div class="modal-actions" style="margin-top: 20px;">
-        <button class="btn btn-outline" id="cancelResetBtn">取消</button>
+        <button class="btn btn-outline" id="cancelResetBtn" data-i18n="btn_cancel">取消</button>
         <button class="btn" id="confirmResetBtn" disabled style="background: #dc2626; color: white; opacity: 0.5; cursor: not-allowed; min-width: 200px;">
           放棄所有變動，重新開始 (3s)
         </button>
@@ -839,23 +893,23 @@
   <div class="modal-backdrop" id="quickDayModal">
     <div class="modal-card" style="max-width: 380px; padding: 22px;">
       <div class="modal-title" style="font-size: 16px; margin-bottom: 8px; color: var(--primary);">
-        <span>📅 設定紀念日（<span id="quickModalDateText">1月1日</span>）</span>
+        <span><span data-i18n="quick_day_title_prefix">📅 設定紀念日（</span><span id="quickModalDateText">1月1日</span><span data-i18n="quick_day_title_suffix">）</span></span>
       </div>
-      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 14px;">
+      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 14px;" data-i18n="quick_day_subtitle">
         為這一天添加特別的專屬紀念或生日標籤
       </div>
 
       <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-        <input type="text" class="form-control" id="quickModalLabel" placeholder="例如：生日、見面會、週年" style="flex: 2.2;" maxlength="6">
+        <input type="text" class="form-control" id="quickModalLabel" placeholder="例如：生日、見面會、週年" data-i18n-placeholder="quick_day_placeholder" style="flex: 2.2;" maxlength="10">
         <input type="text" class="form-control" id="quickModalEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️">
       </div>
 
       <div id="quickModalEmojiContainer" style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; background: #f8fafc; padding: 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);"></div>
 
       <div class="modal-actions" style="margin-top: 12px;">
-        <button class="btn btn-outline btn-sm" id="quickModalCancelBtn">取消</button>
-        <button class="btn btn-outline btn-sm" id="quickModalDeleteBtn" style="color: var(--theme-holiday); display: none;">刪除紀念日</button>
-        <button class="btn btn-primary btn-sm" id="quickModalSaveBtn">儲存設定</button>
+        <button class="btn btn-outline btn-sm" id="quickModalCancelBtn" data-i18n="btn_cancel">取消</button>
+        <button class="btn btn-outline btn-sm" id="quickModalDeleteBtn" style="color: var(--theme-holiday); display: none;" data-i18n="btn_delete_memorial">刪除紀念日</button>
+        <button class="btn btn-primary btn-sm" id="quickModalSaveBtn" data-i18n="btn_save_settings">儲存設定</button>
       </div>
     </div>
   </div>
@@ -865,29 +919,29 @@
     <div class="modal-card quick-pdf-intro-card">
       <div class="modal-title" style="color: #6d28d9; margin-bottom: 10px;">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>快速生成 2027 月曆 PDF</span>
+        <span data-i18n="quick_pdf_intro_title">快速生成 2027 月曆 PDF</span>
       </div>
       <div class="modal-body">
         <div class="quick-pdf-checklist">
           <div class="quick-pdf-check-item">
             <span class="quick-pdf-check-badge">1</span>
-            <span>一次選取 <strong>12 張照片</strong>，依序自動填入 1～12 月並智慧人臉對焦</span>
+            <span data-i18n-html="quick_pdf_step_1_html">一次選取 <strong>12 張照片</strong>，依序自動填入 1～12 月並智慧人臉對焦</span>
           </div>
           <div class="quick-pdf-check-item">
             <span class="quick-pdf-check-badge">2</span>
-            <span>套用<strong>預設極簡規格</strong>（直式 110×150mm、極黑白、<strong>不含封面文字與每月語錄</strong>）</span>
+            <span data-i18n-html="quick_pdf_step_2_html">套用<strong>預設極簡規格</strong>（直式 110×150mm、極黑白、<strong>不含封面文字與每月語錄</strong>）</span>
           </div>
           <div class="quick-pdf-check-item">
             <span class="quick-pdf-check-badge">3</span>
-            <span>直接產出高解析 PDF 下載，<strong>不會覆蓋</strong>您目前在編輯器中的進度</span>
+            <span data-i18n-html="quick_pdf_step_3_html">直接產出高解析 PDF 下載，<strong>不會覆蓋</strong>您目前在編輯器中的進度</span>
           </div>
         </div>
       </div>
       <div class="modal-actions" style="margin-top: 18px;">
-        <button type="button" class="btn btn-outline" id="closeQuickPdfIntroBtn">取消</button>
+        <button type="button" class="btn btn-outline" id="closeQuickPdfIntroBtn" data-i18n="btn_cancel">取消</button>
         <button type="button" class="btn btn-super" id="confirmQuickPdfUploadBtn">
           <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span>選擇 12 張照片並生成</span>
+          <span data-i18n="btn_quick_pdf_choose">選擇 12 張照片並生成</span>
         </button>
       </div>
     </div>
@@ -897,14 +951,14 @@
   <div class="modal-backdrop" id="quickPdfReadyModal">
     <div class="modal-card" style="max-width: 380px; padding: 22px;">
       <div class="modal-title" style="font-size: 16px; margin-bottom: 8px; color: var(--primary);">
-        <span id="pdfReadyModalTitle">📄 月曆 PDF 已產出完成</span>
+        <span id="pdfReadyModalTitle" data-i18n="pdf_ready_default_title">📄 月曆 PDF 已產出完成</span>
       </div>
-      <div class="modal-body" style="font-size: 13px;">
+      <div class="modal-body" style="font-size: 13px;" data-i18n="pdf_ready_body">
         您的 2027 月曆 PDF 已準備就緒，請點擊下方按鈕開啟或儲存檔案。
       </div>
       <div class="modal-actions" style="margin-top: 16px;">
-        <button class="btn btn-outline btn-sm" id="closeQuickPdfReadyBtn">關閉</button>
-        <a class="btn btn-primary btn-sm" id="quickPdfFallbackLink" href="#" target="_blank" rel="noopener">開啟 / 下載 PDF</a>
+        <button class="btn btn-outline btn-sm" id="closeQuickPdfReadyBtn" data-i18n="btn_close">關閉</button>
+        <a class="btn btn-primary btn-sm" id="quickPdfFallbackLink" href="#" target="_blank" rel="noopener" data-i18n="btn_open_download_pdf">開啟 / 下載 PDF</a>
       </div>
     </div>
   </div>
@@ -914,42 +968,42 @@
     <div class="modal-card feedback-modal-card">
       <div class="modal-title" id="feedbackModalTitle" style="color: var(--primary); margin-bottom: 6px;">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        <span>意見回饋與許願</span>
+        <span data-i18n="feedback_title">意見回饋與許願</span>
       </div>
-      <p class="feedback-subtitle">免登入即可送出！歡迎回報顯示問題、許願新功能或分享使用心得。</p>
+      <p class="feedback-subtitle" data-i18n="feedback_subtitle">免登入即可送出！歡迎回報顯示問題、許願新功能或分享使用心得。</p>
 
       <div class="feedback-form-body">
         <div class="feedback-field">
-          <label class="feedback-label">回饋類型</label>
-          <div class="feedback-cat-group" id="feedbackCategoryGroup" role="radiogroup" aria-label="回饋類型">
-            <button type="button" class="feedback-cat-pill active" data-category="功能許願" aria-checked="true" role="radio">💡 功能許願</button>
-            <button type="button" class="feedback-cat-pill" data-category="問題回報" aria-checked="false" role="radio">🐛 問題回報</button>
-            <button type="button" class="feedback-cat-pill" data-category="版型建議" aria-checked="false" role="radio">🎨 版型建議</button>
-            <button type="button" class="feedback-cat-pill" data-category="心得鼓勵" aria-checked="false" role="radio">❤️ 心得鼓勵</button>
+          <label class="feedback-label" data-i18n="feedback_type_label">回饋類型</label>
+          <div class="feedback-cat-group" id="feedbackCategoryGroup" role="radiogroup" aria-label="回饋類型" data-i18n-aria="feedback_type_label">
+            <button type="button" class="feedback-cat-pill active" data-category="功能許願" aria-checked="true" role="radio" data-i18n="feedback_cat_feature">💡 功能許願</button>
+            <button type="button" class="feedback-cat-pill" data-category="問題回報" aria-checked="false" role="radio" data-i18n="feedback_cat_bug">🐛 問題回報</button>
+            <button type="button" class="feedback-cat-pill" data-category="版型建議" aria-checked="false" role="radio" data-i18n="feedback_cat_layout">🎨 版型建議</button>
+            <button type="button" class="feedback-cat-pill" data-category="心得鼓勵" aria-checked="false" role="radio" data-i18n="feedback_cat_love">❤️ 心得鼓勵</button>
           </div>
         </div>
 
         <div class="feedback-field">
           <div class="feedback-label-row">
-            <label class="feedback-label" for="feedbackMessage">回饋內容 <span style="color: #dc2626;">*</span></label>
+            <label class="feedback-label" for="feedbackMessage"><span data-i18n="feedback_msg_label">回饋內容</span> <span style="color: #dc2626;">*</span></label>
             <span class="feedback-char-count" id="feedbackCharCount">0 / 1000</span>
           </div>
-          <textarea class="form-control feedback-textarea" id="feedbackMessage" rows="4" maxlength="1000" placeholder="請描述你遇到的狀況、想要的新功能，或任何建議..."></textarea>
+          <textarea class="form-control feedback-textarea" id="feedbackMessage" rows="4" maxlength="1000" placeholder="請描述你遇到的狀況、想要的新功能，或任何建議..." data-i18n-placeholder="feedback_msg_placeholder"></textarea>
         </div>
 
         <div class="feedback-field">
-          <label class="feedback-label" for="feedbackContact">聯絡方式（選填）</label>
-          <input type="text" class="form-control" id="feedbackContact" maxlength="120" placeholder="暱稱 / Email / IG / Threads（若希望收到回覆）">
+          <label class="feedback-label" for="feedbackContact" data-i18n="feedback_contact_label">聯絡方式（選填）</label>
+          <input type="text" class="form-control" id="feedbackContact" maxlength="120" placeholder="暱稱 / Email / IG / Threads（若希望收到回覆）" data-i18n-placeholder="feedback_contact_placeholder">
         </div>
 
         <div class="feedback-env-box">
           <label class="feedback-env-check">
             <input type="checkbox" id="feedbackIncludeEnv" checked>
-            <span>附帶下方精簡裝置與版面設定（加速排錯，<strong>絕不上傳您的個人照片</strong>）</span>
+            <span data-i18n-html="feedback_include_env_html">附帶下方精簡裝置與版面設定（加速排錯，<strong>絕不上傳您的個人照片</strong>）</span>
           </label>
           <div class="feedback-env-preview" id="feedbackEnvPreview">直式 · 版型 A · 極黑白</div>
         </div>
-        <button type="button" class="feedback-legal-link" id="feedbackLegalLinkBtn">
+        <button type="button" class="feedback-legal-link" id="feedbackLegalLinkBtn" data-i18n="feedback_legal_btn">
           ℹ️ 查看完整隱私權政策、非官方聲明與資料刪除方式
         </button>
 
@@ -958,8 +1012,8 @@
       </div>
 
       <div class="modal-actions" style="margin-top: 16px;">
-        <button type="button" class="btn btn-outline" id="closeFeedbackModalBtn">取消</button>
-        <button type="button" class="btn btn-primary" id="submitFeedbackBtn">送出回饋</button>
+        <button type="button" class="btn btn-outline" id="closeFeedbackModalBtn" data-i18n="btn_cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="submitFeedbackBtn" data-i18n="btn_submit_feedback">送出回饋</button>
       </div>
     </div>
   </div>
@@ -969,38 +1023,38 @@
     <div class="modal-card legal-modal-card">
       <div class="modal-title" id="legalModalTitle" style="color: var(--primary); margin-bottom: 10px;">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-        <span>隱私權政策與免責聲明</span>
+        <span data-i18n="legal_title">隱私權政策與免責聲明</span>
       </div>
 
       <div class="legal-modal-body">
         <section class="legal-section">
-          <h4>1. 非官方與著作權免責聲明</h4>
-          <p>本網站為<strong>非官方、免費、非營利之純前端月曆排版工具</strong>，與任何藝人、經紀公司或官方品牌均無從屬或授權關係。您所上傳的照片、貼圖與編輯文字均由您自行負責確認合法授權；成品建議僅供個人收藏使用，請勿用於未經授權之商業印製或販售。</p>
+          <h4 data-i18n="legal_s1_title">1. 非官方與著作權免責聲明</h4>
+          <p data-i18n-html="legal_s1_body_html">本網站為<strong>非官方、免費、非營利之純前端月曆排版工具</strong>，與任何藝人、經紀公司或官方品牌均無從屬或授權關係。您所上傳的照片、貼圖與編輯文字均由您自行負責確認合法授權；成品建議僅供個人收藏使用，請勿用於未經授權之商業印製或販售。</p>
         </section>
 
         <section class="legal-section">
-          <h4>2. 隱私權政策與個人資料告知</h4>
+          <h4 data-i18n="legal_s2_title">2. 隱私權政策與個人資料告知</h4>
           <ul>
-            <li><strong>照片與人臉對焦全本機離線處理</strong>：您上傳的相片與貼圖 100% 在您的裝置瀏覽器內完成裁切、壓縮（透過畫布重繪自動清除相片 EXIF 與 GPS 拍攝定位）與 PDF 輸出，<strong>絕不會上傳至任何伺服器</strong>。</li>
-            <li><strong>本機自動存檔</strong>：為防誤關分頁遺失進度，專案資料僅保存在您目前裝置瀏覽器的 <code>IndexedDB</code> 中。若使用公用電腦，離開前請點選左側底部「重新開始 (重置所有變動)」即可立即清除所有本機相片與設定。</li>
-            <li><strong>意見回饋資料（選填）</strong>：僅在您主動送出「意見回饋」時，將回饋類型、留言、選填聯絡方式及勾選之精簡版面／裝置類別傳送至站主私密管理之 Google 試算表（Google LLC 服務），僅作為功能改進與回覆聯繫之用，不作其他用途或轉售。若需查詢或刪除您曾提交的回饋與聯絡資訊，可透過意見回饋註明「申請刪除資料」與原留聯絡方式通知站主刪除。</li>
-            <li><strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。</li>
+            <li data-i18n-html="legal_s2_li1_html"><strong>照片與人臉對焦全本機離線處理</strong>：您上傳的相片與貼圖 100% 在您的裝置瀏覽器內完成裁切、壓縮（透過畫布重繪自動清除相片 EXIF 與 GPS 拍攝定位）與 PDF 輸出，<strong>絕不會上傳至任何伺服器</strong>。</li>
+            <li data-i18n-html="legal_s2_li2_html"><strong>本機自動存檔</strong>：為防誤關分頁遺失進度，專案資料僅保存在您目前裝置瀏覽器的 <code>IndexedDB</code> 中。若使用公用電腦，離開前請點選左側底部「重新開始 (重置所有變動)」即可立即清除所有本機相片與設定。</li>
+            <li data-i18n-html="legal_s2_li3_html"><strong>意見回饋資料（選填）</strong>：僅在您主動送出「意見回饋」時，將回饋類型、留言、選填聯絡方式及勾選之精簡版面／裝置類別傳送至站主私密管理之 Google 試算表（Google LLC 服務），僅作為功能改進與回覆聯繫之用，不作其他用途或轉售。若需查詢或刪除您曾提交的回饋與聯絡資訊，可透過意見回饋註明「申請刪除資料」與原留聯絡方式通知站主刪除。</li>
+            <li data-i18n-html="legal_s2_li4_html"><strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、jsDelivr、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。</li>
           </ul>
         </section>
 
         <section class="legal-section">
-          <h4>3. 2027 假日資訊免責</h4>
-          <p>內建之 2027 年台灣國定假日、補假與紀念日僅供排版參考，實際放假日期請以行政院人事行政總處正式公告為準；送交印刷廠前建議再次核對。</p>
+          <h4 data-i18n="legal_s3_title">3. 2027 假日資訊免責</h4>
+          <p data-i18n="legal_s3_body">內建之 2027 年台灣國定假日、補假與紀念日僅供排版參考，實際放假日期請以行政院人事行政總處正式公告為準；送交印刷廠前建議再次核對。</p>
         </section>
 
         <section class="legal-section">
-          <h4>4. 開源元件與素材致謝</h4>
-          <p>PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License）與 <code>tracking.js</code>（BSD-3-Clause License）離線備援；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
+          <h4 data-i18n="legal_s4_title">4. 開源元件與素材致謝</h4>
+          <p data-i18n-html="legal_s4_body_html">PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License）與 <code>tracking.js</code>（BSD-3-Clause License）離線備援；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
         </section>
       </div>
 
       <div class="modal-actions" style="margin-top: 14px;">
-        <button type="button" class="btn btn-primary" id="closeLegalModalBtn">我知道了</button>
+        <button type="button" class="btn btn-primary" id="closeLegalModalBtn" data-i18n="btn_got_it">我知道了</button>
       </div>
     </div>
   </div>
@@ -1010,8 +1064,8 @@
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
       <div class="loading-spinner" style="width: 48px; height: 48px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
       <div>
-        <h3 id="loadingOverlayTitle" style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 PDF</h3>
-        <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 220px;" id="loadingOverlayProgress">正在處理高畫質照片與向量排版...</p>
+        <h3 id="loadingOverlayTitle" style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;" data-i18n="loading_pdf_title">正在產生 PDF</h3>
+        <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 220px;" id="loadingOverlayProgress" data-i18n="loading_pdf_default_desc">正在處理高畫質照片與向量排版...</p>
       </div>
     </div>
   </div>
@@ -1030,12 +1084,13 @@
       <h4 id="tourTitle" style="font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; color: var(--primary);">Step</h4>
       <p id="tourBody" style="font-size: 12.5px; line-height: 1.5; color: var(--ink); margin-bottom: 14px;">Description</p>
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <button class="btn btn-outline btn-sm" id="tourSkipBtn" style="font-size: 11px; padding: 4px 8px; color: var(--ink-muted);">跳過教學</button>
-        <button class="btn btn-primary btn-sm" id="tourNextBtn" style="font-size: 11px; padding: 4px 10px; font-weight: 600;">下一步 ➔</button>
+        <button class="btn btn-outline btn-sm" id="tourSkipBtn" style="font-size: 11px; padding: 4px 8px; color: var(--ink-muted);" data-i18n="tour_skip">跳過教學</button>
+        <button class="btn btn-primary btn-sm" id="tourNextBtn" style="font-size: 11px; padding: 4px 10px; font-weight: 600;" data-i18n="tour_next">下一步 ➔</button>
       </div>
     </div>
   </div>
 
-  <script defer src="script.js?v=20261214g"></script></script>
+  <script defer src="i18n.js?v=20261214i"></script>
+  <script defer src="script.js?v=20261214i"></script>
 </body>
 </html>

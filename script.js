@@ -92,6 +92,99 @@
   ];
 
   /* =====================================================================
+     Multi-Language (i18n) Core Helpers (Backed by standalone i18n.js)
+     ===================================================================== */
+  const I18N = (typeof window !== 'undefined' && window.JKR_I18N) ? window.JKR_I18N : {};
+  const LANG_STORAGE_KEY = 'JKR_LANG';
+
+  function detectInitialLang() {
+    const supported = Array.isArray(I18N.supportedLangs) ? I18N.supportedLangs : ['zh', 'en'];
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && supported.includes(saved)) return saved;
+    } catch (e) {}
+    const navLang = (typeof navigator !== 'undefined' && (navigator.language || (navigator.languages && navigator.languages[0]))) || 'zh';
+    return /^zh/i.test(navLang) ? 'zh' : 'en';
+  }
+
+  let currentLang = detectInitialLang();
+  let taiwanHolidaysTouched = false;
+  let currentSaveStatusKey = 'save_status_saved';
+
+  function t(key, vars = null, lang = currentLang) {
+    const dict = (I18N.strings && I18N.strings[lang]) || (I18N.strings && I18N.strings.zh) || {};
+    const fallback = (I18N.strings && I18N.strings.zh) || {};
+    let text = dict[key] !== undefined ? dict[key] : (fallback[key] !== undefined ? fallback[key] : key);
+    if (vars && typeof text === 'string') {
+      Object.keys(vars).forEach((k) => {
+        text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+      });
+    }
+    return text;
+  }
+
+  function getWeekdays(weekStartSun = true, lang = currentLang) {
+    const table = weekStartSun ? I18N.weekdaysSun : I18N.weekdaysMon;
+    if (table && Array.isArray(table[lang])) return table[lang];
+    return weekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
+  }
+
+  function getHolidaysMap(lang = currentLang) {
+    return (I18N.holidays2027 && I18N.holidays2027[lang]) || HOLIDAYS_2027;
+  }
+
+  function getJkrMemorialsMap(lang = currentLang) {
+    return (I18N.jkrMemorials2027 && I18N.jkrMemorials2027[lang]) || JKR_MEMORIALS_2027;
+  }
+
+  function getDefaultQuotes(lang = currentLang) {
+    return (I18N.defaultQuotes && Array.isArray(I18N.defaultQuotes[lang])) ? I18N.defaultQuotes[lang] : DEFAULT_QUOTES;
+  }
+
+  function getMonthShortName(monthNum, lang = currentLang) {
+    const list = I18N.monthShort && I18N.monthShort[lang];
+    if (Array.isArray(list) && list[monthNum - 1]) return list[monthNum - 1];
+    return `${monthNum} 月`;
+  }
+
+  function formatMonthDay(monthNum, day, lang = currentLang) {
+    return t('date_format_md', {
+      month: monthNum,
+      monthName: getMonthShortName(monthNum, lang),
+      day
+    }, lang);
+  }
+
+  function formatPageLabel(pageIndex, lang = currentLang) {
+    if (pageIndex === 0) return t('page_label_cover', null, lang);
+    return t('page_label_month', {
+      month: pageIndex,
+      monthName: getMonthShortName(pageIndex, lang)
+    }, lang);
+  }
+
+  function getSizeName(size, lang = currentLang) {
+    const map = I18N.sizeNames && I18N.sizeNames[lang];
+    if (map && map[size]) return map[size];
+    const fallback = { landscape: '橫式 (190×130mm)', portrait: '直式 (110×150mm)', postcard: '明信片 (100×148mm)' };
+    return fallback[size] || size;
+  }
+
+  function getPrintSpecName(size, lang = currentLang) {
+    const map = I18N.printSpecNames && I18N.printSpecNames[lang];
+    if (map && map[size]) return map[size];
+    return (PRINT_SPECS[size] && PRINT_SPECS[size].name) || size;
+  }
+
+  function setSaveStatus(statusKey, dotColor = null) {
+    currentSaveStatusKey = statusKey;
+    const dot = document.getElementById('saveStatusDot');
+    const text = document.getElementById('saveStatusText');
+    if (dot && dotColor) dot.style.background = dotColor;
+    if (text) text.textContent = t(statusKey);
+  }
+
+  /* =====================================================================
      DOM Cache
      ===================================================================== */
   const DOM = {
@@ -142,6 +235,7 @@
     year: 2027,
     hasBleed: false,
     showJkrMemorials: true,
+    showTaiwanHolidays: currentLang === 'zh',
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
     fontFamily: "'Noto Sans TC', sans-serif",
     theme: 'minimal',
@@ -151,8 +245,9 @@
     viewMode: 'single',
     zoomFactor: 1.0,
     currentPageIndex: 0, // 0 = Cover, 1~12 = Months 1~12
-    layout: 'classic', // 'classic', 'split', 'full'
+    layout: 'classic', // 'classic', 'split', 'full', 'polaroid'
     cover: {
+      style: 'collage', // 'collage' | 'editorial'
       title: '2027 MEMORIES',
       subtitle: 'Jao Kwam Rak',
       footer: 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION',
@@ -164,11 +259,12 @@
     selectedStickerId: null
   };
 
+  const initialDefaultQuotes = getDefaultQuotes(currentLang);
   for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
     state.months.push({
       month: i + 1,
       photo: PRESET_PHOTOS[i],
-      quote: DEFAULT_QUOTES[i],
+      quote: initialDefaultQuotes[i] || DEFAULT_QUOTES[i],
       objectPositionX: 50,
       objectPositionY: 50,
       photoZoom: 100,
@@ -184,6 +280,18 @@
         URL.revokeObjectURL(url);
       } catch (e) {}
     }
+  }
+
+  function stripYearForEditorial(text, year = 2027) {
+    if (!text) return '';
+    const y = String(year || 2027).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(text)
+      .replace(new RegExp(`(^|[^0-9])${y}(?:\\s*年)?(?![0-9])`, 'g'), '$1 ')
+      .replace(/\s*[·•|/]\s*[·•|/]\s*/g, ' · ')
+      .replace(/^\s*[·•|/\-_]+\s*/, '')
+      .replace(/\s*[·•|/\-_]+\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
   }
 
   function escapeHtml(str) {
@@ -243,6 +351,9 @@
       .split(',')
       .map(f => f.trim().replace(/^['"]|['"]$/g, ''))
       .filter(f => f && !genericSet.has(f.toLowerCase()));
+    if (srcState.cover && srcState.cover.style === 'editorial' && !families.includes('Playfair Display')) {
+      families.push('Playfair Display');
+    }
 
     // 收集月曆實際文字樣本（含封面、語錄、紀念日），讓瀏覽器精準預載所需的 CJK／泰文子集
     const sampleParts = ['2027 JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER', '一二三四五六日週元旦春節紀念日'];
@@ -327,9 +438,19 @@
   /* =====================================================================
      Calendar Calculation Helpers
      ===================================================================== */
-  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials, showJkrMemorials = state.showJkrMemorials) {
+  function getMonthCalendarDays(
+    year,
+    monthZeroIndexed,
+    weekStartSun = true,
+    customMemorialsList = state.customMemorials,
+    showJkrMemorials = state.showJkrMemorials,
+    showTaiwanHolidays = state.showTaiwanHolidays,
+    lang = currentLang
+  ) {
     const firstDayDate = new Date(year, monthZeroIndexed, 1);
     const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
+    const holidaysMap = getHolidaysMap(lang);
+    const jkrMap = getJkrMemorialsMap(lang);
     
     let startDayOfWeek = firstDayDate.getDay();
     if (!weekStartSun) {
@@ -356,7 +477,7 @@
       const isSun = (dayOfWeek === 0);
       const isSat = (dayOfWeek === 6);
       const holidayKey = `${monthZeroIndexed + 1}-${d}`;
-      let holidayName = HOLIDAYS_2027[holidayKey] || null;
+      let holidayName = (showTaiwanHolidays !== false) ? (holidaysMap[holidayKey] || null) : null;
 
       let isNationalHoliday = false;
       let isPersonalMemorial = false;
@@ -370,7 +491,7 @@
       }
 
       if (showJkrMemorials !== false) {
-        const jkrName = JKR_MEMORIALS_2027[holidayKey] || null;
+        const jkrName = jkrMap[holidayKey] || null;
         if (jkrName) {
           isPersonalMemorial = true;
           holidayName = holidayName ? `${holidayName}·${jkrName}` : jkrName;
@@ -430,6 +551,38 @@
     const isPure = options.isPure || false;
     const heroIdx = state.cover.heroMonthIndex !== undefined ? state.cover.heroMonthIndex : DEFAULT_COVER_HERO_MONTH_INDEX;
     const heroMonth = state.months[heroIdx];
+    const coverStyle = (state.cover && state.cover.style === 'editorial') ? 'editorial' : 'collage';
+    const hasSelectedOnCover = !isPure && state.selectedStickerId !== null &&
+      state.stickers.some(s => s.month === 0 && String(s.id) === String(state.selectedStickerId));
+
+    if (coverStyle === 'editorial') {
+      const yearStr = String(state.year || 2027);
+      const editorialTitle = stripYearForEditorial(state.cover.title, yearStr);
+      const editorialSubtitle = stripYearForEditorial(state.cover.subtitle, yearStr);
+      const editorialFooter = stripYearForEditorial(state.cover.footer, yearStr);
+
+      return `
+        <div class="cal-sheet cover-sheet cover-style-editorial ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-cover-style="editorial" data-binding="${state.size}" data-page-index="0">
+          <div class="cover-editorial-photo" style="background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
+          <div class="cover-editorial-scrim"></div>
+          <div class="cover-editorial-masthead">
+            <span>ISSUE NO. 01</span>
+            <span>ANNUAL EDITION</span>
+          </div>
+          <div class="cover-editorial-bottom">
+            <div class="cover-editorial-year">${escapeHtml(yearStr)}</div>
+            <h1 class="cover-editorial-title"${editorialTitle ? '' : ' style="display: none;"'}>${escapeHtml(editorialTitle)}</h1>
+            <p class="cover-editorial-subtitle"${editorialSubtitle ? '' : ' style="display: none;"'}>${escapeHtml(editorialSubtitle)}</p>
+            <div class="cover-editorial-footer"${editorialFooter ? '' : ' style="display: none;"'}>
+              <span>${escapeHtml(editorialFooter)}</span>
+            </div>
+          </div>
+          ${!isPure ? '<div class="sticker-snap-guide-v"></div><div class="sticker-snap-guide-h"></div>' : ''}
+          ${getStickersHtml(0, isPure)}
+        </div>
+      `;
+    }
+
     const enShortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     
     let filmstripItemsHtml = '';
@@ -437,22 +590,19 @@
       const m = state.months[i];
       const isHero = (i === heroIdx);
       filmstripItemsHtml += `
-        <div class="collage-item ${isHero ? 'is-hero-active' : ''}" data-month-index="${i}" title="${isHero ? '★ 當前封面主圖 (點擊直接編輯該月)' : '單擊：設為封面主圖 / 雙擊或點鉛筆：直接編輯該月'}">
+        <div class="collage-item ${isHero ? 'is-hero-active' : ''}" data-month-index="${i}" title="${escapeHtml(isHero ? t('stage_collage_hero_title') : t('stage_collage_item_title'))}">
           <div class="collage-img" style="background-image: url('${sanitizeImageUrl(m.photo)}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%; transform: scale(${(m.photoZoom || 100) / 100}); transform-origin: ${m.objectPositionX}% ${m.objectPositionY}%;"></div>
           <span class="collage-month-badge" style="font-size: 8px; padding: 1px 4px; bottom: 2px; left: 2px;">${enShortMonths[i]}</span>
-          <div class="collage-edit-hover-badge" data-action="edit-month" data-month-index="${i}" title="直接編輯此月份">
+          <div class="collage-edit-hover-badge" data-action="edit-month" data-month-index="${i}" title="${escapeHtml(t('stage_edit_badge_title'))}">
             <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-            <span>編輯</span>
+            <span>${escapeHtml(t('stage_edit_badge'))}</span>
           </div>
         </div>
       `;
     }
 
-    const hasSelectedOnCover = !isPure && state.selectedStickerId !== null &&
-      state.stickers.some(s => s.month === 0 && String(s.id) === String(state.selectedStickerId));
-
     return `
-      <div class="cal-sheet cover-sheet ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}" data-page-index="0">
+      <div class="cal-sheet cover-sheet ${(!isPure && state.hasBleed) ? 'has-bleed' : ''} ${hasSelectedOnCover ? 'has-selected-sticker' : ''}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-cover-style="collage" data-binding="${state.size}" data-page-index="0">
         <div class="cover-hero-card">
           <div class="cover-hero-img" style="background-image: url('${sanitizeImageUrl(heroMonth.photo)}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
           <div class="cover-hero-overlay"></div>
@@ -482,8 +632,8 @@
     const data = state.months[idx];
     const enName = MONTH_NAMES_EN[idx];
     const isWeekStartSun = (state.weekStart === 'sun');
-    const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
-    const days = getMonthCalendarDays(state.year, idx, isWeekStartSun);
+    const weekdays = getWeekdays(isWeekStartSun, currentLang);
+    const days = getMonthCalendarDays(state.year, idx, isWeekStartSun, state.customMemorials, state.showJkrMemorials, state.showTaiwanHolidays, currentLang);
     const rowCount = days.length / 7;
 
     let weekdaysHtml = weekdays.map((wd, i) => {
@@ -515,7 +665,7 @@
       const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${escapeHtml(cell.holiday)}">${escapeHtml(cell.holiday)}</span>` : '';
 
       return `
-        <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}" data-action="click-day" data-month="${monthNum}" data-day="${cell.day}" title="點擊設定此日紀念日">
+        <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}" data-action="click-day" data-month="${monthNum}" data-day="${cell.day}" title="${escapeHtml(t('stage_day_title'))}">
           <span class="cal-day-num">${cell.day}</span>
           <span class="cal-day-tag-slot">${holidayHtml}</span>
         </div>
@@ -537,7 +687,7 @@
           <div class="photo-action-overlay">
             <div class="photo-action-badge">
               <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>拖曳照片至此更換</span>
+              <span>${escapeHtml(t('stage_drop_photo'))}</span>
             </div>
           </div>
           ` : ''}
@@ -604,10 +754,13 @@
   }
 
   function getStickerHandlesHtml() {
+    const delLabel = escapeHtml(t('sticker_handle_delete'));
+    const resizeLabel = escapeHtml(t('sticker_handle_resize'));
+    const rotateLabel = escapeHtml(t('sticker_handle_rotate'));
     return `
-      <div class="sticker-delete-handle" role="button" aria-label="刪除此貼圖" title="刪除此貼圖">×</div>
-      <div class="sticker-resize-handle" role="button" aria-label="縮放貼圖" title="拖曳以縮放貼圖">⤡</div>
-      <div class="sticker-rotate-handle" role="button" aria-label="旋轉貼圖" title="拖曳以旋轉貼圖">
+      <div class="sticker-delete-handle" role="button" aria-label="${delLabel}" title="${delLabel}">×</div>
+      <div class="sticker-resize-handle" role="button" aria-label="${resizeLabel}" title="${resizeLabel}">⤡</div>
+      <div class="sticker-rotate-handle" role="button" aria-label="${rotateLabel}" title="${rotateLabel}">
         ⟳
         <div class="sticker-rotate-stem"></div>
       </div>
@@ -672,16 +825,19 @@
 
   function updateControlsState() {
     if (state.viewMode === 'all') {
-      DOM.pageIndicator.textContent = '全年預覽 (13 頁)';
+      DOM.pageIndicator.textContent = t('page_indicator_all');
       DOM.prevPageBtn.disabled = true;
       DOM.nextPageBtn.disabled = true;
     } else {
       DOM.prevPageBtn.disabled = (state.currentPageIndex === 0);
       DOM.nextPageBtn.disabled = (state.currentPageIndex === TOTAL_MONTH_PAGES);
       if (state.currentPageIndex === 0) {
-        DOM.pageIndicator.textContent = '封面 (合集)';
+        DOM.pageIndicator.textContent = t('page_indicator_cover');
       } else {
-        DOM.pageIndicator.textContent = `${state.currentPageIndex} 月 / 12 月`;
+        DOM.pageIndicator.textContent = t('page_indicator_month', {
+          month: state.currentPageIndex,
+          monthName: getMonthShortName(state.currentPageIndex)
+        });
       }
     }
 
@@ -710,12 +866,7 @@
       DOM.photoZoomValue.textContent = (currMonthData.photoZoom || 100) + '%';
     }
 
-    const sizeNames = { 
-      landscape: '橫式 (190×130mm)', 
-      portrait: '直式 (110×150mm)', 
-      postcard: '明信片 (100×148mm)' 
-    };
-    DOM.currentSizeBadge.textContent = sizeNames[state.size];
+    DOM.currentSizeBadge.textContent = getSizeName(state.size);
     DOM.previewViewport.className = `preview-viewport size-${state.size}`;
 
     document.querySelectorAll('.segmented-card').forEach(card => {
@@ -732,6 +883,11 @@
 
     document.querySelectorAll('#layoutSelector .font-card').forEach(card => {
       card.classList.toggle('active', card.getAttribute('data-layout') === state.layout);
+    });
+
+    const activeCoverStyle = (state.cover && state.cover.style === 'editorial') ? 'editorial' : 'collage';
+    document.querySelectorAll('#coverStyleSelector .cover-style-card').forEach(card => {
+      card.classList.toggle('active', card.getAttribute('data-cover-style') === activeCoverStyle);
     });
 
     document.getElementById('weekStartSunBtn').classList.toggle('active', state.weekStart === 'sun');
@@ -793,6 +949,9 @@
 
     const jkrCheckbox = document.getElementById('jkrMemorialsCheckbox');
     if (jkrCheckbox) jkrCheckbox.checked = state.showJkrMemorials !== false;
+
+    const twCheckbox = document.getElementById('taiwanHolidaysCheckbox');
+    if (twCheckbox) twCheckbox.checked = state.showTaiwanHolidays !== false;
 
     const primaryColor = state.customPrimaryColor || '#2563eb';
     const bgColor = state.customBgColor || '#ffffff';
@@ -1095,12 +1254,177 @@
       const ctx = canvas.getContext('2d');
       const fontStack = buildFontStack(srcState.fontFamily);
       const hideEditableCoverText = !!options.hideEditableCoverText;
+      const coverStyle = (srcState.cover && srcState.cover.style === 'editorial') ? 'editorial' : 'collage';
+      const isLandscapeCover = spec.orientation === 'landscape';
+      const isPostcardCover = srcState.size === 'postcard';
+      const heroIdx = srcState.cover.heroMonthIndex !== undefined ? srcState.cover.heroMonthIndex : DEFAULT_COVER_HERO_MONTH_INDEX;
+      const heroMonth = srcState.months[heroIdx];
 
-      // 1. Page Background
+      // ================================================================
+      // Cover Style A: Editorial Magazine (Full-Bleed, Single 2027, No Month Index)
+      // ================================================================
+      if (coverStyle === 'editorial') {
+        const yearStr = String(srcState.year || 2027);
+        const editorialDisplayFont = `'Playfair Display', ${fontStack}, Georgia, serif`;
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, widthPx, heightPx);
+
+        // 1. Full-bleed Hero Photo
+        await drawPhotoCover(ctx, heroMonth.photo, 0, 0, widthPx, heightPx, heroMonth.objectPositionX, heroMonth.objectPositionY, heroMonth.photoZoom, 0);
+
+        // 2. Editorial Scrim Gradient
+        if (isLandscapeCover) {
+          const gradH = ctx.createLinearGradient(0, 0, widthPx, heightPx * 0.25);
+          gradH.addColorStop(0, 'rgba(12, 10, 20, 0.64)');
+          gradH.addColorStop(0.48, 'rgba(12, 10, 20, 0.22)');
+          gradH.addColorStop(1, 'rgba(12, 10, 20, 0.36)');
+          ctx.fillStyle = gradH;
+          ctx.fillRect(0, 0, widthPx, heightPx);
+
+          const gradV = ctx.createLinearGradient(0, 0, 0, heightPx);
+          gradV.addColorStop(0, 'rgba(12, 10, 20, 0.30)');
+          gradV.addColorStop(0.26, 'rgba(12, 10, 20, 0)');
+          gradV.addColorStop(0.68, 'rgba(12, 10, 20, 0)');
+          gradV.addColorStop(1, 'rgba(12, 10, 20, 0.56)');
+          ctx.fillStyle = gradV;
+          ctx.fillRect(0, 0, widthPx, heightPx);
+        } else {
+          const gradV = ctx.createLinearGradient(0, 0, 0, heightPx);
+          gradV.addColorStop(0, 'rgba(15, 12, 24, 0.36)');
+          gradV.addColorStop(0.30, 'rgba(15, 12, 24, 0.03)');
+          gradV.addColorStop(0.58, 'rgba(15, 12, 24, 0.16)');
+          gradV.addColorStop(1, 'rgba(15, 12, 24, 0.80)');
+          ctx.fillStyle = gradV;
+          ctx.fillRect(0, 0, widthPx, heightPx);
+        }
+
+        // 3. Top Masthead safely below 15mm spiral binding zone (Zero "2027" here)
+        const padX = mm2px(isLandscapeCover ? 9 : (isPostcardCover ? 6.5 : 7));
+        const contentW = widthPx - padX * 2;
+        const mastheadY = mm2px(isPostcardCover ? 8.5 : (isLandscapeCover ? 17.5 : 18.0));
+        const mastheadFontPx = mm2px(isLandscapeCover ? 2.5 : 2.4);
+
+        ctx.save();
+        ctx.font = `600 ${mastheadFontPx}px ${fontStack}`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.45)}px`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = mm2px(0.8);
+        ctx.textAlign = 'left';
+        ctx.fillText('ISSUE NO. 01', padX, mastheadY + mastheadFontPx);
+        ctx.textAlign = 'right';
+        ctx.fillText('ANNUAL EDITION', widthPx - padX, mastheadY + mastheadFontPx);
+        ctx.shadowColor = 'transparent';
+
+        const ruleY = mastheadY + mastheadFontPx + mm2px(2.1);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.lineWidth = mm2px(0.28);
+        ctx.beginPath();
+        ctx.moveTo(padX, ruleY);
+        ctx.lineTo(widthPx - padX, ruleY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Bottom Editorial Typography Block (Single 2027 + stripped Title/Subtitle/Footer, NO month index strip)
+        const bottomPadY = mm2px(isLandscapeCover ? 4.8 : 4.5);
+        const rawTitle = !hideEditableCoverText
+          ? stripYearForEditorial(srcState.cover.title !== undefined ? srcState.cover.title : '2027 MEMORIES', yearStr)
+          : '';
+        const rawSubtitle = !hideEditableCoverText
+          ? stripYearForEditorial(srcState.cover.subtitle !== undefined ? srcState.cover.subtitle : 'Jao Kwam Rak', yearStr)
+          : '';
+        const rawFooter = !hideEditableCoverText
+          ? stripYearForEditorial(srcState.cover.footer !== undefined ? srcState.cover.footer : 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION', yearStr)
+          : '';
+
+        let cursorBottomY = heightPx - bottomPadY;
+
+        // Footer hairline + centered signature (without redundant 2027)
+        if (rawFooter) {
+          const footerFontPx = mm2px(isLandscapeCover ? 2.3 : 2.2);
+          ctx.save();
+          ctx.font = `500 ${footerFontPx}px ${fontStack}`;
+          if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.32)}px`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+          ctx.textAlign = 'center';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+          ctx.shadowBlur = mm2px(0.8);
+          const footerLines = measureWrappedLines(ctx, rawFooter, contentW, 1);
+          const footerText = footerLines[0] || rawFooter;
+          ctx.fillText(footerText, widthPx / 2, cursorBottomY);
+          ctx.shadowColor = 'transparent';
+
+          const footerRuleY = cursorBottomY - footerFontPx - mm2px(2.0);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = mm2px(0.26);
+          ctx.beginPath();
+          ctx.moveTo(padX, footerRuleY);
+          ctx.lineTo(widthPx - padX, footerRuleY);
+          ctx.stroke();
+          ctx.restore();
+
+          cursorBottomY = footerRuleY - mm2px(isLandscapeCover ? 3.2 : 3.8);
+        }
+
+        const maxTitleW = isLandscapeCover ? contentW * 0.76 : contentW;
+
+        // Subtitle (italic serif)
+        if (rawSubtitle) {
+          const subFontPx = mm2px(isLandscapeCover ? 3.5 : 3.5);
+          ctx.save();
+          ctx.font = `italic 400 ${subFontPx}px ${editorialDisplayFont}`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.textAlign = 'left';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
+          ctx.shadowBlur = mm2px(1.2);
+          const subLines = measureWrappedLines(ctx, rawSubtitle, maxTitleW, 1);
+          if (subLines.length > 0) {
+            ctx.fillText(subLines[0], padX, cursorBottomY);
+            cursorBottomY -= (subFontPx + mm2px(isLandscapeCover ? 1.5 : 1.8));
+          }
+          ctx.restore();
+        }
+
+        // Main Title (without duplicate 2027)
+        if (rawTitle) {
+          const titleFontPx = mm2px(isLandscapeCover ? 4.3 : 4.2);
+          const titleLineH = mm2px(isLandscapeCover ? 5.2 : 5.1);
+          ctx.save();
+          ctx.font = `700 ${titleFontPx}px ${fontStack}`;
+          if ('letterSpacing' in ctx) ctx.letterSpacing = `${mm2px(0.85)}px`;
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'left';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+          ctx.shadowBlur = mm2px(1.6);
+          const titleLines = measureWrappedLines(ctx, rawTitle, maxTitleW, 2);
+          if (titleLines.length > 0) {
+            const firstLineY = cursorBottomY - (titleLines.length - 1) * titleLineH;
+            drawWrappedText(ctx, '', padX, firstLineY, maxTitleW, titleLineH, 2, 'left', titleLines);
+            cursorBottomY = firstLineY - titleFontPx - mm2px(isLandscapeCover ? 1.4 : 1.8);
+          }
+          ctx.restore();
+        }
+
+        // Centerpiece Giant "2027" (The single 2027 on the cover)
+        const yearFontPx = mm2px(isLandscapeCover ? 16.5 : (isPostcardCover ? 16.5 : 18.0));
+        ctx.save();
+        ctx.font = `600 ${yearFontPx}px ${editorialDisplayFont}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = mm2px(3.0);
+        ctx.fillText(yearStr, padX, cursorBottomY);
+        ctx.restore();
+
+        // 5. Stickers for Cover (month 0)
+        await this.drawPageStickers(ctx, 0, widthPx, heightPx, spec, srcState.stickers);
+        return canvas;
+      }
+
+      // 1. Page Background (Classic Collage Cover)
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, widthPx, heightPx);
 
-      const isLandscapeCover = spec.orientation === 'landscape';
       const margin = mm2px(isLandscapeCover ? 6 : 5);
       const heroW = widthPx - margin * 2;
       const filmGap = mm2px(hideEditableCoverText ? 4 : (isLandscapeCover ? 2.8 : 2.5));
@@ -1114,8 +1438,6 @@
       const heroY = margin;
 
       // 2. Hero Card Photo Injection (Full Res 300 DPI crop)
-      const heroIdx = srcState.cover.heroMonthIndex !== undefined ? srcState.cover.heroMonthIndex : DEFAULT_COVER_HERO_MONTH_INDEX;
-      const heroMonth = srcState.months[heroIdx];
       await drawPhotoCover(ctx, heroMonth.photo, heroX, heroY, heroW, heroH, heroMonth.objectPositionX, heroMonth.objectPositionY, heroMonth.photoZoom, mm2px(3));
 
       // 3. Hero Overlay Gradient & Typography
@@ -1637,13 +1959,17 @@
         }
       }
 
-      // Weekdays Header Row (週六、週日統一採用假日紅)
+      // Weekdays Header Row (週六、週日統一採用假日紅；支援中／英文星期列與對應字級)
+      const renderLang = srcState.lang || currentLang;
       const isWeekStartSun = (srcState.weekStart === 'sun');
-      const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
+      const weekdays = getWeekdays(isWeekStartSun, renderLang);
       const colW = contentW / 7;
       const weekdayH = mm2px(isLandscape ? 3.2 : 3.6);
+      const wdFontMm = renderLang === 'en'
+        ? (isNarrowSplit ? 1.85 : 2.05)
+        : (isNarrowSplit ? 2.2 : 2.4);
 
-      ctx.font = `700 ${mm2px(isNarrowSplit ? 2.2 : 2.4)}px ${fontStack}`;
+      ctx.font = `700 ${mm2px(wdFontMm)}px ${fontStack}`;
       ctx.textAlign = 'center';
       weekdays.forEach((wd, i) => {
         const isSun = isWeekStartSun ? (i === 0) : (i === 6);
@@ -1655,7 +1981,15 @@
       curY += weekdayH + mm2px(1.2);
 
       // Days Matrix
-      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials, srcState.showJkrMemorials !== false);
+      const days = getMonthCalendarDays(
+        srcState.year,
+        idx,
+        isWeekStartSun,
+        srcState.customMemorials,
+        srcState.showJkrMemorials !== false,
+        srcState.showTaiwanHolidays !== false,
+        renderLang
+      );
       const numRows = days.length / 7;
       const remainingH = (calY + calH - padBottom) - curY;
       let rowH = remainingH / numRows;
@@ -1879,7 +2213,7 @@
 
     async exportDirectPdf(onProgress, exportOptions = {}) {
       if (isExporting) {
-        showToast("⚠️ PDF 正在產生中，請稍候...");
+        showToast(t('toast_pdf_busy'));
         return false;
       }
       isExporting = true;
@@ -1894,7 +2228,7 @@
           jsPDFConstructor = window.jspdf.jsPDF;
         }
         if (!jsPDFConstructor) {
-          throw new Error('未載入 jsPDF 元件');
+          throw new Error(t('err_no_jspdf'));
         }
 
         const spec = PRINT_SPECS[srcState.size] || PRINT_SPECS.portrait;
@@ -1914,7 +2248,7 @@
         // #P7: 寫入標準 PDF 文件屬性供印刷廠開檔檢視
         if (typeof pdf.setProperties === 'function') {
           pdf.setProperties({
-            title: `2027 JKR Calendar (${spec.name})`,
+            title: `2027 JKR Calendar (${getPrintSpecName(srcState.size, srcState.lang || currentLang)})`,
             subject: `${spec.widthMm}x${spec.heightMm}mm · ${isLossless ? 'Lossless PNG' : 'High Quality JPEG 98%'}`,
             creator: '2027 JKR Calendar Generator',
             keywords: '2027, JKR, calendar, print-ready'
@@ -1958,7 +2292,7 @@
         const isLineOrFB = /Line|FBAV|Instagram|FBAN|Messenger/i.test(navigator.userAgent);
 
         if (isLineOrFB) {
-          showToast('💡 提示：社群瀏覽器可能限制下載，建議點選右上角使用 Safari/Chrome 開啟！');
+          showToast(t('toast_inapp_browser'));
         }
 
         let keepBlobAliveForFallback = false;
@@ -2237,7 +2571,7 @@
     window.removeEventListener('pointercancel', handleGlobalStickerPointerUp);
   }
 
-  function deleteStickerById(targetId, toastMsg = '已刪除選定的貼圖！') {
+  function deleteStickerById(targetId, toastMsg = null) {
     if (targetId === null || targetId === undefined) return false;
     const idx = state.stickers.findIndex(st => String(st.id) === String(targetId));
     if (idx === -1) return false;
@@ -2254,7 +2588,8 @@
 
     clearStickerGesture();
     renderApp();
-    if (toastMsg) showToast(toastMsg);
+    const msg = toastMsg === null ? t('toast_sticker_deleted') : toastMsg;
+    if (msg) showToast(msg);
     saveProjectNow(true);
     return true;
   }
@@ -2266,7 +2601,7 @@
       const [sticker] = state.stickers.splice(idx, 1);
       state.stickers.push(sticker); // 移動到數組最後面即為最上層
       renderApp();
-      showToast('⇧ 貼圖已移至最上層！');
+      showToast(t('toast_sticker_front'));
       triggerAutoSave();
     }
   }
@@ -2278,7 +2613,7 @@
       const [sticker] = state.stickers.splice(idx, 1);
       state.stickers.unshift(sticker); // 移動到數組最前面即為最下層
       renderApp();
-      showToast('⇩ 貼圖已移至最下層！');
+      showToast(t('toast_sticker_back'));
       triggerAutoSave();
     }
   }
@@ -2292,7 +2627,7 @@
     s.rotation = s.initialRotation !== undefined ? s.initialRotation : 0;
 
     renderApp();
-    showToast('已回復至貼圖初始位置與大小！');
+    showToast(t('toast_sticker_reset'));
     triggerAutoSave();
   }
 
@@ -2317,7 +2652,7 @@
     state.stickers.push(clone);
     state.selectedStickerId = clone.id;
     renderApp();
-    showToast('📋 已複製貼圖！');
+    showToast(t('toast_sticker_duplicated'));
     triggerAutoSave();
   }
 
@@ -2509,25 +2844,61 @@
   DOM.coverTitleInput.addEventListener('input', (e) => {
     state.cover.title = e.target.value;
     if (state.currentPageIndex === 0) {
-      const el = DOM.stage.querySelector('.cover-main-title');
-      if (el) el.textContent = e.target.value;
+      if (state.cover.style === 'editorial') {
+        const el = DOM.stage.querySelector('.cover-editorial-title');
+        if (el) {
+          const cleaned = stripYearForEditorial(e.target.value, state.year);
+          el.textContent = cleaned;
+          el.style.display = cleaned ? '' : 'none';
+        }
+      } else {
+        const el = DOM.stage.querySelector('.cover-main-title');
+        if (el) el.textContent = e.target.value;
+      }
     }
   });
 
   DOM.coverSubtitleInput.addEventListener('input', (e) => {
     state.cover.subtitle = e.target.value;
     if (state.currentPageIndex === 0) {
-      const el = DOM.stage.querySelector('.cover-subtitle');
-      if (el) el.textContent = e.target.value;
+      if (state.cover.style === 'editorial') {
+        const el = DOM.stage.querySelector('.cover-editorial-subtitle');
+        if (el) {
+          const cleaned = stripYearForEditorial(e.target.value, state.year);
+          el.textContent = cleaned;
+          el.style.display = cleaned ? '' : 'none';
+        }
+      } else {
+        const el = DOM.stage.querySelector('.cover-subtitle');
+        if (el) el.textContent = e.target.value;
+      }
     }
   });
 
   DOM.coverFooterInput.addEventListener('input', (e) => {
     state.cover.footer = e.target.value;
     if (state.currentPageIndex === 0) {
-      const el = DOM.stage.querySelector('.cover-footer span');
-      if (el) el.textContent = e.target.value;
+      if (state.cover.style === 'editorial') {
+        const footerWrap = DOM.stage.querySelector('.cover-editorial-footer');
+        const el = footerWrap && footerWrap.querySelector('span');
+        if (footerWrap && el) {
+          const cleaned = stripYearForEditorial(e.target.value, state.year);
+          el.textContent = cleaned;
+          footerWrap.style.display = cleaned ? '' : 'none';
+        }
+      } else {
+        const el = DOM.stage.querySelector('.cover-footer span');
+        if (el) el.textContent = e.target.value;
+      }
     }
+  });
+
+  document.querySelectorAll('#coverStyleSelector .cover-style-card').forEach(card => {
+    card.addEventListener('click', () => {
+      state.cover.style = card.getAttribute('data-cover-style') || 'collage';
+      renderApp();
+      triggerAutoSave();
+    });
   });
 
   DOM.monthlyQuoteInput.addEventListener('input', (e) => {
@@ -2590,7 +2961,7 @@
     appPreviewPane.classList.toggle('mobile-all-view', isAllView);
 
     if (mobilePreviewToggleBtn) {
-      mobilePreviewToggleBtn.textContent = isCollapsed ? '展開預覽' : '收合';
+      mobilePreviewToggleBtn.textContent = isCollapsed ? t('btn_mobile_expand') : t('btn_mobile_collapse');
       mobilePreviewToggleBtn.classList.toggle('active', isCollapsed);
       mobilePreviewToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
     }
@@ -2697,6 +3068,15 @@
     });
   }
 
+  const taiwanHolidaysCheckbox = document.getElementById('taiwanHolidaysCheckbox');
+  if (taiwanHolidaysCheckbox) {
+    taiwanHolidaysCheckbox.addEventListener('change', (e) => {
+      taiwanHolidaysTouched = true;
+      state.showTaiwanHolidays = e.target.checked;
+      renderApp();
+    });
+  }
+
   document.getElementById('zoomInBtn').addEventListener('click', () => {
     if (state.zoomFactor < 1.8) {
       state.zoomFactor = parseFloat((state.zoomFactor + 0.1).toFixed(1));
@@ -2764,7 +3144,7 @@
 
       renderApp();
       triggerAutoSave();
-      showToast(`🎨 已成功套用推薦色票配色！`);
+      showToast(t('toast_swatch_applied'));
     });
   });
 
@@ -2824,7 +3204,8 @@
 
   document.getElementById('applyInspirationalQuoteBtn').addEventListener('click', () => {
     if (state.currentPageIndex > 0) {
-      const rand = DEFAULT_QUOTES[Math.floor(Math.random() * DEFAULT_QUOTES.length)];
+      const quotePool = getDefaultQuotes(currentLang);
+      const rand = quotePool[Math.floor(Math.random() * quotePool.length)];
       state.months[state.currentPageIndex - 1].quote = rand;
       DOM.monthlyQuoteInput.value = rand;
       renderApp();
@@ -3213,7 +3594,7 @@
 
   function resizeImage(file, maxSide, callback, options = {}) {
     if (!isSupportedImageFile(file)) {
-      showToast('⚠️ 僅支援 JPG、PNG、WebP 或 GIF 圖片格式！');
+      showToast(t('toast_unsupported_img'));
       if (typeof options.onError === 'function') options.onError(new Error('Unsupported image format'));
       return;
     }
@@ -3260,7 +3641,7 @@
     img.onerror = function() {
       URL.revokeObjectURL(blobUrl);
       // P3: 不退回未去 EXIF 的原始 FileReader 檔案，改提示使用者轉存標準圖片格式
-      showToast('⚠️ 無法讀取此圖片格式（請改用 JPG、PNG 或 WebP）！');
+      showToast(t('toast_decode_failed'));
       if (typeof options.onError === 'function') options.onError(new Error('Failed to decode image'));
     };
 
@@ -3273,7 +3654,7 @@
     e.target.value = ''; // 允許重新選取同一張圖片
     if (file && state.currentPageIndex > 0) {
       if (!isSupportedImageFile(file)) {
-        showToast('⚠️ 請選擇 JPG、PNG、WebP 或 GIF 圖片檔案！');
+        showToast(t('toast_select_img_file'));
         return;
       }
       const idx = state.currentPageIndex - 1;
@@ -3301,7 +3682,7 @@
 
       renderApp();
       triggerAutoSave();
-      showToast('已回復至圖片初始對焦狀態');
+      showToast(t('toast_photo_reset'));
     }
   });
 
@@ -3322,7 +3703,7 @@
   if (batchUploadBtn && batchUploadInput) {
     batchUploadBtn.addEventListener('click', () => {
       if (isBatchUploading || isQuickPdfRunning || isExporting) {
-        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        showToast(t('toast_processing_busy'));
         return;
       }
       batchUploadInput.click();
@@ -3336,29 +3717,29 @@
       if (allFiles.length === 0) return;
 
       if (isBatchUploading || isQuickPdfRunning || isExporting) {
-        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        showToast(t('toast_processing_busy'));
         return;
       }
 
       const imageFiles = allFiles.filter(isSupportedImageFile);
       if (imageFiles.length === 0) {
-        showToast('⚠️ 請選擇圖片檔案（PNG、JPG 或 WebP）！');
+        showToast(t('toast_batch_no_img'));
         return;
       }
 
       const selectedFiles = imageFiles.slice(0, TOTAL_MONTH_PAGES);
       const skippedNonImages = allFiles.length - imageFiles.length;
       if (skippedNonImages > 0) {
-        showToast(`ℹ️ 已略過 ${skippedNonImages} 個非圖片檔案，開始匯入 ${selectedFiles.length} 張照片...`);
+        showToast(t('toast_batch_skipped', { skipped: skippedNonImages, count: selectedFiles.length }));
       } else if (imageFiles.length > TOTAL_MONTH_PAGES) {
-        showToast(`ℹ️ 已選取前 ${TOTAL_MONTH_PAGES} 張照片開始批次匯入...`);
+        showToast(t('toast_batch_trimmed', { count: TOTAL_MONTH_PAGES }));
       }
 
       isBatchUploading = true;
       const spinner = document.getElementById('loadingSpinnerOverlay');
       const spinnerTitle = document.getElementById('loadingOverlayTitle');
       const progressText = document.getElementById('loadingOverlayProgress');
-      if (spinnerTitle) spinnerTitle.textContent = '正在批次匯入照片';
+      if (spinnerTitle) spinnerTitle.textContent = t('loading_batch_title');
       if (spinner) {
         spinner.style.display = 'flex';
         spinner.classList.add('open');
@@ -3372,7 +3753,7 @@
         // 逐張壓縮與人臉對焦並立即釋放畫布記憶體，避免手機瀏覽器 OOM 閃退
         for (let i = 0; i < selectedFiles.length; i++) {
           if (progressText) {
-            progressText.textContent = `正在批次匯入第 ${i + 1} / ${selectedFiles.length} 張照片與人臉智慧對焦...`;
+            progressText.textContent = t('loading_batch_progress', { current: i + 1, total: selectedFiles.length });
           }
           try {
             const resizedBase64 = await resizeImageAsync(selectedFiles[i], maxDim);
@@ -3399,15 +3780,15 @@
           renderApp();
           triggerAutoSave();
           if (failedCount > 0) {
-            showToast(`🎉 已匯入 ${importedCount} 張照片（${failedCount} 張讀取失敗已略過）`);
+            showToast(t('toast_batch_partial', { imported: importedCount, failed: failedCount }));
           } else {
-            showToast(`🎉 成功批次匯入 ${importedCount} 張高畫質照片！`);
+            showToast(t('toast_batch_done', { imported: importedCount }));
           }
         } else {
-          showToast('⚠️ 無法讀取所選照片，請確認檔案格式後再試一次！');
+          showToast(t('toast_batch_failed'));
         }
       } finally {
-        if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
+        if (spinnerTitle) spinnerTitle.textContent = t('loading_pdf_title');
         if (spinner) {
           spinner.classList.remove('open');
           setTimeout(() => {
@@ -3463,7 +3844,7 @@
       img.onerror = () => {
         URL.revokeObjectURL(blobUrl);
         // P3: 拒絕無法經 Canvas 重繪去除 EXIF 的檔案，避免未清理的原始檔留存於本機
-        reject(new Error('無法解碼此圖片格式，請改用 JPG、PNG 或 WebP'));
+        reject(new Error(t('err_decode_async')));
       };
 
       img.src = blobUrl;
@@ -3494,14 +3875,14 @@
     });
   }
 
-  function showQuickPdfReadyModal(blobUrl, filename, customTitle = '📄 月曆 PDF 已產出完成') {
+  function showQuickPdfReadyModal(blobUrl, filename, customTitle = null) {
     if (!quickPdfReadyModal || !quickPdfFallbackLink) return;
     if (pendingQuickPdfBlobUrl && pendingQuickPdfBlobUrl !== blobUrl) {
       URL.revokeObjectURL(pendingQuickPdfBlobUrl);
     }
     pendingQuickPdfBlobUrl = blobUrl;
     const titleEl = document.getElementById('pdfReadyModalTitle');
-    if (titleEl) titleEl.textContent = customTitle;
+    if (titleEl) titleEl.textContent = customTitle || t('pdf_ready_default_title');
     quickPdfFallbackLink.href = blobUrl;
     quickPdfFallbackLink.download = filename;
     quickPdfReadyModal.classList.add('open');
@@ -3520,7 +3901,7 @@
   if (quickPdfBtn) {
     quickPdfBtn.addEventListener('click', () => {
       if (isBatchUploading || isQuickPdfRunning || isExporting) {
-        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        showToast(t('toast_processing_busy'));
         return;
       }
       if (quickPdfIntroModal) {
@@ -3554,19 +3935,19 @@
       if (allFiles.length === 0) return;
 
       if (isBatchUploading || isQuickPdfRunning || isExporting) {
-        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        showToast(t('toast_processing_busy'));
         return;
       }
 
       const imageFiles = allFiles.filter(isSupportedImageFile);
       if (imageFiles.length < TOTAL_MONTH_PAGES) {
-        showToast(`⚠️ 快速生成月曆需要 12 張照片（目前已選 ${imageFiles.length} 張），請重新選取 12 張照片！`);
+        showToast(t('toast_quick_need_12', { count: imageFiles.length }));
         return;
       }
 
       const selectedFiles = imageFiles.slice(0, TOTAL_MONTH_PAGES);
       if (imageFiles.length > TOTAL_MONTH_PAGES) {
-        showToast(`ℹ️ 已選取前 ${TOTAL_MONTH_PAGES} 張照片，開始製作預設 PDF...`);
+        showToast(t('toast_quick_trimmed', { count: TOTAL_MONTH_PAGES }));
       }
 
       isQuickPdfRunning = true;
@@ -3575,7 +3956,7 @@
       const spinner = document.getElementById('loadingSpinnerOverlay');
       const spinnerTitle = document.getElementById('loadingOverlayTitle');
       const progressText = document.getElementById('loadingOverlayProgress');
-      if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
+      if (spinnerTitle) spinnerTitle.textContent = t('loading_pdf_title');
       if (spinner) {
         spinner.style.display = 'flex';
         spinner.classList.add('open');
@@ -3588,7 +3969,7 @@
         // 逐張處理照片並立即釋放暫存畫布，避免手機瀏覽器記憶體爆表
         for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
           if (progressText) {
-            progressText.textContent = `正在處理第 ${i + 1} / ${TOTAL_MONTH_PAGES} 張照片與人臉智慧對焦...`;
+            progressText.textContent = t('loading_quick_photo_progress', { current: i + 1, total: TOTAL_MONTH_PAGES });
           }
           const resizedBase64 = await resizeImageAsync(selectedFiles[i], maxDim);
           const focus = await detectPhotoFocusAsync(resizedBase64, { size: 'portrait', layout: 'classic' });
@@ -3606,6 +3987,8 @@
           year: 2027,
           hasBleed: false,
           showJkrMemorials: true,
+          showTaiwanHolidays: currentLang === 'zh',
+          lang: currentLang,
           size: 'portrait',
           fontFamily: "'Noto Sans TC', sans-serif",
           theme: 'minimal',
@@ -3625,7 +4008,7 @@
         await CalendarExportEngine.exportDirectPdf(
           (current, total) => {
             if (progressText) {
-              progressText.textContent = `正在製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
+              progressText.textContent = t('loading_quick_pdf_progress', { current, total });
             }
           },
           {
@@ -3636,14 +4019,14 @@
               hideEditableCoverText: true,
               hideMonthlyQuotes: true
             },
-            onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, '⚡ 快速生成月曆 PDF 已完成')
+            onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, t('pdf_ready_quick_title'))
           }
         );
 
-        showToast('⚡ 月曆 PDF 快速生成完成！');
+        showToast(t('toast_quick_done'));
       } catch (err) {
         console.error('Quick PDF error:', err);
-        showToast('⚠️ 快速生成月曆 PDF 失敗，請確認照片格式後再試一次！');
+        showToast(t('toast_quick_failed'));
       } finally {
         if (spinner) {
           spinner.classList.remove('open');
@@ -3683,28 +4066,34 @@
     if (!pdfDpiCheckBanner) return;
     const seq = ++pdfDpiAuditSeq;
     pdfDpiCheckBanner.className = 'pdf-dpi-banner is-checking';
-    pdfDpiCheckBanner.textContent = '🔍 畫質健檢中...';
+    pdfDpiCheckBanner.textContent = t('pdf_dpi_checking');
 
     const { lowDpi, unloaded } = await auditCalendarPrintDpi(state);
     if (seq !== pdfDpiAuditSeq) return; // 避免過期非同步結果蓋掉最新檢查
 
     if (lowDpi.length === 0 && unloaded.length === 0) {
       pdfDpiCheckBanner.className = 'pdf-dpi-banner is-ok';
-      pdfDpiCheckBanner.textContent = '✅ 畫質健檢通過：12 個月皆達印刷標準（匯出時自動隱藏輔助紅線）';
+      pdfDpiCheckBanner.textContent = t('pdf_dpi_ok');
       return;
     }
 
+    const sep = currentLang === 'zh' ? '、' : ', ';
+    const partSep = currentLang === 'zh' ? '；' : '; ';
     const parts = [];
     if (lowDpi.length > 0) {
-      const listStr = lowDpi.map(item => `${item.month}月（${item.dpi} DPI）`).join('、');
-      parts.push(`${listStr} 解析度偏低，送印可能微糊`);
+      const listStr = lowDpi
+        .map(item => t('pdf_dpi_low_item', { month: item.month, monthName: getMonthShortName(item.month), dpi: item.dpi }))
+        .join(sep);
+      parts.push(t('pdf_dpi_low_part', { list: listStr }));
     }
     if (unloaded.length > 0) {
-      const failStr = unloaded.map(item => `${item.month}月`).join('、');
-      parts.push(`${failStr} 圖片無法讀取`);
+      const failStr = unloaded
+        .map(item => (currentLang === 'zh' ? `${item.month}月` : getMonthShortName(item.month)))
+        .join(sep);
+      parts.push(t('pdf_dpi_unloaded_part', { list: failStr }));
     }
     pdfDpiCheckBanner.className = 'pdf-dpi-banner is-warn';
-    pdfDpiCheckBanner.textContent = `⚠️ 畫質健檢：${parts.join('；')}（仍可直接下載）`;
+    pdfDpiCheckBanner.textContent = t('pdf_dpi_warn', { detail: parts.join(partSep) });
   }
 
   const exportPdfBtnEl = document.getElementById('exportPdfBtn');
@@ -3732,12 +4121,11 @@
     const isLossless = qualityMode === 'lossless';
     pdfModal.classList.remove('open');
     const btn = document.getElementById('downloadPdfDirectBtn');
-    const originalText = btn.textContent;
     btn.disabled = true;
 
     const spinner = document.getElementById('loadingSpinnerOverlay');
     const spinnerTitle = document.getElementById('loadingOverlayTitle');
-    if (spinnerTitle) spinnerTitle.textContent = isLossless ? '正在產生送印 PDF' : '正在產生輕量 PDF';
+    if (spinnerTitle) spinnerTitle.textContent = isLossless ? t('loading_pdf_print_title') : t('loading_pdf_lite_title');
     if (spinner) {
       spinner.style.display = 'flex';
       spinner.classList.add('open');
@@ -3746,23 +4134,23 @@
     try {
       await CalendarExportEngine.exportDirectPdf(
         (current, total) => {
-          btn.textContent = `產生中 (${current}/${total})...`;
+          btn.textContent = t('btn_generating_progress', { current, total });
           const progressText = document.getElementById('loadingOverlayProgress');
           if (progressText) {
             progressText.textContent = isLossless
-              ? `正在以無損 PNG 渲染第 ${current} / ${total} 頁...`
-              : `正在以高畫質 JPEG 渲染第 ${current} / ${total} 頁...`;
+              ? t('loading_render_png', { current, total })
+              : t('loading_render_jpg', { current, total });
           }
         },
         {
           qualityMode,
-          onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, '📄 送印級月曆 PDF 已完成')
+          onIosPopupBlocked: (url, fname) => showQuickPdfReadyModal(url, fname, t('pdf_ready_print_title'))
         }
       );
-      showToast(isLossless ? '💎 送印品質 PDF（無損 PNG）下載完成！' : '📱 輕量檢視 PDF（JPEG 98%）下載完成！');
+      showToast(isLossless ? t('toast_pdf_done_png') : t('toast_pdf_done_jpg'));
     } catch (err) {
       console.error('PDF generation error:', err);
-      showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗備援...');
+      showToast(t('toast_pdf_fallback_print'));
       CalendarExportEngine.triggerNativePrint();
     } finally {
       if (spinner) {
@@ -3773,7 +4161,7 @@
           }
         }, 200);
       }
-      btn.textContent = originalText;
+      btn.textContent = t('btn_download_pdf');
       btn.disabled = false;
     }
   });
@@ -3820,7 +4208,7 @@
     for (let d = 1; d <= maxDays; d++) {
       const opt = document.createElement('option');
       opt.value = d;
-      opt.textContent = `${d}日`;
+      opt.textContent = t('day_option', { day: d });
       if (d === currentSelectedDay || (d === maxDays && currentSelectedDay > maxDays)) {
         opt.selected = true;
       }
@@ -3836,7 +4224,7 @@
     const files = allFiles.filter(isSupportedImageFile);
     if (files.length === 0) {
       e.target.value = '';
-      showToast('⚠️ 請選擇 PNG、JPG、WebP 或 GIF 貼圖檔案（不支援 SVG）！');
+      showToast(t('toast_sticker_invalid'));
       return;
     }
 
@@ -3847,7 +4235,7 @@
         e.target.value = ''; // 全部讀取完成後再清空，允許刪除後重新上傳同一張貼圖
         if (addedCount > 0) {
           renderApp();
-          showToast("🎉 已成功上傳自訂貼圖！");
+          showToast(t('toast_sticker_uploaded'));
           triggerAutoSave();
         }
       }
@@ -3942,7 +4330,7 @@
   }
 
   document.getElementById('deleteStickerBtn').addEventListener('click', () => {
-    deleteStickerById(state.selectedStickerId, '已刪除選定的貼圖！');
+    deleteStickerById(state.selectedStickerId, t('toast_sticker_deleted'));
   });
 
   document.getElementById('duplicateStickerBtn').addEventListener('click', duplicateSelectedSticker);
@@ -3959,7 +4347,7 @@
   if (quickBackBtn) quickBackBtn.addEventListener('click', sendSelectedStickerToBack);
   if (quickDupBtn) quickDupBtn.addEventListener('click', duplicateSelectedSticker);
   if (quickResetBtn) quickResetBtn.addEventListener('click', resetSelectedSticker);
-  if (quickDelBtn) quickDelBtn.addEventListener('click', () => deleteStickerById(state.selectedStickerId, '已刪除選定的貼圖！'));
+  if (quickDelBtn) quickDelBtn.addEventListener('click', () => deleteStickerById(state.selectedStickerId, t('toast_sticker_deleted')));
   if (quickDoneBtn) quickDoneBtn.addEventListener('click', deselectStickerInPlace);
 
   let lastThumbnailClickTime = 0;
@@ -3977,7 +4365,7 @@
 
   function openQuickDayModal(month, day) {
     currentQuickDate = { month, day };
-    quickModalDateText.textContent = `${month}月${day}日`;
+    quickModalDateText.textContent = formatMonthDay(month, day);
     
     // 檢查該日期是否已有自訂紀念日
     const existing = state.customMemorials.find(m => m.month === month && m.day === day);
@@ -4014,7 +4402,7 @@
         updateCustomMemorialList();
         renderApp();
         triggerAutoSave();
-        showToast(`已移除 ${currentQuickDate.month}月${currentQuickDate.day}日 紀念日！`);
+        showToast(t('toast_memorial_removed', { date: formatMonthDay(currentQuickDate.month, currentQuickDate.day) }));
       }
       closeQuickDayModal();
     });
@@ -4026,7 +4414,7 @@
       const emoji = quickModalEmoji.value.trim();
 
       if (!label && !emoji) {
-        showToast('⚠️ 請輸入紀念日名稱標籤或選擇 Emoji！');
+        showToast(t('toast_memorial_empty'));
         return;
       }
 
@@ -4050,7 +4438,11 @@
       updateCustomMemorialList();
       renderApp();
       triggerAutoSave();
-      showToast(`🎉 已成功儲存 ${currentQuickDate.month}月${currentQuickDate.day}日${label ? `「${label}」` : emoji}！`);
+      const formattedLabel = label ? (currentLang === 'zh' ? `「${label}」` : ` "${label}"`) : (emoji ? ` ${emoji}` : '');
+      showToast(t('toast_memorial_saved', {
+        date: formatMonthDay(currentQuickDate.month, currentQuickDate.day),
+        label: formattedLabel
+      }));
       closeQuickDayModal();
     });
   }
@@ -4096,11 +4488,14 @@
             state.months[idx].photo = resizedBase64;
             autoDetectFace(resizedBase64, idx, false, () => {
               triggerAutoSave();
-              showToast(`🎉 成功拖曳更換 ${state.currentPageIndex} 月主相片！`);
+              showToast(t('toast_drop_photo_done', {
+                month: state.currentPageIndex,
+                monthName: getMonthShortName(state.currentPageIndex)
+              }));
             });
           });
         } else {
-          showToast('⚠️ 請拖曳 JPG、PNG、WebP 或 GIF 圖片檔案！');
+          showToast(t('toast_drop_photo_invalid'));
         }
       }
     }
@@ -4120,7 +4515,7 @@
       e.preventDefault();
       e.stopPropagation();
       const id = container.getAttribute('data-sticker-id');
-      deleteStickerById(id, '已刪除選定的貼圖！');
+      deleteStickerById(id, t('toast_sticker_deleted'));
       return;
     }
 
@@ -4300,7 +4695,10 @@
           const sidebarContentEl = document.querySelector('.sidebar-content');
           if (sidebarContentEl) sidebarContentEl.scrollTop = 0;
           renderApp();
-          showToast(`✏️ 已跳轉至 ${targetIndex + 1} 月編輯畫布！`);
+          showToast(t('toast_jump_month', {
+            month: targetIndex + 1,
+            monthName: getMonthShortName(targetIndex + 1)
+          }));
           return;
         }
 
@@ -4312,7 +4710,10 @@
         state.cover.heroMonthIndex = targetIndex;
         DOM.coverHeroMonthSelect.value = targetIndex;
         renderApp();
-        showToast(`✨ 已將 ${targetIndex + 1} 月設為封面主視覺！`);
+        showToast(t('toast_set_hero', {
+          month: targetIndex + 1,
+          monthName: getMonthShortName(targetIndex + 1)
+        }));
         triggerAutoSave();
         return;
       }
@@ -4391,14 +4792,14 @@
           if (state.currentPageIndex < TOTAL_MONTH_PAGES) {
             state.currentPageIndex++;
             renderApp();
-            showToast(`📅 翻到 ${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + ' 月'}`);
+            showToast(t('toast_swipe_page', { page: formatPageLabel(state.currentPageIndex) }));
           }
         } else {
           // 向右滑動 ➔ 上一頁 (上一月)
           if (state.currentPageIndex > 0) {
             state.currentPageIndex--;
             renderApp();
-            showToast(`📅 翻到 ${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + ' 月'}`);
+            showToast(t('toast_swipe_page', { page: formatPageLabel(state.currentPageIndex) }));
           }
         }
       }
@@ -4410,17 +4811,18 @@
 
   function updateCustomMemorialList() {
     if (state.customMemorials.length === 0) {
-      DOM.customMemorialList.innerHTML = `<div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">尚未新增自訂紀念日</div>`;
+      DOM.customMemorialList.innerHTML = `<div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">${escapeHtml(t('empty_memorials'))}</div>`;
       return;
     }
 
+    const delText = escapeHtml(t('btn_delete'));
     DOM.customMemorialList.innerHTML = state.customMemorials.map((m, idx) => `
       <div style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 12px;">
         <span style="font-weight: 500;">
-          ${m.month}月${m.day}日: ${escapeHtml(m.label)} ${escapeHtml(m.emoji || '')}
+          ${escapeHtml(formatMonthDay(m.month, m.day))}: ${escapeHtml(m.label)} ${escapeHtml(m.emoji || '')}
         </span>
         <button class="btn btn-outline btn-sm delete-memorial-btn" data-index="${idx}" style="padding: 2px 6px; font-size: 11px; color: var(--theme-holiday);">
-          刪除
+          ${delText}
         </button>
       </div>
     `).join('');
@@ -4432,7 +4834,10 @@
           const deleted = state.customMemorials.splice(idx, 1)[0];
           updateCustomMemorialList();
           renderApp();
-          showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
+          showToast(t('toast_memorial_deleted', {
+            date: formatMonthDay(deleted.month, deleted.day),
+            label: deleted.label || deleted.emoji || ''
+          }));
           triggerAutoSave();
         }
       });
@@ -4448,13 +4853,13 @@
     const emoji = DOM.newMemorialEmoji.value.trim();
 
     if (!label && !emoji) {
-      showToast('⚠️ 請輸入紀念日名稱標籤或選擇 Emoji！');
+      showToast(t('toast_memorial_empty'));
       return;
     }
 
     const exists = state.customMemorials.some(m => m.month === month && m.day === day);
     if (exists) {
-      showToast(`⚠️ ${month}月${day}日 已經有其他自訂紀念日設定！`);
+      showToast(t('toast_memorial_duplicate', { date: formatMonthDay(month, day) }));
       return;
     }
 
@@ -4462,7 +4867,8 @@
     DOM.newMemorialLabel.value = '';
     updateCustomMemorialList();
     renderApp();
-    showToast(`🎉 成功新增紀念日：${month}月${day}日${label ? `「${label}」` : emoji}`);
+    const formattedLabel = label ? (currentLang === 'zh' ? `「${label}」` : ` "${label}"`) : (emoji ? ` ${emoji}` : '');
+    showToast(t('toast_memorial_added', { date: formatMonthDay(month, day), label: formattedLabel }));
     triggerAutoSave();
   });
 
@@ -4526,10 +4932,7 @@
     },
 
     async saveProject(isSilent = true) {
-      const dot = document.getElementById('saveStatusDot');
-      const text = document.getElementById('saveStatusText');
-      if (dot) dot.style.background = '#f59e0b';
-      if (text) text.textContent = '儲存中...';
+      setSaveStatus('save_status_saving', '#f59e0b');
 
       try {
         const db = await this.openDb();
@@ -4584,6 +4987,8 @@
           year: state.year,
           hasBleed: state.hasBleed,
           showJkrMemorials: state.showJkrMemorials !== false,
+          showTaiwanHolidays: state.showTaiwanHolidays !== false,
+          taiwanHolidaysTouched: !!taiwanHolidaysTouched,
           size: state.size,
           fontFamily: state.fontFamily,
           theme: state.theme,
@@ -4608,15 +5013,13 @@
 
         // 狀態已寫入單一資料源 IndexedDB，不再寫入 LocalStorage，避免雙軌儲存與狀態同步冗餘
 
-        if (dot) dot.style.background = '#10b981';
-        if (text) text.textContent = '已自動存檔';
+        setSaveStatus('save_status_saved', '#10b981');
 
-        if (!isSilent) showToast('💾 專案進度已儲存！');
+        if (!isSilent) showToast(t('toast_project_saved'));
         return true;
       } catch (err) {
         console.error('Save error:', err);
-        if (dot) dot.style.background = '#ef4444';
-        if (text) text.textContent = '存檔失敗';
+        setSaveStatus('save_status_failed', '#ef4444');
         return false;
       }
     },
@@ -4637,6 +5040,13 @@
         state.year = projectData.year || 2027;
         state.hasBleed = !!projectData.hasBleed;
         state.showJkrMemorials = projectData.showJkrMemorials !== undefined ? !!projectData.showJkrMemorials : true;
+        if (projectData.showTaiwanHolidays !== undefined) {
+          state.showTaiwanHolidays = !!projectData.showTaiwanHolidays;
+          taiwanHolidaysTouched = projectData.taiwanHolidaysTouched !== undefined ? !!projectData.taiwanHolidaysTouched : true;
+        } else {
+          state.showTaiwanHolidays = (currentLang === 'zh');
+          taiwanHolidaysTouched = false;
+        }
         state.size = projectData.size || 'portrait';
         state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
         state.theme = projectData.theme || 'minimal';
@@ -4644,12 +5054,13 @@
         state.layout = projectData.layout || 'classic';
         state.customPrimaryColor = projectData.customPrimaryColor || '#2563eb';
         state.customBgColor = projectData.customBgColor || '#ffffff';
-        if (projectData.cover) state.cover = { ...projectData.cover };
+        if (projectData.cover) state.cover = { style: 'collage', ...projectData.cover };
         if (Array.isArray(projectData.customMemorials)) state.customMemorials = [...projectData.customMemorials];
 
         state.months.forEach(m => releaseObjectUrl(m.photo));
         state.stickers.forEach(s => releaseObjectUrl(s.src));
 
+        const restoredDefaultQuotes = getDefaultQuotes(currentLang);
         if (Array.isArray(projectData.months)) {
           state.months = projectData.months.map((m, idx) => {
             let photoUrl = PRESET_PHOTOS[idx];
@@ -4661,7 +5072,7 @@
             return {
               month: m.month || (idx + 1),
               photo: photoUrl,
-              quote: m.quote !== undefined ? m.quote : (DEFAULT_QUOTES[idx] || ''),
+              quote: m.quote !== undefined ? m.quote : (restoredDefaultQuotes[idx] || ''),
               objectPositionX: m.objectPositionX !== undefined ? m.objectPositionX : 50,
               objectPositionY: m.objectPositionY !== undefined ? m.objectPositionY : 50,
               photoZoom: m.photoZoom || 100
@@ -4699,12 +5110,9 @@
         autoFitZoom();
         renderApp();
 
-        const dot = document.getElementById('saveStatusDot');
-        const text = document.getElementById('saveStatusText');
-        if (dot) dot.style.background = '#10b981';
-        if (text) text.textContent = '已還原進度';
+        setSaveStatus('save_status_restored', '#10b981');
 
-        if (!isSilent) showToast('📂 已成功還原上次編輯存檔！');
+        if (!isSilent) showToast(t('toast_project_restored'));
         return true;
       } catch (err) {
         console.error('Load error:', err);
@@ -4746,10 +5154,7 @@
   }
 
   function triggerAutoSave() {
-    const dot = document.getElementById('saveStatusDot');
-    const text = document.getElementById('saveStatusText');
-    if (dot) dot.style.background = '#f59e0b';
-    if (text) text.textContent = '變更中...';
+    setSaveStatus('save_status_dirty', '#f59e0b');
 
     clearTimeout(autoSaveTimer);
     autoSaveTimer = setTimeout(() => {
@@ -4783,19 +5188,19 @@
       confirmResetBtn.disabled = true;
       confirmResetBtn.style.opacity = '0.5';
       confirmResetBtn.style.cursor = 'not-allowed';
-      confirmResetBtn.textContent = `放棄所有變動，重新開始 (${seconds}s)`;
+      confirmResetBtn.textContent = t('btn_reset_countdown', { sec: seconds });
 
       clearInterval(resetCountdownTimer);
       resetCountdownTimer = setInterval(() => {
         seconds--;
         if (seconds > 0) {
-          confirmResetBtn.textContent = `放棄所有變動，重新開始 (${seconds}s)`;
+          confirmResetBtn.textContent = t('btn_reset_countdown', { sec: seconds });
         } else {
           clearInterval(resetCountdownTimer);
           confirmResetBtn.disabled = false;
           confirmResetBtn.style.opacity = '1';
           confirmResetBtn.style.cursor = 'pointer';
-          confirmResetBtn.textContent = '放棄所有變動，重新開始';
+          confirmResetBtn.textContent = t('btn_reset_confirm');
         }
       }, 1000);
     });
@@ -4830,6 +5235,8 @@
       state.year = 2027;
       state.hasBleed = false;
       state.showJkrMemorials = true;
+      state.showTaiwanHolidays = (currentLang === 'zh');
+      taiwanHolidaysTouched = false;
       state.size = 'portrait';
       state.fontFamily = "'Noto Sans TC', sans-serif";
       state.theme = 'minimal';
@@ -4839,6 +5246,7 @@
       state.currentPageIndex = 0;
       state.layout = 'classic';
       state.cover = {
+        style: 'collage',
         title: '2027 MEMORIES',
         subtitle: 'Jao Kwam Rak',
         footer: 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION',
@@ -4848,11 +5256,12 @@
       state.stickers = [];
       state.selectedStickerId = null;
 
+      const resetDefaultQuotes = getDefaultQuotes(currentLang);
       for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
         state.months[i] = {
           month: i + 1,
           photo: PRESET_PHOTOS[i],
-          quote: DEFAULT_QUOTES[i],
+          quote: resetDefaultQuotes[i] || DEFAULT_QUOTES[i],
           objectPositionX: 50,
           objectPositionY: 50,
           photoZoom: 100
@@ -4875,12 +5284,9 @@
       autoFitZoom();
       renderApp();
 
-      const dot = document.getElementById('saveStatusDot');
-      const text = document.getElementById('saveStatusText');
-      if (dot) dot.style.background = '#10b981';
-      if (text) text.textContent = '已重設';
+      setSaveStatus('save_status_reset', '#10b981');
 
-      showToast('🔄 已清除所有自訂變動，重新開始！');
+      showToast(t('toast_project_reset'));
     });
   }
 
@@ -4892,38 +5298,7 @@
     });
   });
 
-  // Mobile-First Touch Gestures & Targets Optimized
-  // System Bootstrap: 先非同步嘗試還原進度，無論成功與否再執行標準初始化渲染
-  (async () => {
-    try {
-      const restored = await ProjectStorage.loadProject(true);
-      if (!restored) {
-        syncFormInputsFromState();
-        updateCustomMemorialList();
-        updateMemorialDayDropdown();
-        autoFitZoom();
-        renderApp();
-      }
-
-      // 檢查是否首次進入並執行引導教學 (Onboarding Tour)
-      let hasSeenTour = false;
-      try {
-        hasSeenTour = localStorage.getItem('JKR_SEEN_TOUR') === 'true';
-      } catch (e) {}
-
-      if (!hasSeenTour) {
-        setTimeout(() => {
-          startGuidedTour();
-        }, 800);
-      }
-    } catch (e) {
-      console.warn('Initial load fallback:', e);
-      updateCustomMemorialList();
-      updateMemorialDayDropdown();
-      autoFitZoom();
-      renderApp();
-    }
-  })();
+  // Bootstrap runs at the end of IIFE after all modules (tour, feedback, i18n) are initialized.
 
   /* =====================================================================
      Onboarding Guided Tour Engine (分步聚光燈引導教學)
@@ -4944,29 +5319,29 @@
     {
       elementId: 'batchUploadBtn',
       targetSelector: '#batchUploadBtn',
-      title: '📸 步驟 1：上傳精選的 12 張圖片',
-      body: '',
+      titleKey: 'tour_step_1_title',
+      bodyKey: 'tour_step_1_body',
       position: 'bottom'
     },
     {
       elementId: 'monthEditFields',
       targetSelector: '.sidebar-tabs',
-      title: '✍️ 步驟 2：個人化設計與款式規格',
-      body: '',
+      titleKey: 'tour_step_2_title',
+      bodyKey: 'tour_step_2_body',
       position: 'bottom'
     },
     {
       elementId: 'exportPdfBtn',
       targetSelector: '#exportPdfBtn',
-      title: '🖨️ 步驟 3：下載 PDF',
-      body: '',
+      titleKey: 'tour_step_3_title',
+      bodyKey: 'tour_step_3_body',
       position: 'bottom'
     },
     {
       elementId: 'quickPdfBtn',
       targetSelector: '#quickPdfBtn',
-      title: '⚡ 給你圖，快點做',
-      body: '選取 12 張照片，套用預設規格不修改，直接快速產生月曆 PDF（不含封面文字與每月語錄）！',
+      titleKey: 'tour_step_4_title',
+      bodyKey: 'tour_step_4_body',
       position: 'bottom'
     }
   ];
@@ -5027,14 +5402,14 @@
     spotlight.style.height = (rect.height + pad * 2) + 'px';
 
     // 填寫提示卡文字
-    document.getElementById('tourTitle').textContent = step.title;
-    document.getElementById('tourBody').textContent = step.body;
+    document.getElementById('tourTitle').textContent = t(step.titleKey);
+    document.getElementById('tourBody').textContent = t(step.bodyKey);
 
     const nextBtn = document.getElementById('tourNextBtn');
     if (currentTourStep === tourSteps.length - 1) {
-      nextBtn.textContent = '完成教學 🎉';
+      nextBtn.textContent = t('tour_finish');
     } else {
-      nextBtn.textContent = '下一步 ➔';
+      nextBtn.textContent = t('tour_next');
     }
 
     // 計算提示卡位置（視窗空間不足時自動上下翻轉，避免遮擋目標元件）
@@ -5142,7 +5517,7 @@
     try {
       localStorage.setItem('JKR_SEEN_TOUR', 'true');
     } catch (e) {}
-    showToast('🎉 新手引導教學完成！隨時歡迎開始編輯！');
+    showToast(t('toast_tour_done'));
   }
 
   function handleTourViewportChange() {
@@ -5198,29 +5573,42 @@
 
   function getCoarseBrowserLabel() {
     const ua = navigator.userAgent || '';
-    if (/Line\//i.test(ua)) return 'LINE 瀏覽器';
-    if (/Instagram|FBAN|FBAV|Messenger/i.test(ua)) return 'IG/FB 瀏覽器';
+    if (/Line\//i.test(ua)) return currentLang === 'zh' ? 'LINE 瀏覽器' : 'LINE In-App';
+    if (/Instagram|FBAN|FBAV|Messenger/i.test(ua)) return t('env_browser_igfb');
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isAndroid = /Android/i.test(ua);
-    const os = isIOS ? 'iOS' : (isAndroid ? 'Android' : '桌面');
+    const os = isIOS ? 'iOS' : (isAndroid ? 'Android' : t('env_os_desktop'));
     if (/Edg/i.test(ua)) return `${os} Edge`;
     if (/Firefox|FxiOS/i.test(ua)) return `${os} Firefox`;
     if (/Chrome|CriOS/i.test(ua)) return `${os} Chrome`;
     if (/Safari/i.test(ua)) return `${os} Safari`;
-    return `${os} 瀏覽器`;
+    return t('env_browser_generic', { os });
   }
 
   function buildFeedbackEnvSummary() {
-    const sizeMap = { landscape: '橫式', portrait: '直式', postcard: '明信片' };
-    const layoutMap = { classic: '版型 A (Classic)', split: '版型 B (Split)', full: '版型 C (Full)', polaroid: '版型 D (Polaroid)' };
-    const viewLabel = state.viewMode === 'all' ? '全年預覽' : `單頁(${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + '月'})`;
-    return `${sizeMap[state.size] || state.size} · ${layoutMap[state.layout] || state.layout} · 主題:${state.theme} · ${viewLabel} · ${getCoarseBrowserLabel()} · ${window.innerWidth}×${window.innerHeight}`;
+    const sizeMap = {
+      landscape: t('size_landscape_name'),
+      portrait: t('size_portrait_name'),
+      postcard: t('size_postcard_name')
+    };
+    const layoutMap = { classic: 'A (Classic)', split: 'B (Split)', full: 'C (Full)', polaroid: 'D (Polaroid)' };
+    const viewLabel = state.viewMode === 'all'
+      ? t('env_view_all')
+      : t('env_view_single', { page: formatPageLabel(state.currentPageIndex) });
+    return t('env_summary', {
+      size: sizeMap[state.size] || state.size,
+      layout: layoutMap[state.layout] || state.layout,
+      theme: state.theme,
+      view: viewLabel,
+      browser: getCoarseBrowserLabel(),
+      res: `${window.innerWidth}×${window.innerHeight}`
+    });
   }
 
   function updateFeedbackEnvPreview() {
     if (!feedbackEnvPreview) return;
     if (feedbackIncludeEnvCheckbox && !feedbackIncludeEnvCheckbox.checked) {
-      feedbackEnvPreview.textContent = '（不附帶裝置與版面資訊）';
+      feedbackEnvPreview.textContent = t('feedback_no_env');
       return;
     }
     feedbackEnvPreview.textContent = buildFeedbackEnvSummary();
@@ -5279,13 +5667,13 @@
       // Honeypot check: silently ignore automated bot submissions
       if (feedbackWebsiteInput && feedbackWebsiteInput.value.trim() !== '') {
         closeFeedbackModal();
-        showToast('💌 感謝您的回饋！');
+        showToast(t('toast_feedback_thanks'));
         return;
       }
 
       const message = feedbackMessageInput ? feedbackMessageInput.value.trim() : '';
       if (!message) {
-        showToast('⚠️ 請先填寫您的回饋內容！');
+        showToast(t('toast_feedback_empty'));
         if (feedbackMessageInput) feedbackMessageInput.focus();
         return;
       }
@@ -5293,18 +5681,18 @@
       const now = Date.now();
       if (lastFeedbackSubmitAt > 0 && now - lastFeedbackSubmitAt < FEEDBACK_COOLDOWN_MS) {
         const waitSec = Math.ceil((FEEDBACK_COOLDOWN_MS - (now - lastFeedbackSubmitAt)) / 1000);
-        showToast(`⏳ 請稍候 ${waitSec} 秒後再送出下一則回饋`);
+        showToast(t('toast_feedback_cooldown', { sec: waitSec }));
         return;
       }
 
       const endpoint = (FEEDBACK_ENDPOINT || '').trim();
       if (!endpoint) {
-        showToast('ℹ️ 尚未設定回饋收件網址，請先於 script.js 填入 FEEDBACK_ENDPOINT');
+        showToast(t('toast_feedback_no_endpoint'));
         return;
       }
 
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        showToast('⚠️ 目前無網路連線，請連網後再試！');
+        showToast(t('toast_feedback_offline'));
         return;
       }
 
@@ -5320,9 +5708,8 @@
       };
 
       isSubmittingFeedback = true;
-      const origText = submitFeedbackBtn.textContent;
       submitFeedbackBtn.disabled = true;
-      submitFeedbackBtn.textContent = '送出中...';
+      submitFeedbackBtn.textContent = t('btn_submitting');
       if (closeFeedbackModalBtn) closeFeedbackModalBtn.disabled = true;
 
       try {
@@ -5376,15 +5763,15 @@
           if (feedbackCharCount) feedbackCharCount.textContent = '0 / 1000';
           isSubmittingFeedback = false;
           closeFeedbackModal();
-          showToast('💌 感謝你的回饋，我們已收到！');
+          showToast(t('toast_feedback_sent'));
         }
       } catch (err) {
         console.error('Feedback submission failed:', err);
-        showToast('⚠️ 送出失敗，請確認網路連線或稍後再試！');
+        showToast(t('toast_feedback_failed'));
       } finally {
         isSubmittingFeedback = false;
         submitFeedbackBtn.disabled = false;
-        submitFeedbackBtn.textContent = origText;
+        submitFeedbackBtn.textContent = t('btn_submit_feedback');
         if (closeFeedbackModalBtn) closeFeedbackModalBtn.disabled = false;
       }
     });
@@ -5502,10 +5889,190 @@
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         e.stopPropagation();
-        deleteStickerById(s.id, '🗑️ 已透過鍵盤刪除貼圖！');
+        deleteStickerById(s.id, t('toast_sticker_deleted_kbd'));
         return;
       }
     }
   }, true);
+
+  /* =====================================================================
+     Multi-Language DOM Application, Language Switcher & System Bootstrap
+     ===================================================================== */
+  function applyI18nToDom() {
+    const meta = (I18N.langMeta && I18N.langMeta[currentLang]) || {
+      htmlLang: currentLang === 'en' ? 'en' : 'zh-Hant',
+      switchToLabel: currentLang === 'en' ? '繁中' : 'EN',
+      switchToTitle: currentLang === 'en' ? '切換為繁體中文' : 'Switch to English'
+    };
+
+    if (document.documentElement) {
+      document.documentElement.lang = meta.htmlLang;
+    }
+
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const langToggleLabel = document.getElementById('langToggleLabel');
+    if (langToggleLabel) langToggleLabel.textContent = meta.switchToLabel;
+    if (langToggleBtn) {
+      langToggleBtn.title = meta.switchToTitle;
+      langToggleBtn.setAttribute('aria-label', meta.switchToTitle);
+    }
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-html');
+      if (key) el.innerHTML = t(key);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.title = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key));
+    });
+    document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-label');
+      if (key) el.setAttribute('label', t(key));
+    });
+
+    // Dynamic Month Pills (1~12)
+    const shortMonths = (I18N.monthShort && I18N.monthShort[currentLang]) || [];
+    document.querySelectorAll('#monthPillsSelect .month-pill[data-month-target]').forEach((pill) => {
+      const target = pill.getAttribute('data-month-target');
+      const mNum = parseInt(target, 10);
+      if (!isNaN(mNum) && mNum >= 1 && mNum <= TOTAL_MONTH_PAGES && shortMonths[mNum - 1]) {
+        pill.textContent = shortMonths[mNum - 1];
+      }
+    });
+
+    // Cover Hero Month Dropdown
+    const longMonths = (I18N.monthLong && I18N.monthLong[currentLang]) || [];
+    if (DOM.coverHeroMonthSelect && longMonths.length === TOTAL_MONTH_PAGES) {
+      Array.from(DOM.coverHeroMonthSelect.options).forEach((opt, i) => {
+        if (longMonths[i]) opt.textContent = longMonths[i];
+      });
+    }
+
+    // Memorial Month Dropdown
+    const compactMonths = (I18N.monthCompact && I18N.monthCompact[currentLang]) || [];
+    if (DOM.newMemorialMonth && compactMonths.length === TOTAL_MONTH_PAGES) {
+      Array.from(DOM.newMemorialMonth.options).forEach((opt, i) => {
+        if (compactMonths[i]) opt.textContent = compactMonths[i];
+      });
+    }
+
+    // Refresh save status, dynamic lists, mobile preview toggle & open modals
+    const saveTextEl = document.getElementById('saveStatusText');
+    if (saveTextEl) saveTextEl.textContent = t(currentSaveStatusKey);
+
+    updateMemorialDayDropdown();
+    updateCustomMemorialList();
+    syncMobilePreviewPane();
+    updateFeedbackEnvPreview();
+
+    if (quickDayModal && quickDayModal.classList.contains('open') && quickModalDateText) {
+      quickModalDateText.textContent = formatMonthDay(currentQuickDate.month, currentQuickDate.day);
+    }
+    if (pdfModal && pdfModal.classList.contains('open')) {
+      refreshPdfDpiAuditBanner();
+    }
+    const tourOverlayEl = document.getElementById('tourOverlay');
+    if (tourOverlayEl && tourOverlayEl.classList.contains('open')) {
+      const activeStep = tourSteps[currentTourStep];
+      const liveTarget = activeStep ? document.querySelector(activeStep.targetSelector) : null;
+      if (liveTarget) positionTourHighlight(liveTarget, activeStep);
+    }
+  }
+
+  function setLanguage(nextLang, options = { notify: true }) {
+    const supported = Array.isArray(I18N.supportedLangs) ? I18N.supportedLangs : ['zh', 'en'];
+    if (!supported.includes(nextLang)) return;
+
+    const prevLang = currentLang;
+    if (prevLang === nextLang) {
+      applyI18nToDom();
+      return;
+    }
+
+    // 僅自動替換「尚未被使用者修改」的預設語錄，保留使用者自訂語錄
+    const prevDefaults = getDefaultQuotes(prevLang);
+    const nextDefaults = getDefaultQuotes(nextLang);
+    state.months.forEach((m, i) => {
+      if (m && m.quote === prevDefaults[i]) {
+        m.quote = nextDefaults[i];
+      }
+    });
+
+    currentLang = nextLang;
+
+    // 若使用者未手動勾選／取消「台灣節假日」，依語系預設規則同步（中文開啟、英文關閉）
+    if (!taiwanHolidaysTouched) {
+      state.showTaiwanHolidays = (nextLang === 'zh');
+    }
+
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch (e) {}
+
+    applyI18nToDom();
+    syncFormInputsFromState();
+    renderApp();
+
+    if (options && options.notify) {
+      showToast(t('toast_lang_switched'));
+    }
+  }
+
+  const langToggleBtnEl = document.getElementById('langToggleBtn');
+  if (langToggleBtnEl) {
+    langToggleBtnEl.addEventListener('click', () => {
+      const nextLang = (currentLang === 'zh') ? 'en' : 'zh';
+      setLanguage(nextLang, { notify: true });
+    });
+  }
+
+  // System Bootstrap: 先同步套用介面語系與預設表單狀態（避免英文介面閃現已勾選台灣節假日），再嘗試還原 IndexedDB 進度
+  applyI18nToDom();
+  syncFormInputsFromState();
+  (async () => {
+    try {
+      const restored = await ProjectStorage.loadProject(true);
+      applyI18nToDom();
+      if (!restored) {
+        syncFormInputsFromState();
+        updateCustomMemorialList();
+        updateMemorialDayDropdown();
+        autoFitZoom();
+        renderApp();
+      }
+
+      // 檢查是否首次進入並執行引導教學 (Onboarding Tour)
+      let hasSeenTour = false;
+      try {
+        hasSeenTour = localStorage.getItem('JKR_SEEN_TOUR') === 'true';
+      } catch (e) {}
+
+      if (!hasSeenTour) {
+        setTimeout(() => {
+          startGuidedTour();
+        }, 800);
+      }
+    } catch (e) {
+      console.warn('Initial load fallback:', e);
+      applyI18nToDom();
+      syncFormInputsFromState();
+      updateCustomMemorialList();
+      updateMemorialDayDropdown();
+      autoFitZoom();
+      renderApp();
+    }
+  })();
 
 })();
