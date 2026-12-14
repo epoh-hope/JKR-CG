@@ -839,6 +839,20 @@
       pill.classList.toggle('active', isActive);
     });
 
+    // #2: 手機單行橫向月份列自動平滑置中至目前選取月份（不影響頁面的垂直捲動）
+    const pillsContainer = document.getElementById('monthPillsSelect');
+    if (pillsContainer && window.innerWidth <= 768) {
+      const activePill = pillsContainer.querySelector('.month-pill.active');
+      if (activePill && typeof activePill.offsetLeft === 'number') {
+        const targetLeft = activePill.offsetLeft - (pillsContainer.clientWidth - activePill.offsetWidth) / 2;
+        if (typeof pillsContainer.scrollTo === 'function') {
+          pillsContainer.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        } else {
+          pillsContainer.scrollLeft = Math.max(0, targetLeft);
+        }
+      }
+    }
+
     if (state.currentPageIndex === 0) {
       DOM.coverEditFields.style.display = 'block';
       DOM.monthEditFields.style.display = 'none';
@@ -970,6 +984,13 @@
   }
 
   function syncStickerUi(isAngleSnapped = false) {
+    const stickerCountBadge = document.getElementById('stickerCountBadge');
+    if (stickerCountBadge) {
+      const count = Array.isArray(state.stickers) ? state.stickers.length : 0;
+      stickerCountBadge.textContent = String(count);
+      stickerCountBadge.classList.toggle('has-items', count > 0);
+    }
+
     const s = findStickerById(state.selectedStickerId);
     const isVisibleOnPage = s && (state.viewMode === 'all' || s.month === state.currentPageIndex);
 
@@ -2821,6 +2842,10 @@
   document.querySelectorAll('#coverStyleSelector .cover-style-card').forEach(card => {
     card.addEventListener('click', () => {
       state.cover.style = card.getAttribute('data-cover-style') || 'collage';
+      // 封面版型移至「版型」分頁後，若正在單頁檢視其他月份，切換封面版型時自動跳回封面即時預覽效果
+      if (state.viewMode === 'single' && state.currentPageIndex !== 0) {
+        state.currentPageIndex = 0;
+      }
       renderApp();
       triggerAutoSave();
     });
@@ -2846,11 +2871,15 @@
 
   document.querySelectorAll('.sidebar-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.sidebar-tab').forEach(t => {
+        const isCurrent = (t === tab);
+        t.classList.toggle('active', isCurrent);
+        t.setAttribute('aria-selected', String(isCurrent));
+      });
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
       const paneId = tab.getAttribute('data-tab');
-      document.getElementById(paneId).classList.add('active');
+      const paneEl = document.getElementById(paneId);
+      if (paneEl) paneEl.classList.add('active');
     });
   });
 
@@ -4704,8 +4733,12 @@
             document.getElementById('singlePageViewBtn').classList.add('active');
             document.getElementById('allPagesViewBtn').classList.remove('active');
           }
-          // 確保左側分頁切回「圖文設定」，直接看到對應月份的相片／語錄編輯區
-          document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-tab') === 'tab-monthly'));
+          // 確保左側分頁切回「圖文」，直接看到對應月份的相片／語錄編輯區
+          document.querySelectorAll('.sidebar-tab').forEach(t => {
+            const isMonthly = t.getAttribute('data-tab') === 'tab-monthly';
+            t.classList.toggle('active', isMonthly);
+            t.setAttribute('aria-selected', String(isMonthly));
+          });
           document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-monthly'));
           const sidebarContentEl = document.querySelector('.sidebar-content');
           if (sidebarContentEl) sidebarContentEl.scrollTop = 0;
@@ -4825,6 +4858,13 @@
   }, { passive: true });
 
   function updateCustomMemorialList() {
+    const countBadge = document.getElementById('customMemorialCountBadge');
+    if (countBadge) {
+      const count = Array.isArray(state.customMemorials) ? state.customMemorials.length : 0;
+      countBadge.textContent = String(count);
+      countBadge.classList.toggle('has-items', count > 0);
+    }
+
     if (state.customMemorials.length === 0) {
       DOM.customMemorialList.innerHTML = `<div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">${escapeHtml(t('empty_memorials'))}</div>`;
       return;

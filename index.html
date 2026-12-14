@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261214n">
+  <link rel="stylesheet" href="styles.css?v=20261214o">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -121,14 +121,18 @@
         </div>
       </div>
 
-      <div class="sidebar-tabs">
-        <button class="sidebar-tab active" data-tab="tab-monthly">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span data-i18n="tab_monthly">圖文設定</span>
+      <div class="sidebar-tabs" role="tablist">
+        <button type="button" class="sidebar-tab active" data-tab="tab-monthly" role="tab" aria-selected="true">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span data-i18n="tab_monthly">圖文</span>
         </button>
-        <button class="sidebar-tab" data-tab="tab-style">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-          <span data-i18n="tab_style">版型色彩</span>
+        <button type="button" class="sidebar-tab" data-tab="tab-style" role="tab" aria-selected="false">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          <span data-i18n="tab_style">版型</span>
+        </button>
+        <button type="button" class="sidebar-tab" data-tab="tab-decor" role="tab" aria-selected="false">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          <span data-i18n="tab_decor">紀念貼圖</span>
         </button>
       </div>
 
@@ -150,36 +154,38 @@
               <input type="file" id="singlePhotoInput" accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
             </div>
 
-            <!-- Photo Position Tuning -->
-            <div class="form-group" style="margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-              <label class="form-label" style="font-size: 12px; margin-bottom: 6px; font-weight: 600;">
+            <!-- Photo Position Tuning (Collapsible Accordion to keep mobile editor compact) -->
+            <details class="sidebar-accordion" id="photoPositionAccordion">
+              <summary class="sidebar-accordion-summary">
                 <span data-i18n="label_photo_pos">調整主圖片顯示位置</span>
-              </label>
-              
-              <div style="margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="vOffsetSlider" data-i18n="label_v_offset">上下垂直位移</label>
-                  <span id="vOffsetValue">50%</span>
+                <svg class="sidebar-accordion-chevron" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              <div class="sidebar-accordion-body">
+                <div style="margin-bottom: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                    <label for="vOffsetSlider" data-i18n="label_v_offset">上下垂直位移</label>
+                    <span id="vOffsetValue">50%</span>
+                  </div>
+                  <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
                 </div>
-                <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
-              </div>
 
-              <div style="margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="hOffsetSlider" data-i18n="label_h_offset">左右水平位移</label>
-                  <span id="hOffsetValue">50%</span>
+                <div style="margin-bottom: 8px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                    <label for="hOffsetSlider" data-i18n="label_h_offset">左右水平位移</label>
+                    <span id="hOffsetValue">50%</span>
+                  </div>
+                  <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
                 </div>
-                <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
-              </div>
 
-              <div style="margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
-                  <label for="photoZoomSlider" data-i18n="label_photo_zoom">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
-                  <span id="photoZoomValue">100%</span>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                    <label for="photoZoomSlider" data-i18n="label_photo_zoom">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
+                    <span id="photoZoomValue">100%</span>
+                  </div>
+                  <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
                 </div>
-                <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
               </div>
-            </div>
+            </details>
 
             <!-- Monthly Personal Quote -->
             <div class="form-group">
@@ -255,44 +261,6 @@
           <!-- Cover Setting Fields -->
           <div id="coverEditFields" style="display: block;">
             <div class="form-group">
-              <label class="form-label">
-                <span data-i18n="label_cover_style">封面版型風格</span>
-              </label>
-              <div style="display: flex; flex-direction: column; gap: 6px;" id="coverStyleSelector">
-                <div class="font-card layout-option-card cover-style-card active" data-cover-style="collage">
-                  <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
-                    <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
-                    <rect x="3" y="3" width="24" height="20" rx="1.6" fill="currentColor" fill-opacity="0.22"/>
-                    <circle cx="9.5" cy="9" r="2" fill="currentColor" fill-opacity="0.45"/>
-                    <path d="M4.2 21.5L11.5 14.5L17 18.8L21 15.8L25.8 21.5H4.2Z" fill="currentColor" fill-opacity="0.35"/>
-                    <rect x="3" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                    <rect x="11.4" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                    <rect x="19.8" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                    <rect x="3" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                    <rect x="11.4" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                    <rect x="19.8" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
-                  </svg>
-                  <div class="layout-card-info">
-                    <div class="font-card-title" data-i18n="cover_style_collage_title">經典合集 (12 月縮圖)</div>
-                    <div class="font-card-sample" style="font-size: 11px;" data-i18n="cover_style_collage_desc">主視覺大圖搭配下方 12 個月膠捲縮圖</div>
-                  </div>
-                </div>
-                <div class="font-card layout-option-card cover-style-card" data-cover-style="editorial">
-                  <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
-                    <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="currentColor" fill-opacity="0.20"/>
-                    <circle cx="11" cy="12" r="2.2" fill="currentColor" fill-opacity="0.42"/>
-                    <path d="M2 27L11 17.5L17.5 23L22.5 19L28 25V36H2V27Z" fill="currentColor" fill-opacity="0.30"/>
-                    <rect x="4" y="25.5" width="13.5" height="4.4" rx="1" fill="white" fill-opacity="0.92"/>
-                    <rect x="4" y="31.5" width="10" height="1.8" rx="0.9" fill="white" fill-opacity="0.78"/>
-                  </svg>
-                  <div class="layout-card-info">
-                    <div class="font-card-title" data-i18n="cover_style_editorial_title">雜誌畫報</div>
-                    <div class="font-card-sample" style="font-size: 11px;" data-i18n="cover_style_editorial_desc">全幅滿版大片，純淨單一大字 2027 排版</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="form-group">
               <label class="form-label" for="coverTitleInput">
                 <span data-i18n="label_cover_title">封面主標題</span>
               </label>
@@ -330,133 +298,9 @@
               <input type="text" class="form-control" id="coverFooterInput" value="DESIGNED WITH HEART · 2027 CALENDAR COLLECTION">
             </div>
           </div>
-
-          <!-- Custom Memorial Days Manager -->
-          <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
-            <label class="form-label" for="newMemorialMonth">
-              <span data-i18n="label_custom_memorials">自訂紀念日</span>
-            </label>
-
-            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 8px;">
-              <input type="checkbox" id="jkrMemorialsCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
-              <label for="jkrMemorialsCheckbox" data-i18n="label_jkr_memorials" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
-                顯示 JKR 專屬紀念日（7 號 、生日、官方紀念日）
-              </label>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
-              <input type="checkbox" id="taiwanHolidaysCheckbox" checked style="width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;">
-              <label for="taiwanHolidaysCheckbox" data-i18n="label_tw_holidays" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
-                顯示 2027 台灣國定假日與節慶
-              </label>
-            </div>
-            
-            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <select class="form-control" id="newMemorialMonth" style="flex: 1;" data-i18n-aria="aria_memorial_month" aria-label="選擇紀念月份">
-                <option value="1">1月</option>
-                <option value="2">2月</option>
-                <option value="3">3月</option>
-                <option value="4">4月</option>
-                <option value="5" selected>5月</option>
-                <option value="6">6月</option>
-                <option value="7">7月</option>
-                <option value="8">8月</option>
-                <option value="9">9月</option>
-                <option value="10">10月</option>
-                <option value="11">11月</option>
-                <option value="12">12月</option>
-              </select>
-              <select class="form-control" id="newMemorialDay" style="flex: 1;" data-i18n-aria="aria_memorial_day" aria-label="選擇紀念日期"></select>
-            </div>
-
-            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <input type="text" class="form-control" id="newMemorialLabel" data-i18n-placeholder="placeholder_memorial_label" data-i18n-aria="aria_memorial_label" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="12" aria-label="輸入紀念日名稱">
-              <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" data-i18n-aria="aria_memorial_emoji" aria-label="輸入紀念日Emoji">
-            </div>
-
-            <div id="quickEmojiContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; background: #f8fafc; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);"></div>
-
-            <button class="btn btn-primary btn-sm" id="addMemorialBtn" data-i18n="btn_add_memorial" style="width: 100%; margin-bottom: 12px;">
-              ＋ 新增此紀念日
-            </button>
-
-            <!-- Custom Memorial List -->
-            <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #f8fafc;">
-              <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;" data-i18n="empty_memorials">尚未新增自訂紀念日</div>
-            </div>
-          </div>
-
-          <!-- Section E: Custom Stickers -->
-          <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
-            <label class="form-label" for="stickerInput">
-              <span data-i18n="label_custom_stickers">自訂貼圖</span>
-              <span class="form-hint" data-i18n="hint_custom_stickers">上傳手繪、Emoji 或裝飾圖</span>
-            </label>
-            
-            <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px;">
-              <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-              <div class="upload-box-icon">✨</div>
-              <div class="upload-box-title" data-i18n="upload_sticker_title">點擊上傳貼圖圖片</div>
-              <div class="upload-box-hint" data-i18n="upload_sticker_hint">支援 PNG, JPG (多選上傳)</div>
-            </div>
-
-            <!-- Active Sticker Controls -->
-            <div id="activeStickerControls" style="display: none; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 10px;">
-              <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
-                <span data-i18n="label_adjust_sticker">調整貼圖</span>
-                <div style="display: flex; gap: 4px;">
-                  <button class="btn btn-sm btn-outline" id="resetStickerBtn" data-i18n="btn_reset_short" style="padding: 1px 6px; font-size: 10px;">回復</button>
-                  <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" data-i18n="btn_duplicate" style="padding: 1px 6px; font-size: 10px;">複製</button>
-                  <button class="btn btn-sm btn-outline" id="deleteStickerBtn" data-i18n="btn_delete" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
-                </div>
-              </div>
-
-              <!-- Layer Order Controls -->
-              <div style="margin-bottom: 8px; display: flex; gap: 6px;">
-                <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" data-i18n="btn_bring_front" data-i18n-title="btn_bring_front_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
-                  ⇧ 移至最上層
-                </button>
-                <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" data-i18n="btn_send_back" data-i18n-title="btn_send_back_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
-                  ⇩ 移至最下層
-                </button>
-              </div>
-
-              <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerXSlider" data-i18n="label_sticker_x">水平位置 (X)</label>
-                  <span id="stickerXValue">50%</span>
-                </div>
-                <input type="range" id="stickerXSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
-              </div>
-
-              <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerYSlider" data-i18n="label_sticker_y">垂直位置 (Y)</label>
-                  <span id="stickerYValue">50%</span>
-                </div>
-                <input type="range" id="stickerYSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
-              </div>
-
-              <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerRotateSlider" data-i18n="label_sticker_rotate">旋轉角度</label>
-                  <span id="stickerRotateValue">0°</span>
-                </div>
-                <input type="range" id="stickerRotateSlider" min="-180" max="180" value="0" style="width: 100%; height: 4px; cursor: pointer;">
-              </div>
-
-              <div>
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                  <label for="stickerSizeSlider" data-i18n="label_sticker_size">貼圖大小</label>
-                  <span id="stickerSizeValue">80px</span>
-                </div>
-                <input type="range" id="stickerSizeSlider" min="30" max="250" value="80" style="width: 100%; height: 4px; cursor: pointer;">
-              </div>
-            </div>
-          </div>
         </div>
 
-        <!-- Tab 2: Style, Size, Font & Theme Settings -->
+        <!-- Tab 2: Style, Size, Cover/Month Layout, Font & Theme Settings -->
         <div class="tab-pane" id="tab-style">
           <div class="form-group">
             <label class="form-label">
@@ -478,13 +322,53 @@
             </div>
           </div>
 
-          <!-- Desktop Calendar Templates -->
+          <!-- Cover Layout Style (2-Column Unified Card Grid) -->
           <div class="form-group">
             <label class="form-label">
-              <span data-i18n="label_layout_templates">版型範本</span>
+              <span data-i18n="label_cover_style">封面版型風格</span>
             </label>
-            <div style="display: flex; flex-direction: column; gap: 6px;" id="layoutSelector">
-              <div class="font-card layout-option-card active" data-layout="classic">
+            <div class="layout-card-grid" id="coverStyleSelector">
+              <div class="font-card layout-option-card layout-grid-card cover-style-card active" data-cover-style="collage">
+                <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
+                  <rect x="3" y="3" width="24" height="20" rx="1.6" fill="currentColor" fill-opacity="0.22"/>
+                  <circle cx="9.5" cy="9" r="2" fill="currentColor" fill-opacity="0.45"/>
+                  <path d="M4.2 21.5L11.5 14.5L17 18.8L21 15.8L25.8 21.5H4.2Z" fill="currentColor" fill-opacity="0.35"/>
+                  <rect x="3" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  <rect x="11.4" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  <rect x="19.8" y="25" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  <rect x="3" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  <rect x="11.4" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                  <rect x="19.8" y="30" width="7.2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.24"/>
+                </svg>
+                <div class="layout-card-info">
+                  <div class="font-card-title" data-i18n="cover_style_collage_title">經典合集</div>
+                  <div class="font-card-sample" data-i18n="cover_style_collage_desc">12 個月縮圖膠捲</div>
+                </div>
+              </div>
+              <div class="font-card layout-option-card layout-grid-card cover-style-card" data-cover-style="editorial">
+                <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+                  <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="currentColor" fill-opacity="0.20"/>
+                  <circle cx="11" cy="12" r="2.2" fill="currentColor" fill-opacity="0.42"/>
+                  <path d="M2 27L11 17.5L17.5 23L22.5 19L28 25V36H2V27Z" fill="currentColor" fill-opacity="0.30"/>
+                  <rect x="4" y="25.5" width="13.5" height="4.4" rx="1" fill="white" fill-opacity="0.92"/>
+                  <rect x="4" y="31.5" width="10" height="1.8" rx="0.9" fill="white" fill-opacity="0.78"/>
+                </svg>
+                <div class="layout-card-info">
+                  <div class="font-card-title" data-i18n="cover_style_editorial_title">雜誌畫報</div>
+                  <div class="font-card-sample" data-i18n="cover_style_editorial_desc">滿版大片・單一 2027</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month Page Templates (2x2 Unified Card Grid) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span data-i18n="label_layout_templates">內頁版型範本</span>
+            </label>
+            <div class="layout-card-grid" id="layoutSelector">
+              <div class="font-card layout-option-card layout-grid-card active" data-layout="classic">
                 <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
                   <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
                   <rect x="2.5" y="2.5" width="25" height="16.5" rx="1.5" fill="currentColor" fill-opacity="0.22"/>
@@ -497,12 +381,12 @@
                   <line x1="4" y1="33" x2="26" y2="33" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="2 2"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title" data-i18n="layout_a_title">版型 A：經典上圖下曆 (Classic)</div>
-                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_a_desc">上方滿版寫真，下方清爽大日期網格</div>
+                  <div class="font-card-title" data-i18n="layout_a_title">版型 A・經典</div>
+                  <div class="font-card-sample" data-i18n="layout_a_desc">上圖下曆清爽網格</div>
                 </div>
               </div>
               
-              <div class="font-card layout-option-card" data-layout="split">
+              <div class="font-card layout-option-card layout-grid-card" data-layout="split">
                 <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
                   <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
                   <rect x="2.5" y="2.5" width="11.5" height="33" rx="1.5" fill="currentColor" fill-opacity="0.22"/>
@@ -517,12 +401,12 @@
                   <line x1="16" y1="33" x2="26.5" y2="33" stroke="currentColor" stroke-opacity="0.35" stroke-width="0.9"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title" data-i18n="layout_b_title">版型 B：左右雙拼記事 (Split)</div>
-                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_b_desc">左置滿高寫真，右置日曆與記事欄</div>
+                  <div class="font-card-title" data-i18n="layout_b_title">版型 B・雙拼</div>
+                  <div class="font-card-sample" data-i18n="layout_b_desc">左圖右曆附記事欄</div>
                 </div>
               </div>
 
-              <div class="font-card layout-option-card" data-layout="full">
+              <div class="font-card layout-option-card layout-grid-card" data-layout="full">
                 <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
                   <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="white"/>
                   <rect x="2" y="2" width="26" height="34" rx="2" fill="currentColor" fill-opacity="0.22"/>
@@ -534,12 +418,12 @@
                   <line x1="6.5" y1="30.2" x2="23.5" y2="30.2" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.1" stroke-dasharray="1.8 1.6"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title" data-i18n="layout_c_title">版型 C：全幅滿版圖片 (Glassmorphism)</div>
-                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_c_desc">全幅圖片底座，懸浮圓角毛玻璃日曆卡</div>
+                  <div class="font-card-title" data-i18n="layout_c_title">版型 C・全幅</div>
+                  <div class="font-card-sample" data-i18n="layout_c_desc">滿版寫真毛玻璃卡</div>
                 </div>
               </div>
 
-              <div class="font-card layout-option-card" data-layout="polaroid">
+              <div class="font-card layout-option-card layout-grid-card" data-layout="polaroid">
                 <svg class="layout-thumb" viewBox="0 0 30 38" fill="none" aria-hidden="true">
                   <rect x="0.75" y="0.75" width="28.5" height="36.5" rx="3" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" fill="#f8fafc"/>
                   <rect x="4" y="5" width="22" height="15.5" rx="1.6" fill="white" stroke="currentColor" stroke-opacity="0.28" stroke-width="0.9"/>
@@ -552,8 +436,8 @@
                   <line x1="5" y1="33" x2="25" y2="33" stroke="currentColor" stroke-opacity="0.24" stroke-width="1.1" stroke-dasharray="2 1.8"/>
                 </svg>
                 <div class="layout-card-info">
-                  <div class="font-card-title" data-i18n="layout_d_title">版型 D：拍立得留白畫框 (Polaroid)</div>
-                  <div class="font-card-sample" style="font-size: 11px;" data-i18n="layout_d_desc">微傾角拍立得相紙＋和紙膠帶，白下巴嵌月份印記</div>
+                  <div class="font-card-title" data-i18n="layout_d_title">版型 D・拍立得</div>
+                  <div class="font-card-sample" data-i18n="layout_d_desc">傾角相紙和紙膠帶</div>
                 </div>
               </div>
             </div>
@@ -771,6 +655,147 @@
               </label>
             </div>
           </div>
+        </div>
+
+        <!-- Tab 3: Holidays, Custom Memorials & Stickers -->
+        <div class="tab-pane" id="tab-decor">
+          <!-- Built-in Holiday & JKR Memorial Toggles (Always visible) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span data-i18n="label_holidays_section">內建節日與紀念日</span>
+            </label>
+            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 9px 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 8px;">
+              <input type="checkbox" id="jkrMemorialsCheckbox" checked style="width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+              <label for="jkrMemorialsCheckbox" data-i18n="label_jkr_memorials" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
+                顯示 JKR 專屬紀念日（7 號 、生日、官方紀念日）
+              </label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 9px 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+              <input type="checkbox" id="taiwanHolidaysCheckbox" checked style="width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+              <label for="taiwanHolidaysCheckbox" data-i18n="label_tw_holidays" style="font-size: 12px; font-weight: 500; cursor: pointer; user-select: none; color: var(--ink);">
+                顯示 2027 台灣國定假日與節慶
+              </label>
+            </div>
+          </div>
+
+          <!-- Collapsible Custom Memorial Days Manager -->
+          <details class="sidebar-accordion" id="customMemorialAccordion">
+            <summary class="sidebar-accordion-summary">
+              <span class="sidebar-accordion-title">
+                <span data-i18n="label_custom_memorials">自訂紀念日</span>
+                <span class="accordion-count-badge" id="customMemorialCountBadge">0</span>
+              </span>
+              <svg class="sidebar-accordion-chevron" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="sidebar-accordion-body">
+              <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                <select class="form-control" id="newMemorialMonth" style="flex: 1;" data-i18n-aria="aria_memorial_month" aria-label="選擇紀念月份">
+                  <option value="1">1月</option>
+                  <option value="2">2月</option>
+                  <option value="3">3月</option>
+                  <option value="4">4月</option>
+                  <option value="5" selected>5月</option>
+                  <option value="6">6月</option>
+                  <option value="7">7月</option>
+                  <option value="8">8月</option>
+                  <option value="9">9月</option>
+                  <option value="10">10月</option>
+                  <option value="11">11月</option>
+                  <option value="12">12月</option>
+                </select>
+                <select class="form-control" id="newMemorialDay" style="flex: 1;" data-i18n-aria="aria_memorial_day" aria-label="選擇紀念日期"></select>
+              </div>
+
+              <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                <input type="text" class="form-control" id="newMemorialLabel" data-i18n-placeholder="placeholder_memorial_label" data-i18n-aria="aria_memorial_label" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="12" aria-label="輸入紀念日名稱">
+                <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" data-i18n-aria="aria_memorial_emoji" aria-label="輸入紀念日Emoji">
+              </div>
+
+              <div id="quickEmojiContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; background: #ffffff; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);"></div>
+
+              <button class="btn btn-primary btn-sm" id="addMemorialBtn" data-i18n="btn_add_memorial" style="width: 100%; margin-bottom: 10px;">
+                ＋ 新增此紀念日
+              </button>
+
+              <!-- Custom Memorial List -->
+              <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #ffffff;">
+                <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;" data-i18n="empty_memorials">尚未新增自訂紀念日</div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Collapsible Custom Stickers Section (Open by default so stickers are 1-tap reachable) -->
+          <details class="sidebar-accordion" id="stickersAccordion" open>
+            <summary class="sidebar-accordion-summary">
+              <span class="sidebar-accordion-title">
+                <span data-i18n="label_custom_stickers">自訂貼圖</span>
+                <span class="accordion-count-badge" id="stickerCountBadge">0</span>
+              </span>
+              <svg class="sidebar-accordion-chevron" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="sidebar-accordion-body">
+              <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px; background: #ffffff;">
+                <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                <div class="upload-box-icon">✨</div>
+                <div class="upload-box-title" data-i18n="upload_sticker_title">點擊上傳貼圖圖片</div>
+                <div class="upload-box-hint" data-i18n="upload_sticker_hint">支援 PNG, JPG (多選上傳)</div>
+              </div>
+
+              <!-- Active Sticker Controls -->
+              <div id="activeStickerControls" style="display: none; background: #ffffff; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
+                  <span data-i18n="label_adjust_sticker">調整貼圖</span>
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn btn-sm btn-outline" id="resetStickerBtn" data-i18n="btn_reset_short" style="padding: 1px 6px; font-size: 10px;">回復</button>
+                    <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" data-i18n="btn_duplicate" style="padding: 1px 6px; font-size: 10px;">複製</button>
+                    <button class="btn btn-sm btn-outline" id="deleteStickerBtn" data-i18n="btn_delete" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
+                  </div>
+                </div>
+
+                <!-- Layer Order Controls -->
+                <div style="margin-bottom: 8px; display: flex; gap: 6px;">
+                  <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" data-i18n="btn_bring_front" data-i18n-title="btn_bring_front_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
+                    ⇧ 移至最上層
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" data-i18n="btn_send_back" data-i18n-title="btn_send_back_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
+                    ⇩ 移至最下層
+                  </button>
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerXSlider" data-i18n="label_sticker_x">水平位置 (X)</label>
+                    <span id="stickerXValue">50%</span>
+                  </div>
+                  <input type="range" id="stickerXSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerYSlider" data-i18n="label_sticker_y">垂直位置 (Y)</label>
+                    <span id="stickerYValue">50%</span>
+                  </div>
+                  <input type="range" id="stickerYSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerRotateSlider" data-i18n="label_sticker_rotate">旋轉角度</label>
+                    <span id="stickerRotateValue">0°</span>
+                  </div>
+                  <input type="range" id="stickerRotateSlider" min="-180" max="180" value="0" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerSizeSlider" data-i18n="label_sticker_size">貼圖大小</label>
+                    <span id="stickerSizeValue">80px</span>
+                  </div>
+                  <input type="range" id="stickerSizeSlider" min="30" max="250" value="80" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- Sidebar Footer Actions (Scrolled at bottom of sidebar to maximize viewport height) -->
@@ -1141,7 +1166,7 @@
     </div>
   </div>
 
-  <script defer src="i18n.js?v=20261214n"></script>
-  <script defer src="script.js?v=20261214n"></script>
+  <script defer src="i18n.js?v=20261214o"></script>
+  <script defer src="script.js?v=20261214o"></script>
 </body>
 </html>
