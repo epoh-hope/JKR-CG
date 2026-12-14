@@ -2337,8 +2337,17 @@ function trackAppEvent(eventName, params = {}) {}
     }
   });
 
-  document.getElementById('batchUploadInput').addEventListener('change', (e) => {
+  const batchUploadBtn = document.getElementById('batchUploadBtn');
+  const batchUploadInput = document.getElementById('batchUploadInput');
+  if (batchUploadBtn && batchUploadInput) {
+    batchUploadBtn.addEventListener('click', () => {
+      batchUploadInput.click();
+    });
+  }
+
+  batchUploadInput.addEventListener('change', (e) => {
     const files = Array.from(e.target.files).slice(0, TOTAL_MONTH_PAGES);
+    e.target.value = '';
     if (files.length === 0) return;
 
     let processedCount = 0;
@@ -2495,8 +2504,44 @@ function trackAppEvent(eventName, params = {}) {}
     quickPdfReadyModal.classList.add('open');
   }
 
+  const quickPdfIntroModal = document.getElementById('quickPdfIntroModal');
+  const closeQuickPdfIntroBtn = document.getElementById('closeQuickPdfIntroBtn');
+  const confirmQuickPdfUploadBtn = document.getElementById('confirmQuickPdfUploadBtn');
   const quickPdfUploadInput = document.getElementById('quickPdfUploadInput');
   const quickPdfBtn = document.getElementById('quickPdfBtn');
+
+  function closeQuickPdfIntroModal() {
+    if (quickPdfIntroModal) quickPdfIntroModal.classList.remove('open');
+  }
+
+  if (quickPdfBtn) {
+    quickPdfBtn.addEventListener('click', () => {
+      if (isQuickPdfRunning || isExporting) {
+        showToast('⚠️ PDF 正在產生中，請稍候...');
+        return;
+      }
+      if (quickPdfIntroModal) {
+        quickPdfIntroModal.classList.add('open');
+      } else if (quickPdfUploadInput) {
+        quickPdfUploadInput.click();
+      }
+    });
+  }
+
+  if (closeQuickPdfIntroBtn) {
+    closeQuickPdfIntroBtn.addEventListener('click', closeQuickPdfIntroModal);
+  }
+  if (quickPdfIntroModal) {
+    quickPdfIntroModal.addEventListener('click', (e) => {
+      if (e.target === quickPdfIntroModal) closeQuickPdfIntroModal();
+    });
+  }
+  if (confirmQuickPdfUploadBtn && quickPdfUploadInput) {
+    confirmQuickPdfUploadBtn.addEventListener('click', () => {
+      closeQuickPdfIntroModal();
+      quickPdfUploadInput.click();
+    });
+  }
 
   if (quickPdfUploadInput) {
     quickPdfUploadInput.addEventListener('change', async (e) => {
@@ -3819,9 +3864,8 @@ function trackAppEvent(eventName, params = {}) {}
   let currentTourStep = 0;
   const tourSteps = [
     {
-      elementId: 'batchUploadInput',
-      // 聚光燈聚焦批次上傳圖片按鈕（由 label 代表觸發區塊）
-      targetSelector: 'label[for="batchUploadInput"]',
+      elementId: 'batchUploadBtn',
+      targetSelector: '#batchUploadBtn',
       title: '📸 步驟 1：上傳精選的 12 張圖片',
       body: '',
       position: 'bottom'

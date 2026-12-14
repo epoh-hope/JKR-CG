@@ -26,37 +26,34 @@
     <div class="header-brand">
       <div class="brand-icon">27</div>
       <div class="brand-titles">
-        <h1 style="display: flex; align-items: center;">
-          JKR 月曆產生器
+        <h1>
+          <span class="label-full">JKR 月曆產生器</span>
+          <span class="label-short">JKR 月曆</span>
         </h1>
       </div>
-    </div>
-    <div class="header-actions">
-      <!-- Auto Save Status Indicator -->
-      <div id="saveStatusIndicator" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); padding: 5px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);" title="系統在背景自動儲存所有操作與照片">
-        <span id="saveStatusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
-        <span id="saveStatusText">已自動存檔</span>
+      <!-- Quiet Auto-Save Status Indicator (Google Docs / Figma Pattern) -->
+      <div id="saveStatusIndicator" class="save-status-quiet" title="系統在背景自動儲存所有操作與照片">
+        <span id="saveStatusDot" class="save-status-dot"></span>
+        <span id="saveStatusText" class="save-status-text">已自動存檔</span>
       </div>
+    </div>
 
-      <!-- Super Button: 1-Click Quick PDF (12 Photos -> Direct Default PDF) -->
-      <label for="quickPdfUploadInput" class="btn btn-super" id="quickPdfBtn" title="直接選取 12 張照片，以預設規格一鍵產生純圖極簡 PDF（不含封面文字與每月語錄）">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        <span>一鍵快出 PDF</span>
-      </label>
-      <input type="file" id="quickPdfUploadInput" multiple accept="image/*" style="display: none;">
-
-      <!-- Batch Photo Upload Quick Button -->
-      <label for="batchUploadInput" class="btn btn-outline btn-sm" title="批次上傳圖片自動依序填入 1~12 月" style="cursor: pointer;">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>批次上傳圖片</span>
-      </label>
-      <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
-
-      <!-- Print to PDF / Export Button -->
-      <button class="btn btn-primary" id="exportPdfBtn" title="下載 300DPI 印刷級高解析 PDF">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    <div class="header-actions">
+      <!-- Secondary Export Button (Custom Edited Calendar) -->
+      <button type="button" class="btn btn-tonal header-btn" id="exportPdfBtn" title="匯出目前編輯完成的客製化月曆 PDF">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>下載 PDF</span>
       </button>
+
+      <div class="header-divider" aria-hidden="true"></div>
+
+      <!-- Hero Super Button: 1-Click Quick Calendar PDF -->
+      <button type="button" class="btn btn-super header-btn" id="quickPdfBtn" title="選取 12 張照片，套用預設規格不修改，直接快速產生月曆 PDF（不含封面文字與每月語錄）">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="label-full">快速生成月曆</span>
+        <span class="label-short">快速生成</span>
+      </button>
+      <input type="file" id="quickPdfUploadInput" multiple accept="image/*" style="display: none;">
     </div>
   </header>
 
@@ -66,9 +63,16 @@
     <aside class="app-sidebar">
       <div class="sidebar-month-selector" style="padding: 18px 18px 0 18px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
         <div class="form-group" style="margin-bottom: 12px;">
-          <label class="form-label" for="monthPillsSelect">
-            <span>選擇編輯月份</span>
-          </label>
+          <div class="month-selector-header">
+            <label class="form-label" for="monthPillsSelect" style="margin-bottom: 0;">
+              <span>選擇編輯月份</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm batch-upload-inline-btn" id="batchUploadBtn" title="批次上傳圖片自動依序填入 1~12 月">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>批次上傳圖片</span>
+            </button>
+            <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
+          </div>
           <div class="month-pills-grid" id="monthPillsSelect">
             <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (全年合集)</button>
             <button class="month-pill" data-month-target="1">1 月</button>
@@ -722,11 +726,44 @@
     </div>
   </div>
 
+  <!-- Quick PDF Pre-Flight Intro Modal (Clear Expectations Before Opening Photo Picker) -->
+  <div class="modal-backdrop" id="quickPdfIntroModal">
+    <div class="modal-card quick-pdf-intro-card">
+      <div class="modal-title" style="color: #6d28d9; margin-bottom: 10px;">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>快速生成 2027 月曆 PDF</span>
+      </div>
+      <div class="modal-body">
+        <div class="quick-pdf-checklist">
+          <div class="quick-pdf-check-item">
+            <span class="quick-pdf-check-badge">1</span>
+            <span>一次選取 <strong>12 張照片</strong>，依序自動填入 1～12 月並智慧人臉對焦</span>
+          </div>
+          <div class="quick-pdf-check-item">
+            <span class="quick-pdf-check-badge">2</span>
+            <span>套用<strong>預設極簡規格</strong>（直式 110×150mm、極黑白、<strong>不含封面文字與每月語錄</strong>）</span>
+          </div>
+          <div class="quick-pdf-check-item">
+            <span class="quick-pdf-check-badge">3</span>
+            <span>直接產出高解析 PDF 下載，<strong>不會覆蓋</strong>您目前在編輯器中的進度</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button type="button" class="btn btn-outline" id="closeQuickPdfIntroBtn">取消</button>
+        <button type="button" class="btn btn-super" id="confirmQuickPdfUploadBtn">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>選擇 12 張照片並生成</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Quick PDF Fallback Download Modal (for strict iOS/in-app popup blockers) -->
   <div class="modal-backdrop" id="quickPdfReadyModal">
     <div class="modal-card" style="max-width: 380px; padding: 22px;">
       <div class="modal-title" style="font-size: 16px; margin-bottom: 8px; color: var(--primary);">
-        <span>⚡ 一鍵 PDF 已製作完成</span>
+        <span>⚡ 快速生成月曆 PDF 已完成</span>
       </div>
       <div class="modal-body" style="font-size: 13px;">
         您的 2027 月曆 PDF 已準備就緒，請點擊下方按鈕開啟或儲存檔案。
