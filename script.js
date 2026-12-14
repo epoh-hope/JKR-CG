@@ -212,8 +212,8 @@ function trackAppEvent(eventName, params = {}) {}
     return (yiq >= 128) ? '#0f172a' : '#ffffff';
   }
 
-  function getThemeColors() {
-    if (state.theme === 'custom') {
+  function getThemeColors(themeName = state.theme) {
+    if (themeName === 'custom') {
       const primary = document.getElementById('customPrimaryColor')?.value || '#2563eb';
       const bg = document.getElementById('customBgColor')?.value || '#ffffff';
       return {
@@ -233,13 +233,13 @@ function trackAppEvent(eventName, params = {}) {}
       navy: { bg: '#f4f8fa', text: '#0f2533', accent: '#0B486B', secondary: '#e1ecf0', border: '#cbdce3', holiday: '#ef4444' },
       purple: { bg: '#faf5ff', text: '#3b0764', accent: '#663399', secondary: '#f3e8ff', border: '#e9d5ff', holiday: '#ef4444' }
     };
-    return themes[state.theme] || themes.minimal;
+    return themes[themeName] || themes.minimal;
   }
 
   /* =====================================================================
      Calendar Calculation Helpers
      ===================================================================== */
-  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true) {
+  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials) {
     const firstDayDate = new Date(year, monthZeroIndexed, 1);
     const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
     
@@ -286,7 +286,7 @@ function trackAppEvent(eventName, params = {}) {}
         holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
       }
 
-      const customMatch = state.customMemorials.find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
+      const customMatch = (customMemorialsList || []).find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
       if (customMatch) {
         isPersonalMemorial = true;
         let userLabel = '';
@@ -836,13 +836,14 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   const VectorCalendarRenderer = {
-    async renderCoverPage(spec, theme) {
+    async renderCoverPage(spec, theme, srcState = state, options = {}) {
       const canvas = document.createElement('canvas');
       const widthPx = mm2px(spec.widthMm);
       const heightPx = mm2px(spec.heightMm);
       canvas.width = widthPx;
       canvas.height = heightPx;
       const ctx = canvas.getContext('2d');
+      const hideEditableCoverText = !!options.hideEditableCoverText;
 
       // 1. Page Background
       ctx.fillStyle = theme.bg;
@@ -850,36 +851,41 @@ function trackAppEvent(eventName, params = {}) {}
 
       const margin = mm2px(spec.orientation === 'landscape' ? 6 : 5);
       const heroW = widthPx - margin * 2;
-      const heroH = heightPx * 0.63;
+      const filmGap = mm2px(hideEditableCoverText ? 4 : 3.5);
+      const filmH = heightPx * (hideEditableCoverText ? 0.23 : 0.22);
+      const heroH = hideEditableCoverText
+        ? (heightPx - margin * 2 - filmGap - filmH)
+        : (heightPx * 0.63);
       const heroX = margin;
       const heroY = margin;
 
       // 2. Hero Card Photo Injection (Full Res 300 DPI crop)
-      const heroIdx = state.cover.heroMonthIndex !== undefined ? state.cover.heroMonthIndex : DEFAULT_COVER_HERO_MONTH_INDEX;
-      const heroMonth = state.months[heroIdx];
+      const heroIdx = srcState.cover.heroMonthIndex !== undefined ? srcState.cover.heroMonthIndex : DEFAULT_COVER_HERO_MONTH_INDEX;
+      const heroMonth = srcState.months[heroIdx];
       await drawPhotoCover(ctx, heroMonth.photo, heroX, heroY, heroW, heroH, heroMonth.objectPositionX, heroMonth.objectPositionY, heroMonth.photoZoom, mm2px(3));
 
-      // 3. Hero Overlay Gradient
+      // 3. Hero Overlay Gradient & Typography
       ctx.save();
       ctx.beginPath();
       drawRoundRect(ctx, heroX, heroY, heroW, heroH, mm2px(3));
       ctx.clip();
-      const grad = ctx.createLinearGradient(0, heroY + heroH * 0.35, 0, heroY + heroH);
+      const grad = ctx.createLinearGradient(0, heroY + heroH * (hideEditableCoverText ? 0.62 : 0.35), 0, heroY + heroH);
       grad.addColorStop(0, 'rgba(0,0,0,0.02)');
-      grad.addColorStop(1, 'rgba(0,0,0,0.55)');
+      grad.addColorStop(1, hideEditableCoverText ? 'rgba(0,0,0,0.38)' : 'rgba(0,0,0,0.55)');
       ctx.fillStyle = grad;
       ctx.fillRect(heroX, heroY, heroW, heroH);
 
-      // Hero Typography (Pure Vector Quality)
       const textPadX = heroX + mm2px(6);
       const textBottomY = heroY + heroH - mm2px(6);
 
-      // Badge
+      // Static Badge ("ANNUAL CALENDAR · 2027")
       ctx.font = `700 ${mm2px(2.6)}px -apple-system, sans-serif`;
       const badgeText = "ANNUAL CALENDAR · 2027";
       const badgeW = ctx.measureText(badgeText).width + mm2px(5);
       const badgeH = mm2px(4.5);
-      const badgeY = textBottomY - mm2px(18);
+      const badgeY = hideEditableCoverText
+        ? (textBottomY - badgeH)
+        : (textBottomY - mm2px(18));
       ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = mm2px(0.3);
@@ -890,23 +896,24 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.fillStyle = '#ffffff';
       ctx.fillText(badgeText, textPadX + mm2px(2.5), badgeY + mm2px(3.2));
 
-      // Main Title
-      ctx.font = `800 ${mm2px(7.0)}px ${state.fontFamily}, -apple-system, sans-serif`;
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-      ctx.shadowBlur = mm2px(2);
-      ctx.fillText(state.cover.title || '2027 MEMORIES', textPadX, textBottomY - mm2px(7));
-      ctx.shadowColor = 'transparent';
+      if (!hideEditableCoverText) {
+        // Main Title
+        ctx.font = `800 ${mm2px(7.0)}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        ctx.shadowBlur = mm2px(2);
+        ctx.fillText(srcState.cover.title || '2027 MEMORIES', textPadX, textBottomY - mm2px(7));
+        ctx.shadowColor = 'transparent';
 
-      // Subtitle
-      ctx.font = `500 ${mm2px(3.4)}px ${state.fontFamily}, -apple-system, sans-serif`;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.fillText(state.cover.subtitle || 'Jao Kwam Rak', textPadX, textBottomY - mm2px(1.5));
+        // Subtitle
+        ctx.font = `500 ${mm2px(3.4)}px ${srcState.fontFamily}, -apple-system, sans-serif`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillText(srcState.cover.subtitle || 'Jao Kwam Rak', textPadX, textBottomY - mm2px(1.5));
+      }
       ctx.restore();
 
       // 4. 11-Month Filmstrip Grid
-      const filmY = heroY + heroH + mm2px(3.5);
-      const filmH = heightPx * 0.22;
+      const filmY = heroY + heroH + filmGap;
       const filmW = heroW;
       ctx.fillStyle = theme.secondary;
       ctx.beginPath();
@@ -923,7 +930,7 @@ function trackAppEvent(eventName, params = {}) {}
       let colIdx = 0;
       for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
         if (i === heroIdx) continue;
-        const m = state.months[i];
+        const m = srcState.months[i];
         const itemX = heroX + stripPad + colIdx * (itemW + itemGap);
         const itemY = filmY + stripPad;
 
@@ -939,35 +946,37 @@ function trackAppEvent(eventName, params = {}) {}
         colIdx++;
       }
 
-      // 5. Footer Line & Text
-      const footerY = filmY + filmH + mm2px(3);
-      ctx.strokeStyle = theme.border;
-      ctx.lineWidth = mm2px(0.3);
-      ctx.beginPath();
-      ctx.moveTo(heroX, footerY);
-      ctx.lineTo(heroX + heroW, footerY);
-      ctx.stroke();
+      // 5. Footer Line & Text (omitted when hideEditableCoverText is enabled)
+      if (!hideEditableCoverText) {
+        const footerY = filmY + filmH + mm2px(3);
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = mm2px(0.3);
+        ctx.beginPath();
+        ctx.moveTo(heroX, footerY);
+        ctx.lineTo(heroX + heroW, footerY);
+        ctx.stroke();
 
-      ctx.font = `500 ${mm2px(2.6)}px -apple-system, sans-serif`;
-      ctx.fillStyle = theme.text;
-      ctx.globalAlpha = 0.7;
-      ctx.textAlign = 'center';
-      ctx.fillText(state.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION', widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(1));
-      ctx.globalAlpha = 1.0;
-      ctx.textAlign = 'left';
+        ctx.font = `500 ${mm2px(2.6)}px -apple-system, sans-serif`;
+        ctx.fillStyle = theme.text;
+        ctx.globalAlpha = 0.7;
+        ctx.textAlign = 'center';
+        ctx.fillText(srcState.cover.footer || 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION', widthPx / 2, footerY + (heightPx - footerY) / 2 + mm2px(1));
+        ctx.globalAlpha = 1.0;
+        ctx.textAlign = 'left';
+      }
 
       // 6. Bleed & Binder Safe Area Guide (if enabled)
-      if (state.hasBleed) {
+      if (srcState.hasBleed) {
         this.drawBleedGuide(ctx, widthPx, heightPx);
       }
 
       // 7. Stickers for Cover (month 0)
-      await this.drawPageStickers(ctx, 0, widthPx, heightPx, spec);
+      await this.drawPageStickers(ctx, 0, widthPx, heightPx, spec, srcState.stickers);
 
       return canvas;
     },
 
-    async renderMonthPage(monthNum, spec, theme) {
+    async renderMonthPage(monthNum, spec, theme, srcState = state, options = {}) {
       const canvas = document.createElement('canvas');
       const widthPx = mm2px(spec.widthMm);
       const heightPx = mm2px(spec.heightMm);
@@ -980,8 +989,8 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.fillRect(0, 0, widthPx, heightPx);
 
       const idx = monthNum - 1;
-      const monthData = state.months[idx];
-      const layout = state.layout || 'classic';
+      const monthData = srcState.months[idx];
+      const layout = srcState.layout || 'classic';
 
       let photoX, photoY, photoW, photoH;
       let calX, calY, calW, calH;
@@ -1039,7 +1048,7 @@ function trackAppEvent(eventName, params = {}) {}
       const headerH = mm2px(spec.orientation === 'landscape' ? 8 : 9);
 
       // Big Month Number
-      ctx.font = `800 ${headerH}px ${state.fontFamily}, sans-serif`;
+      ctx.font = `800 ${headerH}px ${srcState.fontFamily}, sans-serif`;
       ctx.fillStyle = theme.accent;
       ctx.fillText(monthNumStr, contentX, curY + headerH * 0.88);
 
@@ -1052,12 +1061,12 @@ function trackAppEvent(eventName, params = {}) {}
         monthEnSize = headerH * 0.28; // scale down to prevent overlapping in narrow split layout
         yearEnSize = headerH * 0.38;
       }
-      ctx.font = `700 ${monthEnSize}px ${state.fontFamily}, sans-serif`;
+      ctx.font = `700 ${monthEnSize}px ${srcState.fontFamily}, sans-serif`;
       ctx.fillStyle = theme.text;
       ctx.fillText(monthEnStr.toUpperCase(), contentX + monthNumW + mm2px(3), curY + headerH * 0.82);
 
       // Year "2027" (Right aligned)
-      ctx.font = `600 ${yearEnSize}px ${state.fontFamily}, sans-serif`;
+      ctx.font = `600 ${yearEnSize}px ${srcState.fontFamily}, sans-serif`;
       ctx.fillStyle = theme.accent;
       ctx.textAlign = 'right';
       ctx.fillText('2027', contentX + contentW, curY + headerH * 0.82);
@@ -1074,11 +1083,11 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.stroke();
       curY += mm2px(2.5);
 
-      // Monthly Quote Box (if present)
-      const quoteText = monthData.quote?.trim();
+      // Monthly Quote Box (if present & not hidden)
+      const quoteText = options.hideMonthlyQuotes ? '' : monthData.quote?.trim();
       if (quoteText) {
         const quoteLineH = mm2px(3.2);
-        ctx.font = `italic 500 ${mm2px(2.6)}px ${state.fontFamily}, sans-serif`;
+        ctx.font = `italic 500 ${mm2px(2.6)}px ${srcState.fontFamily}, sans-serif`;
         const quoteLines = layout === 'split' ? 2 : (spec.orientation === 'landscape' ? 1 : 2);
         
         if (layout === 'split') {
@@ -1119,12 +1128,12 @@ function trackAppEvent(eventName, params = {}) {}
       }
 
       // Weekdays Header Row
-      const isWeekStartSun = (state.weekStart === 'sun');
+      const isWeekStartSun = (srcState.weekStart === 'sun');
       const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
       const colW = contentW / 7;
       const weekdayH = mm2px(spec.orientation === 'landscape' ? 3.5 : 4.0);
 
-      ctx.font = `700 ${mm2px(2.5)}px ${state.fontFamily}, sans-serif`;
+      ctx.font = `700 ${mm2px(2.5)}px ${srcState.fontFamily}, sans-serif`;
       ctx.textAlign = 'center';
       weekdays.forEach((wd, i) => {
         const isWeekend = isWeekStartSun ? (i === 0 || i === 6) : (i === 5 || i === 6);
@@ -1135,7 +1144,7 @@ function trackAppEvent(eventName, params = {}) {}
       curY += weekdayH + mm2px(1.5);
 
       // Days Matrix
-      const days = getMonthCalendarDays(state.year, idx, isWeekStartSun);
+      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials);
       const numRows = days.length / 7;
       const remainingH = (calY + calH - padBottom) - curY;
       const rowH = remainingH / numRows;
@@ -1151,7 +1160,7 @@ function trackAppEvent(eventName, params = {}) {}
         const dateNumY = cellY + mm2px(3.6);
 
         if (!cell.currentMonth) {
-          ctx.font = `500 ${mm2px(2.8)}px ${state.fontFamily}, sans-serif`;
+          ctx.font = `500 ${mm2px(2.8)}px ${srcState.fontFamily}, sans-serif`;
           ctx.fillStyle = theme.text;
           ctx.globalAlpha = 0.22;
           ctx.textAlign = 'center';
@@ -1161,7 +1170,7 @@ function trackAppEvent(eventName, params = {}) {}
         }
 
         const isHolidayDay = cell.isNationalHoliday || cell.isSunday || cell.isSaturday;
-        ctx.font = `700 ${mm2px(3.4)}px ${state.fontFamily}, sans-serif`;
+        ctx.font = `700 ${mm2px(3.4)}px ${srcState.fontFamily}, sans-serif`;
         ctx.fillStyle = isHolidayDay ? theme.holiday : theme.text;
         ctx.textAlign = 'center';
         ctx.fillText(String(cell.day), centerX, dateNumY);
@@ -1172,7 +1181,7 @@ function trackAppEvent(eventName, params = {}) {}
           if (layout === 'split') {
             tagFontSize = mm2px(1.3); // scale down for narrow split columns
           }
-          const tagFont = `600 ${tagFontSize}px ${state.fontFamily}, sans-serif`;
+          const tagFont = `600 ${tagFontSize}px ${srcState.fontFamily}, sans-serif`;
           ctx.font = tagFont;
           ctx.fillStyle = cell.isNationalHoliday ? theme.holiday : theme.text;
           ctx.globalAlpha = cell.isNationalHoliday ? 1.0 : 0.85;
@@ -1190,12 +1199,12 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.textAlign = 'left';
 
       // Bleed & Binder Safe Area Guide (if enabled)
-      if (state.hasBleed) {
+      if (srcState.hasBleed) {
         this.drawBleedGuide(ctx, widthPx, heightPx);
       }
 
       // Stickers for this month
-      await this.drawPageStickers(ctx, monthNum, widthPx, heightPx, spec);
+      await this.drawPageStickers(ctx, monthNum, widthPx, heightPx, spec, srcState.stickers);
 
       return canvas;
     },
@@ -1230,8 +1239,8 @@ function trackAppEvent(eventName, params = {}) {}
       ctx.restore();
     },
 
-    async drawPageStickers(ctx, pageIndex, widthPx, heightPx, spec) {
-      const pageStickers = state.stickers.filter(s => s.month === pageIndex);
+    async drawPageStickers(ctx, pageIndex, widthPx, heightPx, spec, stickersList = state.stickers) {
+      const pageStickers = (stickersList || []).filter(s => s.month === pageIndex);
       for (const s of pageStickers) {
         const img = await loadImage(s.src);
         if (!img) continue;
@@ -1300,7 +1309,7 @@ function trackAppEvent(eventName, params = {}) {}
       }, 150);
     },
 
-    async exportDirectPdf(onProgress) {
+    async exportDirectPdf(onProgress, exportOptions = {}) {
       if (isExporting) {
         showToast("⚠️ PDF 正在產生中，請稍候...");
         return false;
@@ -1318,8 +1327,10 @@ function trackAppEvent(eventName, params = {}) {}
           throw new Error('未載入 jsPDF 元件');
         }
 
-        const spec = PRINT_SPECS[state.size] || PRINT_SPECS.portrait;
-        const theme = getThemeColors();
+        const srcState = exportOptions.srcState || state;
+        const renderOptions = exportOptions.renderOptions || {};
+        const spec = PRINT_SPECS[srcState.size] || PRINT_SPECS.portrait;
+        const theme = getThemeColors(srcState.theme);
 
         const pdf = new jsPDFConstructor({
           orientation: spec.orientation,
@@ -1332,7 +1343,7 @@ function trackAppEvent(eventName, params = {}) {}
 
         // Page 1: Cover Page
         if (onProgress) onProgress(1, totalPages);
-        const coverCanvas = await VectorCalendarRenderer.renderCoverPage(spec, theme);
+        const coverCanvas = await VectorCalendarRenderer.renderCoverPage(spec, theme, srcState, renderOptions);
         const coverImgData = coverCanvas.toDataURL('image/jpeg', 0.95);
         pdf.addImage(coverImgData, 'JPEG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
         coverCanvas.width = 0; coverCanvas.height = 0; // immediate deallocation
@@ -1340,7 +1351,7 @@ function trackAppEvent(eventName, params = {}) {}
         // Pages 2-13: Months 1..12
         for (let m = 1; m <= TOTAL_MONTH_PAGES; m++) {
           if (onProgress) onProgress(m + 1, totalPages);
-          const monthCanvas = await VectorCalendarRenderer.renderMonthPage(m, spec, theme);
+          const monthCanvas = await VectorCalendarRenderer.renderMonthPage(m, spec, theme, srcState, renderOptions);
           const monthImgData = monthCanvas.toDataURL('image/jpeg', 0.95);
           pdf.addPage([spec.widthMm, spec.heightMm], spec.orientation);
           pdf.addImage(monthImgData, 'JPEG', 0, 0, spec.widthMm, spec.heightMm, undefined, 'FAST');
@@ -1348,7 +1359,7 @@ function trackAppEvent(eventName, params = {}) {}
         }
 
         // Mobile & Desktop Reliable Download
-        const filename = `2027_JKR_Calendar_${state.size.toUpperCase()}_300DPI.pdf`;
+        const filename = exportOptions.filename || `2027_JKR_Calendar_${srcState.size.toUpperCase()}_300DPI.pdf`;
         const pdfBlob = pdf.output('blob');
         const blobUrl = URL.createObjectURL(pdfBlob);
 
@@ -1360,6 +1371,7 @@ function trackAppEvent(eventName, params = {}) {}
           showToast('💡 提示：社群瀏覽器可能限制下載，建議點選右上角使用 Safari/Chrome 開啟！');
         }
 
+        let keepBlobAliveForFallback = false;
         if (isIOS) {
           // iOS Safari: open blob in new tab so user can use native Share/Save sheet
           const newWindow = window.open(blobUrl, '_blank');
@@ -1370,6 +1382,10 @@ function trackAppEvent(eventName, params = {}) {}
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
+            if (typeof exportOptions.onIosPopupBlocked === 'function') {
+              keepBlobAliveForFallback = true;
+              exportOptions.onIosPopupBlocked(blobUrl, filename);
+            }
           }
         } else {
           // Android & Desktop
@@ -1381,7 +1397,9 @@ function trackAppEvent(eventName, params = {}) {}
           document.body.removeChild(a);
         }
 
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+        if (!keepBlobAliveForFallback) {
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+        }
         return true;
       } catch (err) {
         console.error('Vector PDF Export error:', err);
@@ -2341,6 +2359,251 @@ function trackAppEvent(eventName, params = {}) {}
       });
     });
   });
+
+  /* =====================================================================
+     Super Button: 1-Click Default PDF Pipeline (12 Photos -> Instant PDF)
+     ===================================================================== */
+  function resizeImageAsync(file, maxSide) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const blobUrl = URL.createObjectURL(file);
+
+      img.onload = () => {
+        try {
+          let width = img.width;
+          let height = img.height;
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          canvas.width = 0;
+          canvas.height = 0;
+          URL.revokeObjectURL(blobUrl);
+          resolve(dataUrl);
+        } catch (err) {
+          URL.revokeObjectURL(blobUrl);
+          reject(err);
+        }
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+        const reader = new FileReader();
+        reader.onload = (evt) => resolve(evt.target.result);
+        reader.onerror = () => reject(new Error('無法讀取照片檔案'));
+        reader.readAsDataURL(file);
+      };
+
+      img.src = blobUrl;
+    });
+  }
+
+  function detectPhotoFocusAsync(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const fallback = () => ({
+          objectPositionX: 50,
+          objectPositionY: img.height > img.width ? 15 : 50,
+          photoZoom: 100
+        });
+        try {
+          if (typeof tracking === 'undefined' || !tracking.ViolaJones || !tracking.ViolaJones.classifiers || !tracking.ViolaJones.classifiers.face) {
+            resolve(fallback());
+            return;
+          }
+          const tracker = new tracking.ObjectTracker('face');
+          tracker.setInitialScale(4);
+          tracker.setStepSize(2);
+          tracker.setEdgesDensity(0.1);
+
+          const detectWidth = 400;
+          const detectHeight = Math.max(1, Math.round(400 * (img.height / img.width)));
+          const canvas = document.createElement('canvas');
+          canvas.width = detectWidth;
+          canvas.height = detectHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, detectWidth, detectHeight);
+          const imageData = ctx.getImageData(0, 0, detectWidth, detectHeight);
+          canvas.width = 0;
+          canvas.height = 0;
+
+          tracker.on('track', (event) => {
+            if (event.data && event.data.length > 0) {
+              const chosenFace = event.data.length >= 2
+                ? [...event.data].sort((a, b) => a.x - b.x)[0]
+                : event.data[0];
+              const faceCenterX = chosenFace.x + chosenFace.width / 2;
+              const faceCenterY = chosenFace.y + chosenFace.height / 2;
+              resolve({
+                objectPositionX: Math.max(0, Math.min(100, Math.round((faceCenterX / detectWidth) * 100))),
+                objectPositionY: Math.max(0, Math.min(100, Math.round((faceCenterY / detectHeight) * 100))),
+                photoZoom: 100
+              });
+            } else {
+              resolve(fallback());
+            }
+          });
+          tracker.track(imageData.data, detectWidth, detectHeight);
+        } catch (err) {
+          resolve(fallback());
+        }
+      };
+      img.onerror = () => resolve({ objectPositionX: 50, objectPositionY: 50, photoZoom: 100 });
+      img.src = dataUrl;
+    });
+  }
+
+  let isQuickPdfRunning = false;
+  let pendingQuickPdfBlobUrl = null;
+  const quickPdfReadyModal = document.getElementById('quickPdfReadyModal');
+  const quickPdfFallbackLink = document.getElementById('quickPdfFallbackLink');
+  const closeQuickPdfReadyBtn = document.getElementById('closeQuickPdfReadyBtn');
+
+  function closeQuickPdfReadyModal() {
+    if (quickPdfReadyModal) quickPdfReadyModal.classList.remove('open');
+    if (pendingQuickPdfBlobUrl) {
+      const urlToRevoke = pendingQuickPdfBlobUrl;
+      pendingQuickPdfBlobUrl = null;
+      setTimeout(() => URL.revokeObjectURL(urlToRevoke), 5000);
+    }
+  }
+
+  if (closeQuickPdfReadyBtn) {
+    closeQuickPdfReadyBtn.addEventListener('click', closeQuickPdfReadyModal);
+  }
+
+  function showQuickPdfReadyModal(blobUrl, filename) {
+    if (!quickPdfReadyModal || !quickPdfFallbackLink) return;
+    if (pendingQuickPdfBlobUrl && pendingQuickPdfBlobUrl !== blobUrl) {
+      URL.revokeObjectURL(pendingQuickPdfBlobUrl);
+    }
+    pendingQuickPdfBlobUrl = blobUrl;
+    quickPdfFallbackLink.href = blobUrl;
+    quickPdfFallbackLink.download = filename;
+    quickPdfReadyModal.classList.add('open');
+  }
+
+  const quickPdfUploadInput = document.getElementById('quickPdfUploadInput');
+  const quickPdfBtn = document.getElementById('quickPdfBtn');
+
+  if (quickPdfUploadInput) {
+    quickPdfUploadInput.addEventListener('change', async (e) => {
+      const allFiles = Array.from(e.target.files || []);
+      e.target.value = ''; // 允許重新選取同一組照片
+
+      if (allFiles.length === 0) return;
+
+      if (isQuickPdfRunning || isExporting) {
+        showToast('⚠️ PDF 正在產生中，請稍候...');
+        return;
+      }
+
+      const imageFiles = allFiles.filter(f => !f.type || f.type.startsWith('image/'));
+      if (imageFiles.length < TOTAL_MONTH_PAGES) {
+        showToast(`⚠️ 一鍵快出需要 12 張照片（目前已選 ${imageFiles.length} 張），請重新選取 12 張照片！`);
+        return;
+      }
+
+      const selectedFiles = imageFiles.slice(0, TOTAL_MONTH_PAGES);
+      if (imageFiles.length > TOTAL_MONTH_PAGES) {
+        showToast(`ℹ️ 已選取前 ${TOTAL_MONTH_PAGES} 張照片，開始製作預設 PDF...`);
+      }
+
+      isQuickPdfRunning = true;
+      if (quickPdfBtn) quickPdfBtn.classList.add('is-busy');
+
+      const spinner = document.getElementById('loadingSpinnerOverlay');
+      const progressText = document.getElementById('loadingOverlayProgress');
+      if (spinner) {
+        spinner.style.display = 'flex';
+        spinner.classList.add('open');
+      }
+
+      try {
+        const maxDim = isMobileDevice() ? 1800 : 2400;
+        const quickMonths = [];
+
+        // 逐張處理照片並立即釋放暫存畫布，避免手機瀏覽器記憶體爆表
+        for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
+          if (progressText) {
+            progressText.textContent = `正在處理第 ${i + 1} / ${TOTAL_MONTH_PAGES} 張照片與人臉智慧對焦...`;
+          }
+          const resizedBase64 = await resizeImageAsync(selectedFiles[i], maxDim);
+          const focus = await detectPhotoFocusAsync(resizedBase64);
+          quickMonths.push({
+            month: i + 1,
+            photo: resizedBase64,
+            quote: '',
+            objectPositionX: focus.objectPositionX,
+            objectPositionY: focus.objectPositionY,
+            photoZoom: focus.photoZoom
+          });
+        }
+
+        const defaultQuickState = {
+          year: 2027,
+          hasBleed: false,
+          size: 'portrait',
+          fontFamily: "'Noto Sans TC', sans-serif",
+          theme: 'minimal',
+          weekStart: 'sun',
+          layout: 'classic',
+          cover: {
+            title: '',
+            subtitle: '',
+            footer: '',
+            heroMonthIndex: DEFAULT_COVER_HERO_MONTH_INDEX
+          },
+          months: quickMonths,
+          customMemorials: [],
+          stickers: []
+        };
+
+        await CalendarExportEngine.exportDirectPdf(
+          (current, total) => {
+            if (progressText) {
+              progressText.textContent = `正在製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
+            }
+          },
+          {
+            srcState: defaultQuickState,
+            filename: '2027_JKR_Calendar_QUICK_300DPI.pdf',
+            renderOptions: {
+              hideEditableCoverText: true,
+              hideMonthlyQuotes: true
+            },
+            onIosPopupBlocked: showQuickPdfReadyModal
+          }
+        );
+
+        showToast('⚡ 一鍵預設 PDF 製作完成！');
+      } catch (err) {
+        console.error('Quick PDF error:', err);
+        showToast('⚠️ 一鍵產生 PDF 失敗，請確認照片格式後再試一次！');
+      } finally {
+        if (spinner) {
+          spinner.classList.remove('open');
+          setTimeout(() => {
+            spinner.style.display = 'none';
+          }, 200);
+        }
+        if (quickPdfBtn) quickPdfBtn.classList.remove('is-busy');
+        isQuickPdfRunning = false;
+      }
+    });
+  }
 
   // Export Modal Actions
   const pdfModal = document.getElementById('pdfModal');
