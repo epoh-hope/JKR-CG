@@ -362,7 +362,7 @@ body {
 }
 .sidebar-tab {
   flex: 1;
-  padding: 10px 10px;
+  padding: 10px 6px;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-muted);
@@ -374,7 +374,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 .sidebar-tab.active {
   color: var(--primary);

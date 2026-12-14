@@ -29,13 +29,13 @@
   <!-- Custom Favicon & Apple Touch Icon -->
   <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTE4IDE2LjVDMTUgMTAuNSA3IDUgMy41IDcuNSAwLjUgOS42IDIuNSAxOCA3LjUgMTkuNWMzIC45IDYuNS4yIDkuNS0xLjV2LjVjLTMuNSAxLjgtNi41IDUtNS41IDkgMC43IDIuOCA0IDMuOCA2LjUgMS41eiIvPjxwYXRoIGZpbGw9IiMxQzYzOTkiIGQ9Ik0xOCAxNi41QzIxIDEwLjUgMjkgNSAzMi41IDcuNSAzNS41IDkuNiAzMy41IDE4IDI4LjUgMTkuNWMtMyAuOS02LjUuMi05LjUtMS41di41YzMuNSAxLjggNi41IDUgNS41IDktMC43IDIuOC00IDMuOC02LjUgMS41eiIvPjxyZWN0IHg9IjE2LjgiIHk9IjEyIiB3aWR0aD0iMi40IiBoZWlnaHQ9IjE2IiByeD0iMS4yIiBmaWxsPSIjMGYzZDVlIi8+PHBhdGggc3Ryb2tlPSIjMGYzZDVlIiBzdHJva2Utd2lkdGg9IjEuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBkPSJNMTcuMiAxMi41TDE0IDhNMTguOCAxMi41TDIyIDgiLz48L3N2Zz4=">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <!-- Google Fonts: 免費字型選擇（含泰文語錄支援 Noto Sans Thai） -->
+  <!-- Google Fonts: 字型選擇（含泰文語錄支援 Noto Sans Thai） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261214o">
+  <link rel="stylesheet" href="styles.css?v=20261214q">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -124,20 +124,20 @@
       <div class="sidebar-tabs" role="tablist">
         <button type="button" class="sidebar-tab active" data-tab="tab-monthly" role="tab" aria-selected="true">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span data-i18n="tab_monthly">圖文</span>
+          <span data-i18n="tab_monthly">圖文字型</span>
         </button>
         <button type="button" class="sidebar-tab" data-tab="tab-style" role="tab" aria-selected="false">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-          <span data-i18n="tab_style">版型</span>
+          <span data-i18n="tab_style">版型色彩</span>
         </button>
         <button type="button" class="sidebar-tab" data-tab="tab-decor" role="tab" aria-selected="false">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-          <span data-i18n="tab_decor">紀念貼圖</span>
+          <span data-i18n="tab_decor">節日紀念</span>
         </button>
       </div>
 
       <div class="sidebar-content">
-        <!-- Tab 1: Monthly Photo & Quote Editor -->
+        <!-- Tab 1: Monthly Photo, Quote, Font & Stickers Editor -->
         <div class="tab-pane active" id="tab-monthly">
           <div id="monthEditFields" style="display: none;">
             <div class="form-group">
@@ -298,9 +298,174 @@
               <input type="text" class="form-control" id="coverFooterInput" value="DESIGNED WITH HEART · 2027 CALENDAR COLLECTION">
             </div>
           </div>
+
+          <!-- Font Selector (Mobile-Friendly Custom Preview Dropdown, applies to both Cover & Months) -->
+          <div class="form-group" style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;">
+            <label class="form-label" for="fontDropdownTrigger">
+              <span data-i18n="label_free_fonts">字型選擇</span>
+            </label>
+            <div class="font-dropdown" id="fontSelector">
+              <button type="button" class="font-dropdown-trigger" id="fontDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontDropdownMenu">
+                <div class="font-dropdown-trigger-info">
+                  <div class="font-dropdown-current-title" id="fontDropdownCurrentTitle">思源黑體 (Noto Sans TC)</div>
+                  <div class="font-dropdown-current-sample" id="fontDropdownCurrentSample" style="font-family: 'Noto Sans TC', sans-serif;">俐落現代，清晰易讀</div>
+                </div>
+                <svg class="font-dropdown-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+
+              <div class="font-dropdown-menu" id="fontDropdownMenu" role="listbox" aria-labelledby="fontDropdownTrigger">
+                <div class="font-dropdown-group-label" data-i18n="font_group_tc">正體中文</div>
+                <button type="button" class="font-option-item active" role="option" aria-selected="true" data-font="'Noto Sans TC', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
+                    <div class="font-option-sample" style="font-family: 'Noto Sans TC', sans-serif;" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_serif_title">思源宋體 (Noto Serif TC)</div>
+                    <div class="font-option-sample" style="font-family: 'Noto Serif TC', serif;" data-i18n="font_serif_sample">文藝典雅，雋永書卷風</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Zen Maru Gothic', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_maru_title">丸哥特圓體 (Zen Maru Gothic)</div>
+                    <div class="font-option-sample" style="font-family: 'Zen Maru Gothic', sans-serif;" data-i18n="font_maru_sample">圓潤親切，溫柔日常感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'LXGW WenKai TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_wenkai_title">霞鶩文楷 (LXGW WenKai TC)</div>
+                    <div class="font-option-sample" style="font-family: 'LXGW WenKai TC', serif;" data-i18n="font_wenkai_sample">溫潤手寫楷書，文青書信感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Iansui', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_iansui_title">芫荽體 (Iansui)</div>
+                    <div class="font-option-sample" style="font-family: 'Iansui', sans-serif;" data-i18n="font_iansui_sample">台灣硬筆手寫，自然親切感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Huninn', sans-serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_huninn_title">jf open 粉圓 (Huninn)</div>
+                    <div class="font-option-sample" style="font-family: 'Huninn', sans-serif;" data-i18n="font_huninn_sample">台灣在地粉圓，可愛圓潤感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+
+                <div class="font-dropdown-group-label" data-i18n="font_group_latin">歐美英數風格</div>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Playfair Display', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_playfair_title">Playfair 歐風襯線</div>
+                    <div class="font-option-sample" style="font-family: 'Playfair Display', 'Noto Serif TC', serif;" data-i18n="font_playfair_sample">雜誌排版，精緻時尚感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Cormorant Garamond', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_cormorant_title">Cormorant 法式細襯線</div>
+                    <div class="font-option-sample" style="font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;" data-i18n="font_cormorant_sample">2027 · 法式極細襯線，優雅畫報感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Bodoni Moda', 'Noto Serif TC', serif">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_bodoni_title">Bodoni 高訂時尚體</div>
+                    <div class="font-option-sample" style="font-family: 'Bodoni Moda', 'Noto Serif TC', serif;" data-i18n="font_bodoni_sample">2027 · VOGUE 高對比，時尚大片感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Caveat', 'Noto Sans TC', cursive">
+                  <div class="font-option-info">
+                    <div class="font-option-title" data-i18n="font_caveat_title">Caveat 自由手寫體</div>
+                    <div class="font-option-sample" style="font-family: 'Caveat', 'Noto Sans TC', cursive;" data-i18n="font_caveat_sample">手帳隨筆，溫度生活感</div>
+                  </div>
+                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Custom Stickers Section (Applies to both Cover & Months; auto-opens on sticker selection) -->
+          <details class="sidebar-accordion" id="stickersAccordion">
+            <summary class="sidebar-accordion-summary">
+              <span class="sidebar-accordion-title">
+                <span data-i18n="label_custom_stickers">自訂貼圖</span>
+                <span class="accordion-count-badge" id="stickerCountBadge">0</span>
+              </span>
+              <svg class="sidebar-accordion-chevron" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="sidebar-accordion-body">
+              <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px; background: #ffffff;">
+                <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                <div class="upload-box-icon">✨</div>
+                <div class="upload-box-title" data-i18n="upload_sticker_title">點擊上傳貼圖圖片</div>
+                <div class="upload-box-hint" data-i18n="upload_sticker_hint">支援 PNG, JPG (多選上傳)</div>
+              </div>
+
+              <!-- Active Sticker Controls -->
+              <div id="activeStickerControls" style="display: none; background: #ffffff; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
+                  <span data-i18n="label_adjust_sticker">調整貼圖</span>
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn btn-sm btn-outline" id="resetStickerBtn" data-i18n="btn_reset_short" style="padding: 1px 6px; font-size: 10px;">回復</button>
+                    <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" data-i18n="btn_duplicate" style="padding: 1px 6px; font-size: 10px;">複製</button>
+                    <button class="btn btn-sm btn-outline" id="deleteStickerBtn" data-i18n="btn_delete" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
+                  </div>
+                </div>
+
+                <!-- Layer Order Controls -->
+                <div style="margin-bottom: 8px; display: flex; gap: 6px;">
+                  <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" data-i18n="btn_bring_front" data-i18n-title="btn_bring_front_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
+                    ⇧ 移至最上層
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" data-i18n="btn_send_back" data-i18n-title="btn_send_back_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
+                    ⇩ 移至最下層
+                  </button>
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerXSlider" data-i18n="label_sticker_x">水平位置 (X)</label>
+                    <span id="stickerXValue">50%</span>
+                  </div>
+                  <input type="range" id="stickerXSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerYSlider" data-i18n="label_sticker_y">垂直位置 (Y)</label>
+                    <span id="stickerYValue">50%</span>
+                  </div>
+                  <input type="range" id="stickerYSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div style="margin-bottom: 6px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerRotateSlider" data-i18n="label_sticker_rotate">旋轉角度</label>
+                    <span id="stickerRotateValue">0°</span>
+                  </div>
+                  <input type="range" id="stickerRotateSlider" min="-180" max="180" value="0" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
+                    <label for="stickerSizeSlider" data-i18n="label_sticker_size">貼圖大小</label>
+                    <span id="stickerSizeValue">80px</span>
+                  </div>
+                  <input type="range" id="stickerSizeSlider" min="30" max="250" value="80" style="width: 100%; height: 4px; cursor: pointer;">
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <!-- Tab 2: Style, Size, Cover/Month Layout, Font & Theme Settings -->
+        <!-- Tab 2: Style, Size, Cover/Month Layout & Theme Settings -->
         <div class="tab-pane" id="tab-style">
           <div class="form-group">
             <label class="form-label">
@@ -443,98 +608,6 @@
             </div>
           </div>
 
-          <!-- Free Font Choice (Mobile-Friendly Custom Preview Dropdown) -->
-          <div class="form-group">
-            <label class="form-label" for="fontDropdownTrigger">
-              <span data-i18n="label_free_fonts">免費字型選擇</span>
-            </label>
-            <div class="font-dropdown" id="fontSelector">
-              <button type="button" class="font-dropdown-trigger" id="fontDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontDropdownMenu">
-                <div class="font-dropdown-trigger-info">
-                  <div class="font-dropdown-current-title" id="fontDropdownCurrentTitle">思源黑體 (Noto Sans TC)</div>
-                  <div class="font-dropdown-current-sample" id="fontDropdownCurrentSample" style="font-family: 'Noto Sans TC', sans-serif;">俐落現代，清晰易讀</div>
-                </div>
-                <svg class="font-dropdown-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-
-              <div class="font-dropdown-menu" id="fontDropdownMenu" role="listbox" aria-labelledby="fontDropdownTrigger">
-                <div class="font-dropdown-group-label" data-i18n="font_group_tc">正體中文</div>
-                <button type="button" class="font-option-item active" role="option" aria-selected="true" data-font="'Noto Sans TC', sans-serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
-                    <div class="font-option-sample" style="font-family: 'Noto Sans TC', sans-serif;" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Noto Serif TC', serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_serif_title">思源宋體 (Noto Serif TC)</div>
-                    <div class="font-option-sample" style="font-family: 'Noto Serif TC', serif;" data-i18n="font_serif_sample">文藝典雅，雋永書卷風</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Zen Maru Gothic', sans-serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_maru_title">丸哥特圓體 (Zen Maru Gothic)</div>
-                    <div class="font-option-sample" style="font-family: 'Zen Maru Gothic', sans-serif;" data-i18n="font_maru_sample">圓潤親切，溫柔日常感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'LXGW WenKai TC', serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_wenkai_title">霞鶩文楷 (LXGW WenKai TC)</div>
-                    <div class="font-option-sample" style="font-family: 'LXGW WenKai TC', serif;" data-i18n="font_wenkai_sample">溫潤手寫楷書，文青書信感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Iansui', sans-serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_iansui_title">芫荽體 (Iansui)</div>
-                    <div class="font-option-sample" style="font-family: 'Iansui', sans-serif;" data-i18n="font_iansui_sample">台灣硬筆手寫，自然親切感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Huninn', sans-serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_huninn_title">jf open 粉圓 (Huninn)</div>
-                    <div class="font-option-sample" style="font-family: 'Huninn', sans-serif;" data-i18n="font_huninn_sample">台灣在地粉圓，可愛圓潤感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-
-                <div class="font-dropdown-group-label" data-i18n="font_group_latin">歐美英數風格</div>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Playfair Display', 'Noto Serif TC', serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_playfair_title">Playfair 歐風襯線</div>
-                    <div class="font-option-sample" style="font-family: 'Playfair Display', 'Noto Serif TC', serif;" data-i18n="font_playfair_sample">雜誌排版，精緻時尚感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Cormorant Garamond', 'Noto Serif TC', serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_cormorant_title">Cormorant 法式細襯線</div>
-                    <div class="font-option-sample" style="font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;" data-i18n="font_cormorant_sample">2027 · 法式極細襯線，優雅畫報感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Bodoni Moda', 'Noto Serif TC', serif">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_bodoni_title">Bodoni 高訂時尚體</div>
-                    <div class="font-option-sample" style="font-family: 'Bodoni Moda', 'Noto Serif TC', serif;" data-i18n="font_bodoni_sample">2027 · VOGUE 高對比，時尚大片感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Caveat', 'Noto Sans TC', cursive">
-                  <div class="font-option-info">
-                    <div class="font-option-title" data-i18n="font_caveat_title">Caveat 自由手寫體</div>
-                    <div class="font-option-sample" style="font-family: 'Caveat', 'Noto Sans TC', cursive;" data-i18n="font_caveat_sample">手帳隨筆，溫度生活感</div>
-                  </div>
-                  <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
           <!-- Color Theme Palette -->
           <div class="form-group">
             <label class="form-label">
@@ -657,7 +730,7 @@
           </div>
         </div>
 
-        <!-- Tab 3: Holidays, Custom Memorials & Stickers -->
+        <!-- Tab 3: Holidays & Custom Memorials -->
         <div class="tab-pane" id="tab-decor">
           <!-- Built-in Holiday & JKR Memorial Toggles (Always visible) -->
           <div class="form-group">
@@ -678,8 +751,8 @@
             </div>
           </div>
 
-          <!-- Collapsible Custom Memorial Days Manager -->
-          <details class="sidebar-accordion" id="customMemorialAccordion">
+          <!-- Collapsible Custom Memorial Days Manager (Open by default as Tab 3 focuses on holidays & memorials) -->
+          <details class="sidebar-accordion" id="customMemorialAccordion" open>
             <summary class="sidebar-accordion-summary">
               <span class="sidebar-accordion-title">
                 <span data-i18n="label_custom_memorials">自訂紀念日</span>
@@ -720,79 +793,6 @@
               <!-- Custom Memorial List -->
               <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #ffffff;">
                 <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;" data-i18n="empty_memorials">尚未新增自訂紀念日</div>
-              </div>
-            </div>
-          </details>
-
-          <!-- Collapsible Custom Stickers Section (Open by default so stickers are 1-tap reachable) -->
-          <details class="sidebar-accordion" id="stickersAccordion" open>
-            <summary class="sidebar-accordion-summary">
-              <span class="sidebar-accordion-title">
-                <span data-i18n="label_custom_stickers">自訂貼圖</span>
-                <span class="accordion-count-badge" id="stickerCountBadge">0</span>
-              </span>
-              <svg class="sidebar-accordion-chevron" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </summary>
-            <div class="sidebar-accordion-body">
-              <div class="upload-box" id="stickerUploadBox" style="padding: 10px 12px; margin-bottom: 10px; background: #ffffff;">
-                <input type="file" id="stickerInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-                <div class="upload-box-icon">✨</div>
-                <div class="upload-box-title" data-i18n="upload_sticker_title">點擊上傳貼圖圖片</div>
-                <div class="upload-box-hint" data-i18n="upload_sticker_hint">支援 PNG, JPG (多選上傳)</div>
-              </div>
-
-              <!-- Active Sticker Controls -->
-              <div id="activeStickerControls" style="display: none; background: #ffffff; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
-                  <span data-i18n="label_adjust_sticker">調整貼圖</span>
-                  <div style="display: flex; gap: 4px;">
-                    <button class="btn btn-sm btn-outline" id="resetStickerBtn" data-i18n="btn_reset_short" style="padding: 1px 6px; font-size: 10px;">回復</button>
-                    <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" data-i18n="btn_duplicate" style="padding: 1px 6px; font-size: 10px;">複製</button>
-                    <button class="btn btn-sm btn-outline" id="deleteStickerBtn" data-i18n="btn_delete" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
-                  </div>
-                </div>
-
-                <!-- Layer Order Controls -->
-                <div style="margin-bottom: 8px; display: flex; gap: 6px;">
-                  <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" data-i18n="btn_bring_front" data-i18n-title="btn_bring_front_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
-                    ⇧ 移至最上層
-                  </button>
-                  <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" data-i18n="btn_send_back" data-i18n-title="btn_send_back_title" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
-                    ⇩ 移至最下層
-                  </button>
-                </div>
-
-                <div style="margin-bottom: 6px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                    <label for="stickerXSlider" data-i18n="label_sticker_x">水平位置 (X)</label>
-                    <span id="stickerXValue">50%</span>
-                  </div>
-                  <input type="range" id="stickerXSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
-                </div>
-
-                <div style="margin-bottom: 6px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                    <label for="stickerYSlider" data-i18n="label_sticker_y">垂直位置 (Y)</label>
-                    <span id="stickerYValue">50%</span>
-                  </div>
-                  <input type="range" id="stickerYSlider" min="0" max="100" value="50" style="width: 100%; height: 4px; cursor: pointer;">
-                </div>
-
-                <div style="margin-bottom: 6px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                    <label for="stickerRotateSlider" data-i18n="label_sticker_rotate">旋轉角度</label>
-                    <span id="stickerRotateValue">0°</span>
-                  </div>
-                  <input type="range" id="stickerRotateSlider" min="-180" max="180" value="0" style="width: 100%; height: 4px; cursor: pointer;">
-                </div>
-
-                <div>
-                  <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
-                    <label for="stickerSizeSlider" data-i18n="label_sticker_size">貼圖大小</label>
-                    <span id="stickerSizeValue">80px</span>
-                  </div>
-                  <input type="range" id="stickerSizeSlider" min="30" max="250" value="80" style="width: 100%; height: 4px; cursor: pointer;">
-                </div>
               </div>
             </div>
           </details>
@@ -1166,7 +1166,7 @@
     </div>
   </div>
 
-  <script defer src="i18n.js?v=20261214o"></script>
-  <script defer src="script.js?v=20261214o"></script>
+  <script defer src="i18n.js?v=20261214q"></script>
+  <script defer src="script.js?v=20261214q"></script>
 </body>
 </html>

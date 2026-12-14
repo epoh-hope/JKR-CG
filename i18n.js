@@ -209,9 +209,9 @@
         btn_batch_upload: '批次上傳圖片',
         btn_batch_upload_title: '批次上傳圖片自動依序填入 1~12 月',
         pill_cover: '★ 封面 (全年合集)',
-        tab_monthly: '圖文',
-        tab_style: '版型',
-        tab_decor: '紀念貼圖',
+        tab_monthly: '圖文字型',
+        tab_style: '版型色彩',
+        tab_decor: '節日紀念',
 
         // Month Editor
         label_month_photo: '月份主圖片設定',
@@ -289,7 +289,7 @@
         layout_c_desc: '滿版寫真毛玻璃卡',
         layout_d_title: '版型 D・拍立得',
         layout_d_desc: '傾角相紙和紙膠帶',
-        label_free_fonts: '免費字型選擇',
+        label_free_fonts: '字型選擇',
         font_group_tc: '正體中文',
         font_group_latin: '歐美英數風格',
         font_sans_title: '思源黑體 (Noto Sans TC)',
@@ -570,9 +570,9 @@
         btn_batch_upload: 'Batch Upload',
         btn_batch_upload_title: 'Upload up to 12 photos at once to fill Jan–Dec automatically',
         pill_cover: '★ Cover (12-Month Collage)',
-        tab_monthly: 'Content',
-        tab_style: 'Style',
-        tab_decor: 'Dates & Stickers',
+        tab_monthly: 'Media & Font',
+        tab_style: 'Layout & Color',
+        tab_decor: 'Special Days',
 
         // Month Editor
         label_month_photo: 'Monthly Photo',
@@ -650,7 +650,7 @@
         layout_c_desc: 'Full-bleed frosted card',
         layout_d_title: 'D · Polaroid',
         layout_d_desc: 'Tilted frame & tape',
-        label_free_fonts: 'Typography',
+        label_free_fonts: 'Font',
         font_group_tc: 'Traditional Chinese',
         font_group_latin: 'Editorial & Handwritten',
         font_sans_title: 'Noto Sans TC (Clean Sans)',

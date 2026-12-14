@@ -996,6 +996,10 @@
 
     if (isVisibleOnPage) {
       DOM.activeStickerControls.style.display = 'block';
+      const stickersAccordion = document.getElementById('stickersAccordion');
+      if (stickersAccordion && !stickersAccordion.open) {
+        stickersAccordion.open = true;
+      }
       DOM.stickerXSlider.value = Math.round(s.x);
       DOM.stickerXValue.textContent = Math.round(s.x) + '%';
       DOM.stickerYSlider.value = Math.round(s.y);
@@ -2842,7 +2846,7 @@
   document.querySelectorAll('#coverStyleSelector .cover-style-card').forEach(card => {
     card.addEventListener('click', () => {
       state.cover.style = card.getAttribute('data-cover-style') || 'collage';
-      // 封面版型移至「版型」分頁後，若正在單頁檢視其他月份，切換封面版型時自動跳回封面即時預覽效果
+      // 封面版型移至「版型色彩」分頁後，若正在單頁檢視其他月份，切換封面版型時自動跳回封面即時預覽效果
       if (state.viewMode === 'single' && state.currentPageIndex !== 0) {
         state.currentPageIndex = 0;
       }
@@ -4733,7 +4737,7 @@
             document.getElementById('singlePageViewBtn').classList.add('active');
             document.getElementById('allPagesViewBtn').classList.remove('active');
           }
-          // 確保左側分頁切回「圖文」，直接看到對應月份的相片／語錄編輯區
+          // 確保左側分頁切回「圖文字型」，直接看到對應月份的相片／語錄／字型／貼圖編輯區
           document.querySelectorAll('.sidebar-tab').forEach(t => {
             const isMonthly = t.getAttribute('data-tab') === 'tab-monthly';
             t.classList.toggle('active', isMonthly);
