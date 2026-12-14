@@ -2855,111 +2855,330 @@
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
   }
 
-  function autoDetectFace(base64OrUrl, monthIndex, isSilent = false, callback = null) {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        if (typeof tracking === 'undefined' || !tracking.ViolaJones || !tracking.ViolaJones.classifiers || !tracking.ViolaJones.classifiers.face) {
-          const isVertical = img.height > img.width;
-          state.months[monthIndex].objectPositionX = 50;
-          state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
-          if (!isSilent) renderApp();
-          if (callback) callback();
-          return;
+  /* =====================================================================
+     Unified 3-Tier Smart Face Detection & Framing Engine (#F1-#F6)
+     Tier 1: MediaPipe BlazeFace WASM AI (lazy-loaded, tilted/profile/stage-lit)
+     Tier 2: Native Browser FaceDetector API (hardware accelerated where supported)
+     Tier 3: Tuned tracking.js Viola-Jones (100% offline / file:// fallback)
+     ===================================================================== */
+  const MEDIAPIPE_VISION_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const MEDIAPIPE_FACE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+  const FACE_DETECT_MAX_SIDE = 400;
+
+  let mediapipeFaceDetector = null;
+  let mediapipeFaceDetectorPromise = null;
+  let mediapipeUnavailable = false;
+
+  function withTimeout(promise, ms, fallbackValue = null) {
+    return new Promise((resolve) => {
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (!finished) {
+          finished = true;
+          resolve(fallbackValue);
         }
+      }, ms);
+      Promise.resolve(promise).then(
+        (val) => {
+          if (!finished) {
+            finished = true;
+            clearTimeout(timer);
+            resolve(val);
+          }
+        },
+        () => {
+          if (!finished) {
+            finished = true;
+            clearTimeout(timer);
+            resolve(fallbackValue);
+          }
+        }
+      );
+    });
+  }
 
+  async function getMediaPipeFaceDetector() {
+    if (mediapipeFaceDetector) return mediapipeFaceDetector;
+    if (mediapipeUnavailable) return null;
+    // file:// 或離線環境略過遠端 WASM 載入，直接交由原生 API 或 tracking.js 離線處理
+    if (typeof location !== 'undefined' && location.protocol === 'file:') {
+      mediapipeUnavailable = true;
+      return null;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return null;
+    }
+    if (!mediapipeFaceDetectorPromise) {
+      mediapipeFaceDetectorPromise = withTimeout((async () => {
+        const visionPkg = await import(`${MEDIAPIPE_VISION_CDN}/vision_bundle.mjs`);
+        const FilesetResolver = visionPkg.FilesetResolver;
+        const FaceDetector = visionPkg.FaceDetector;
+        if (!FilesetResolver || !FaceDetector) {
+          throw new Error('MediaPipe exports unavailable');
+        }
+        const vision = await FilesetResolver.forVisionTasks(`${MEDIAPIPE_VISION_CDN}/wasm`);
+        const detector = await FaceDetector.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: MEDIAPIPE_FACE_MODEL_URL,
+            delegate: 'CPU' // CPU WASM 避免搶佔 300 DPI Canvas / Safari WebGL 上下文
+          },
+          runningMode: 'IMAGE',
+          minDetectionConfidence: 0.45
+        });
+        mediapipeFaceDetector = detector;
+        return detector;
+      })(), 8000, null).then((det) => {
+        if (!det) {
+          mediapipeUnavailable = true;
+          mediapipeFaceDetectorPromise = null;
+        }
+        return det;
+      });
+    }
+    return mediapipeFaceDetectorPromise;
+  }
+
+  async function detectFacesWithMediaPipe(canvas) {
+    const detector = await getMediaPipeFaceDetector();
+    if (!detector || typeof detector.detect !== 'function') return [];
+    try {
+      const result = detector.detect(canvas);
+      const detections = result && Array.isArray(result.detections) ? result.detections : [];
+      return detections
+        .map((d) => {
+          const bb = d && d.boundingBox;
+          if (!bb) return null;
+          const score = d.categories && d.categories[0] && typeof d.categories[0].score === 'number'
+            ? d.categories[0].score
+            : 0.8;
+          return {
+            x: bb.originX,
+            y: bb.originY,
+            width: bb.width,
+            height: bb.height,
+            score
+          };
+        })
+        .filter(Boolean);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function detectFacesWithNativeApi(canvas) {
+    if (typeof window === 'undefined' || typeof window.FaceDetector !== 'function') return [];
+    try {
+      const nativeDetector = new window.FaceDetector({ fastMode: false, maxDetectedFaces: 6 });
+      const faces = await withTimeout(nativeDetector.detect(canvas), 2000, []);
+      if (!Array.isArray(faces)) return [];
+      return faces
+        .map((f) => {
+          const bb = f && f.boundingBox;
+          if (!bb) return null;
+          return {
+            x: bb.x,
+            y: bb.y,
+            width: bb.width,
+            height: bb.height,
+            score: 0.85
+          };
+        })
+        .filter(Boolean);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function detectFacesWithTrackingJs(imageData, detectW, detectH) {
+    return new Promise((resolve) => {
+      if (typeof tracking === 'undefined' || !tracking.ViolaJones || !tracking.ViolaJones.classifiers || !tracking.ViolaJones.classifiers.face) {
+        resolve([]);
+        return;
+      }
+      let settled = false;
+      const done = (faces) => {
+        if (!settled) {
+          settled = true;
+          resolve(Array.isArray(faces) ? faces : []);
+        }
+      };
+      try {
         const tracker = new tracking.ObjectTracker('face');
-        tracker.setInitialScale(4);
-        tracker.setStepSize(2);
+        // #F2: 調降初始縮放與步長（原 initialScale=4 在 400px 圖上漏抓 <96px 半身／雙人臉）
+        tracker.setInitialScale(1.6);
+        tracker.setStepSize(1.5);
         tracker.setEdgesDensity(0.1);
+        tracker.on('track', (event) => {
+          const list = event && Array.isArray(event.data) ? event.data : [];
+          done(list.map(f => ({ x: f.x, y: f.y, width: f.width, height: f.height, score: 0.7 })));
+        });
+        tracker.track(imageData.data, detectW, detectH);
+        // #F4: 防止極端情況未觸發 'track' 事件導致 Promise 永不結束
+        done([]);
+      } catch (_) {
+        done([]);
+      }
+    });
+  }
 
-        const detectWidth = 400;
-        const detectHeight = Math.round(400 * (img.height / img.width));
+  function computeFallbackFocus(imgW, imgH) {
+    // #F3: 直圖未偵測到人臉時改採 22%（比原 15% 更不易切到頭頂或撞上方 15mm 裝訂孔）
+    const isVertical = imgH > imgW;
+    return {
+      objectPositionX: 50,
+      objectPositionY: isVertical ? 22 : 50,
+      photoZoom: 100,
+      detectedFaces: 0,
+      engine: 'fallback'
+    };
+  }
+
+  function computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine = 'ai') {
+    if (!Array.isArray(rawFaces) || rawFaces.length === 0 || !detectW || !detectH) {
+      return computeFallbackFocus(imgW, imgH);
+    }
+
+    // #F1: 過濾無效框、極小背景誤判雜訊與異常長寬比
+    const minFaceW = Math.max(16, detectW * 0.065);
+    const minFaceH = Math.max(16, detectH * 0.065);
+    const validFaces = rawFaces
+      .map((f) => {
+        const x = Math.max(0, Math.min(detectW, Number(f.x) || 0));
+        const y = Math.max(0, Math.min(detectH, Number(f.y) || 0));
+        const width = Math.max(0, Math.min(detectW - x, Number(f.width) || 0));
+        const height = Math.max(0, Math.min(detectH - y, Number(f.height) || 0));
+        const score = typeof f.score === 'number' ? f.score : 0.75;
+        return { x, y, width, height, score, area: width * height };
+      })
+      .filter((f) => {
+        if (f.width < minFaceW || f.height < minFaceH) return false;
+        if (f.score < 0.4) return false;
+        const aspect = f.width / f.height;
+        return aspect >= 0.55 && aspect <= 1.85;
+      });
+
+    if (validFaces.length === 0) {
+      return computeFallbackFocus(imgW, imgH);
+    }
+
+    // 僅保留主要人物（面積達最大人臉 35% 以上），剔除背景路人與角落雜訊
+    const maxArea = Math.max(...validFaces.map(f => f.area));
+    const primaryFaces = validFaces
+      .filter(f => f.area >= maxArea * 0.35)
+      .sort((a, b) => b.area - a.area)
+      .slice(0, 4);
+
+    // #F1: 單人取主角中心；雙人／多人合照取所有主角人臉的聯集包圍盒中心，不再把右側人物切出畫面
+    const minX = Math.min(...primaryFaces.map(f => f.x));
+    const maxX = Math.max(...primaryFaces.map(f => f.x + f.width));
+    const minY = Math.min(...primaryFaces.map(f => f.y));
+    const maxY = Math.max(...primaryFaces.map(f => f.y + f.height));
+    const groupW = maxX - minX;
+    const groupH = maxY - minY;
+
+    const anchorX = minX + groupW * 0.5;
+    // #F3: 垂直對焦偏眼部上方（單人 0.36、多人 0.40），預留頭髮與頭頂留白不切額頭
+    const verticalWeight = primaryFaces.length === 1 ? 0.36 : 0.40;
+    const anchorY = minY + groupH * verticalWeight;
+
+    const pctX = Math.max(5, Math.min(95, Math.round((anchorX / detectW) * 100)));
+    const pctY = Math.max(5, Math.min(88, Math.round((anchorY / detectH) * 100)));
+
+    return {
+      objectPositionX: pctX,
+      objectPositionY: pctY,
+      photoZoom: 100,
+      detectedFaces: primaryFaces.length,
+      engine
+    };
+  }
+
+  function detectPhotoFocusAsync(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl) {
+        resolve({ objectPositionX: 50, objectPositionY: 50, photoZoom: 100, detectedFaces: 0, engine: 'fallback' });
+        return;
+      }
+      const img = new Image();
+      img.onload = async () => {
+        const imgW = img.naturalWidth || img.width || 1;
+        const imgH = img.naturalHeight || img.height || 1;
+        // #F2: 改以「最長邊上限 400px」縮放偵測畫布，長直圖運算速度更穩定
+        const scale = Math.min(1, FACE_DETECT_MAX_SIDE / Math.max(imgW, imgH));
+        const detectW = Math.max(1, Math.round(imgW * scale));
+        const detectH = Math.max(1, Math.round(imgH * scale));
 
         const canvas = document.createElement('canvas');
-        canvas.width = detectWidth;
-        canvas.height = detectHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, detectWidth, detectHeight);
+        canvas.width = detectW;
+        canvas.height = detectH;
 
-        const imageData = ctx.getImageData(0, 0, detectWidth, detectHeight);
-        
-        tracker.on('track', (event) => {
-          if (event.data && event.data.length > 0) {
-            let chosenFace;
-            if (event.data.length >= 2) {
-              // 若有多人/雙人：依水平 X 座標排序，優先抓取左側人臉
-              const sortedByLeft = [...event.data].sort((a, b) => a.x - b.x);
-              chosenFace = sortedByLeft[0];
-            } else {
-              chosenFace = event.data[0];
-            }
+        try {
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, detectW, detectH);
 
-            const faceCenterX = chosenFace.x + chosenFace.width / 2;
-            const faceCenterY = chosenFace.y + chosenFace.height / 2;
+          // Tier 1 (#F6): MediaPipe BlazeFace WASM AI
+          let rawFaces = await detectFacesWithMediaPipe(canvas);
+          let engine = 'mediapipe';
 
-            let pctX = Math.max(0, Math.min(100, Math.round((faceCenterX / detectWidth) * 100)));
-            let pctY = Math.max(0, Math.min(100, Math.round((faceCenterY / detectHeight) * 100)));
-
-            state.months[monthIndex].objectPositionX = pctX;
-            state.months[monthIndex].objectPositionY = pctY;
-            state.months[monthIndex].photoZoom = 100;
-            state.months[monthIndex].initialPositionX = pctX;
-            state.months[monthIndex].initialPositionY = pctY;
-            state.months[monthIndex].initialZoom = 100;
-
-            if (state.currentPageIndex === monthIndex + 1) {
-              DOM.vOffsetSlider.value = pctY;
-              DOM.vOffsetValue.textContent = pctY + '%';
-              DOM.hOffsetSlider.value = pctX;
-              DOM.hOffsetValue.textContent = pctX + '%';
-              DOM.photoZoomSlider.value = 100;
-              DOM.photoZoomValue.textContent = '100%';
-            }
-
-            if (!isSilent) renderApp();
-          } else {
-            const isVertical = img.height > img.width;
-            const fallbackX = 50;
-            const fallbackY = isVertical ? 15 : 50;
-
-            state.months[monthIndex].objectPositionX = fallbackX;
-            state.months[monthIndex].objectPositionY = fallbackY;
-            state.months[monthIndex].photoZoom = 100;
-            state.months[monthIndex].initialPositionX = fallbackX;
-            state.months[monthIndex].initialPositionY = fallbackY;
-            state.months[monthIndex].initialZoom = 100;
-            
-            if (state.currentPageIndex === monthIndex + 1) {
-              DOM.vOffsetSlider.value = fallbackY;
-              DOM.vOffsetValue.textContent = fallbackY + '%';
-              DOM.hOffsetSlider.value = fallbackX;
-              DOM.hOffsetValue.textContent = fallbackX + '%';
-              DOM.photoZoomSlider.value = 100;
-              DOM.photoZoomValue.textContent = '100%';
-            }
-            
-            renderApp();
+          // Tier 2 (#F5): Native Browser FaceDetector API
+          if (rawFaces.length === 0) {
+            rawFaces = await detectFacesWithNativeApi(canvas);
+            engine = 'native';
           }
-          if (callback) callback();
-        });
 
-        tracker.track(imageData.data, detectWidth, detectHeight);
-      } catch (err) {
-        const isVertical = img.height > img.width;
-        const fallbackX = 50;
-        const fallbackY = isVertical ? 15 : 50;
-        state.months[monthIndex].objectPositionX = fallbackX;
-        state.months[monthIndex].objectPositionY = fallbackY;
-        state.months[monthIndex].photoZoom = 100;
-        state.months[monthIndex].initialPositionX = fallbackX;
-        state.months[monthIndex].initialPositionY = fallbackY;
-        state.months[monthIndex].initialZoom = 100;
+          // Tier 3 (#F2): Tuned tracking.js Offline Fallback
+          if (rawFaces.length === 0) {
+            const imageData = ctx.getImageData(0, 0, detectW, detectH);
+            rawFaces = await detectFacesWithTrackingJs(imageData, detectW, detectH);
+            engine = 'tracking';
+          }
+
+          resolve(computeSmartFocusFromFaces(rawFaces, detectW, detectH, imgW, imgH, engine));
+        } catch (_) {
+          resolve(computeFallbackFocus(imgW, imgH));
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      };
+      img.onerror = () => resolve({ objectPositionX: 50, objectPositionY: 50, photoZoom: 100, detectedFaces: 0, engine: 'fallback' });
+      img.src = dataUrl;
+    });
+  }
+
+  // #F4: 單張／拖曳上傳統一共用 detectPhotoFocusAsync，消除重複實作並補齊 onerror／initialPosition／isSilent 防護
+  function autoDetectFace(base64OrUrl, monthIndex, isSilent = false, callback = null) {
+    detectPhotoFocusAsync(base64OrUrl)
+      .then((focus) => {
+        const targetMonth = state.months[monthIndex];
+        if (targetMonth) {
+          targetMonth.objectPositionX = focus.objectPositionX;
+          targetMonth.objectPositionY = focus.objectPositionY;
+          targetMonth.photoZoom = focus.photoZoom || 100;
+          targetMonth.initialPositionX = focus.objectPositionX;
+          targetMonth.initialPositionY = focus.objectPositionY;
+          targetMonth.initialZoom = focus.photoZoom || 100;
+        }
+
+        if (state.currentPageIndex === monthIndex + 1) {
+          DOM.vOffsetSlider.value = focus.objectPositionY;
+          DOM.vOffsetValue.textContent = focus.objectPositionY + '%';
+          DOM.hOffsetSlider.value = focus.objectPositionX;
+          DOM.hOffsetValue.textContent = focus.objectPositionX + '%';
+          DOM.photoZoomSlider.value = 100;
+          DOM.photoZoomValue.textContent = '100%';
+        }
+
         if (!isSilent) renderApp();
+      })
+      .catch(() => {
+        if (!isSilent) renderApp();
+      })
+      .finally(() => {
         if (callback) callback();
-      }
-    };
-    img.src = base64OrUrl;
+      });
   }
 
   function resizeImage(file, maxSide, callback, options = {}) {
@@ -3218,62 +3437,6 @@
       };
 
       img.src = blobUrl;
-    });
-  }
-
-  function detectPhotoFocusAsync(dataUrl) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => {
-        const fallback = () => ({
-          objectPositionX: 50,
-          objectPositionY: img.height > img.width ? 15 : 50,
-          photoZoom: 100
-        });
-        try {
-          if (typeof tracking === 'undefined' || !tracking.ViolaJones || !tracking.ViolaJones.classifiers || !tracking.ViolaJones.classifiers.face) {
-            resolve(fallback());
-            return;
-          }
-          const tracker = new tracking.ObjectTracker('face');
-          tracker.setInitialScale(4);
-          tracker.setStepSize(2);
-          tracker.setEdgesDensity(0.1);
-
-          const detectWidth = 400;
-          const detectHeight = Math.max(1, Math.round(400 * (img.height / img.width)));
-          const canvas = document.createElement('canvas');
-          canvas.width = detectWidth;
-          canvas.height = detectHeight;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, detectWidth, detectHeight);
-          const imageData = ctx.getImageData(0, 0, detectWidth, detectHeight);
-          canvas.width = 0;
-          canvas.height = 0;
-
-          tracker.on('track', (event) => {
-            if (event.data && event.data.length > 0) {
-              const chosenFace = event.data.length >= 2
-                ? [...event.data].sort((a, b) => a.x - b.x)[0]
-                : event.data[0];
-              const faceCenterX = chosenFace.x + chosenFace.width / 2;
-              const faceCenterY = chosenFace.y + chosenFace.height / 2;
-              resolve({
-                objectPositionX: Math.max(0, Math.min(100, Math.round((faceCenterX / detectWidth) * 100))),
-                objectPositionY: Math.max(0, Math.min(100, Math.round((faceCenterY / detectHeight) * 100))),
-                photoZoom: 100
-              });
-            } else {
-              resolve(fallback());
-            }
-          });
-          tracker.track(imageData.data, detectWidth, detectHeight);
-        } catch (err) {
-          resolve(fallback());
-        }
-      };
-      img.onerror = () => resolve({ objectPositionX: 50, objectPositionY: 50, photoZoom: 100 });
-      img.src = dataUrl;
     });
   }
 

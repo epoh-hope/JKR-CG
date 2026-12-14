@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' blob: https://images.unsplash.com https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' blob: https://images.unsplash.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://storage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>2027_JKR_Calendar</title>
   <meta name="description" content="免費線上製作專屬 2027 年 JKR 客製化桌曆與明信片月曆。提供 4 款質感版型（含拍立得）、台灣節假日、貼圖拼貼與 300 DPI 一鍵輸出 PDF，所有照片僅在本機瀏覽器處理、絕不上傳。">
   <meta name="theme-color" content="#0B486B">
@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261214c">
+  <link rel="stylesheet" href="styles.css?v=20261214d">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -995,7 +995,7 @@
 
         <section class="legal-section">
           <h4>4. 開源元件與素材致謝</h4>
-          <p>PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；人臉對焦採用 <code>tracking.js</code>（BSD-3-Clause License）；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
+          <p>PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License）與 <code>tracking.js</code>（BSD-3-Clause License）離線備援；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
         </section>
       </div>
 
@@ -1036,6 +1036,6 @@
     </div>
   </div>
 
-  <script defer src="script.js?v=20261214c"></script>
+  <script defer src="script.js?v=20261214d"></script>
 </body>
 </html>
