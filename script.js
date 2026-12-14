@@ -971,7 +971,7 @@ function trackAppEvent(eventName, params = {}) {}
       }
       ctx.restore();
 
-      // 4. 12-Month Filmstrip Grid (WYSIWYG parity with preview)
+      // 4. 12-Month Filmstrip Grid (WYSIWYG parity with preview: Landscape 12x1, Portrait/Postcard 6x2)
       const filmY = heroY + heroH + filmGap;
       const filmW = heroW;
       ctx.fillStyle = theme.secondary;
@@ -979,20 +979,28 @@ function trackAppEvent(eventName, params = {}) {}
       drawRoundRect(ctx, heroX, filmY, filmW, filmH, mm2px(2.5));
       ctx.fill();
 
-      const stripPad = mm2px(1.4);
-      const itemGap = mm2px(spec.orientation === 'landscape' ? 1.2 : 0.85);
-      const availableW = filmW - stripPad * 2 - itemGap * (TOTAL_MONTH_PAGES - 1);
-      const itemW = availableW / TOTAL_MONTH_PAGES;
-      const itemH = filmH - stripPad * 2;
+      const isLandscapeCover = spec.orientation === 'landscape';
+      const cols = isLandscapeCover ? TOTAL_MONTH_PAGES : 6;
+      const rows = isLandscapeCover ? 1 : 2;
+      const stripPad = mm2px(isLandscapeCover ? 1.4 : 1.5);
+      const itemGapX = mm2px(isLandscapeCover ? 1.2 : 1.3);
+      const itemGapY = mm2px(1.3);
+      const availableW = filmW - stripPad * 2 - itemGapX * (cols - 1);
+      const availableH = filmH - stripPad * 2 - itemGapY * (rows - 1);
+      const itemW = availableW / cols;
+      const itemH = availableH / rows;
+      const itemRadius = mm2px(isLandscapeCover ? 1.4 : 1.5);
       const enShortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const labelFontPx = mm2px(spec.orientation === 'landscape' ? 2.2 : 1.75);
+      const labelFontPx = mm2px(isLandscapeCover ? 2.2 : 2.1);
 
       for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
         const m = srcState.months[i];
-        const itemX = heroX + stripPad + i * (itemW + itemGap);
-        const itemY = filmY + stripPad;
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const itemX = heroX + stripPad + col * (itemW + itemGapX);
+        const itemY = filmY + stripPad + row * (itemH + itemGapY);
 
-        await drawPhotoCover(ctx, m.photo, itemX, itemY, itemW, itemH, m.objectPositionX, m.objectPositionY, m.photoZoom, mm2px(1.4));
+        await drawPhotoCover(ctx, m.photo, itemX, itemY, itemW, itemH, m.objectPositionX, m.objectPositionY, m.photoZoom, itemRadius);
 
         ctx.font = `700 ${labelFontPx}px -apple-system, sans-serif`;
         ctx.fillStyle = '#ffffff';

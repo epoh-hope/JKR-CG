@@ -1149,7 +1149,7 @@ textarea.form-control {
   font-size: 10px;
 }
 
-/* 12-Month Filmstrip Grid */
+/* 12-Month Filmstrip Grid (Landscape: 12x1 strip; Portrait & Postcard: 6x2 collage) */
 .cover-filmstrip-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -1163,16 +1163,25 @@ textarea.form-control {
   flex-shrink: 0;
 }
 .size-portrait .cover-filmstrip-grid {
-  height: 80px;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  height: 126px;
+  margin: 10px 0 8px;
+  gap: 5px;
+  padding: 6px;
 }
 .size-postcard .cover-filmstrip-grid {
-  height: 64px;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  height: 120px;
   margin: 8px 0 6px;
-  gap: 3px;
-  padding: 4px;
+  gap: 4px;
+  padding: 5px;
 }
 .collage-item {
   position: relative;
+  min-width: 0;
+  min-height: 0;
   border-radius: 6px;
   overflow: hidden;
   background: #e2e8f0;
