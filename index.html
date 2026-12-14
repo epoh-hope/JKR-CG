@@ -622,16 +622,19 @@
           </button>
         </div>
 
-        <div class="page-nav-controls" id="pageNavControls">
-          <button class="btn btn-outline btn-sm" id="prevPageBtn">
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
-            上一頁
-          </button>
-          <div class="page-indicator" id="pageIndicator">1 月 / 12 月</div>
-          <button class="btn btn-outline btn-sm" id="nextPageBtn">
-            下一頁
-            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
+        <div class="toolbar-right-group">
+          <div class="page-nav-controls" id="pageNavControls">
+            <button class="btn btn-outline btn-sm" id="prevPageBtn">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+              上一頁
+            </button>
+            <div class="page-indicator" id="pageIndicator">1 月 / 12 月</div>
+            <button class="btn btn-outline btn-sm" id="nextPageBtn">
+              下一頁
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <button type="button" class="tour-help-btn" id="replayTourBtn" title="重新觀看使用教學" aria-label="重新觀看使用教學">?</button>
         </div>
       </div>
 
@@ -787,7 +790,7 @@
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
       <div class="loading-spinner" style="width: 48px; height: 48px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
       <div>
-        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 PDF</h3>
+        <h3 id="loadingOverlayTitle" style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 PDF</h3>
         <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 220px;" id="loadingOverlayProgress">正在處理高畫質照片與向量排版...</p>
       </div>
     </div>

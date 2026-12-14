@@ -630,10 +630,38 @@ textarea.form-control {
   box-shadow: var(--shadow-sm);
 }
 
+.toolbar-right-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .page-nav-controls {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.tour-help-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+.tour-help-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .page-indicator {
   font-size: 13px;
@@ -1802,6 +1830,7 @@ textarea.form-control {
   padding: 16px;
   border-radius: var(--radius-lg);
   width: 290px;
+  max-width: calc(100vw - 32px);
   box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1);
   z-index: 1002;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1835,6 +1864,10 @@ textarea.form-control {
   to { transform: rotate(360deg); }
 }
 
+.native-print-host {
+  display: none;
+}
+
 @media print {
   body {
     background: white !important;
@@ -1848,7 +1881,8 @@ textarea.form-control {
   .modal-backdrop,
   .app-workspace,
   .toast-message,
-  .sticker-quick-bar {
+  .sticker-quick-bar,
+  .tour-overlay {
     display: none !important;
   }
   #purePrintHost {
