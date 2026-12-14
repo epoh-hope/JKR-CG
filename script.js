@@ -1915,9 +1915,9 @@
         if (typeof pdf.setProperties === 'function') {
           pdf.setProperties({
             title: `2027 JKR Calendar (${spec.name})`,
-            subject: `${spec.widthMm}x${spec.heightMm}mm · 300 DPI · ${isLossless ? 'Lossless PNG' : 'High Quality JPEG 98%'}`,
-            creator: '2027 JKR Calendar Generator (300 DPI Print Engine)',
-            keywords: '2027, JKR, calendar, 300DPI, print-ready'
+            subject: `${spec.widthMm}x${spec.heightMm}mm · ${isLossless ? 'Lossless PNG' : 'High Quality JPEG 98%'}`,
+            creator: '2027 JKR Calendar Generator',
+            keywords: '2027, JKR, calendar, print-ready'
           });
         }
 
@@ -1948,7 +1948,7 @@
         }
 
         // Mobile & Desktop Reliable Download
-        const defaultSuffix = isLossless ? '300DPI_PRINT_PNG' : '300DPI_LITE_JPG';
+        const defaultSuffix = isLossless ? 'PRINT_PNG' : 'LITE_JPG';
         const filename = exportOptions.filename || `2027_JKR_Calendar_${srcState.size.toUpperCase()}_${defaultSuffix}.pdf`;
         const pdfBlob = pdf.output('blob');
         const blobUrl = URL.createObjectURL(pdfBlob);
@@ -3625,13 +3625,13 @@
         await CalendarExportEngine.exportDirectPdf(
           (current, total) => {
             if (progressText) {
-              progressText.textContent = `正在以無損 300 DPI 製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
+              progressText.textContent = `正在製作預設月曆 PDF（第 ${current} / ${total} 頁）...`;
             }
           },
           {
             srcState: defaultQuickState,
             qualityMode: 'lossless',
-            filename: '2027_JKR_Calendar_QUICK_300DPI_PRINT_PNG.pdf',
+            filename: '2027_JKR_Calendar_QUICK_PRINT_PNG.pdf',
             renderOptions: {
               hideEditableCoverText: true,
               hideMonthlyQuotes: true
@@ -3750,8 +3750,8 @@
           const progressText = document.getElementById('loadingOverlayProgress');
           if (progressText) {
             progressText.textContent = isLossless
-              ? `正在以 300 DPI 無損 PNG 渲染第 ${current} / ${total} 頁...`
-              : `正在以 300 DPI 高畫質 JPEG 渲染第 ${current} / ${total} 頁...`;
+              ? `正在以無損 PNG 渲染第 ${current} / ${total} 頁...`
+              : `正在以高畫質 JPEG 渲染第 ${current} / ${total} 頁...`;
           }
         },
         {
