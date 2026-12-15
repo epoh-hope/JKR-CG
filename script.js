@@ -108,8 +108,19 @@
   }
 
   let currentLang = detectInitialLang();
-  let taiwanHolidaysTouched = false;
+  const SUPPORTED_HOLIDAY_REGIONS = ['none', 'tw', 'th', 'my', 'sg'];
+  let holidayRegionTouched = false;
   let currentSaveStatusKey = 'save_status_saved';
+
+  function normalizeHolidayRegion(value, fallbackLang = currentLang) {
+    if (typeof value === 'string' && SUPPORTED_HOLIDAY_REGIONS.includes(value)) {
+      return value;
+    }
+    if (typeof value === 'boolean') {
+      return value ? 'tw' : 'none';
+    }
+    return fallbackLang === 'zh' ? 'tw' : 'none';
+  }
 
   function t(key, vars = null, lang = currentLang) {
     const dict = (I18N.strings && I18N.strings[lang]) || (I18N.strings && I18N.strings.zh) || {};
@@ -129,8 +140,21 @@
     return weekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
   }
 
-  function getHolidaysMap(lang = currentLang) {
-    return (I18N.holidays2027 && I18N.holidays2027[lang]) || HOLIDAYS_2027;
+  function getHolidaysMap(lang = currentLang, region = state.holidayRegion) {
+    const resolvedRegion = normalizeHolidayRegion(region, lang);
+    if (resolvedRegion === 'none') return {};
+    const regionTable = I18N.holidaysByRegion2027 && I18N.holidaysByRegion2027[resolvedRegion];
+    if (regionTable) {
+      return regionTable[lang] || regionTable.en || regionTable.zh || {};
+    }
+    return resolvedRegion === 'tw' ? HOLIDAYS_2027 : {};
+  }
+
+  function getNonHolidayObservances(region = state.holidayRegion) {
+    const resolvedRegion = normalizeHolidayRegion(region, currentLang);
+    const table = I18N.nonHolidayObservances2027 && I18N.nonHolidayObservances2027[resolvedRegion];
+    if (Array.isArray(table)) return table;
+    return resolvedRegion === 'tw' ? ['3-8', '3-12', '5-9', '8-8', '8-16', '9-28', '11-25', '12-22'] : [];
   }
 
   function getJkrMemorialsMap(lang = currentLang) {
@@ -235,7 +259,7 @@
     year: 2027,
     hasBleed: false,
     showJkrMemorials: true,
-    showTaiwanHolidays: currentLang === 'zh',
+    holidayRegion: currentLang === 'zh' ? 'tw' : 'none',
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
     fontFamily: "'Huninn', sans-serif",
     theme: 'minimal',
@@ -361,8 +385,11 @@
       '一二三四五六日週月元旦春節紀念日',
       getWeekdays(true, renderLang).join(' ')
     ];
-    if (srcState.showTaiwanHolidays !== false) {
-      sampleParts.push(Object.values(getHolidaysMap(renderLang)).join(' '));
+    const resolvedHolidayRegion = srcState.holidayRegion !== undefined
+      ? normalizeHolidayRegion(srcState.holidayRegion, renderLang)
+      : normalizeHolidayRegion(srcState.showTaiwanHolidays, renderLang);
+    if (resolvedHolidayRegion !== 'none') {
+      sampleParts.push(Object.values(getHolidaysMap(renderLang, resolvedHolidayRegion)).join(' '));
     }
     if (srcState.showJkrMemorials !== false) {
       sampleParts.push(Object.values(getJkrMemorialsMap(renderLang)).join(' '));
@@ -456,12 +483,14 @@
     weekStartSun = true,
     customMemorialsList = state.customMemorials,
     showJkrMemorials = state.showJkrMemorials,
-    showTaiwanHolidays = state.showTaiwanHolidays,
+    holidayRegion = state.holidayRegion,
     lang = currentLang
   ) {
     const firstDayDate = new Date(year, monthZeroIndexed, 1);
     const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
-    const holidaysMap = getHolidaysMap(lang);
+    const resolvedRegion = normalizeHolidayRegion(holidayRegion, lang);
+    const holidaysMap = getHolidaysMap(lang, resolvedRegion);
+    const nonHolidayKeys = getNonHolidayObservances(resolvedRegion);
     const jkrMap = getJkrMemorialsMap(lang);
     
     let startDayOfWeek = firstDayDate.getDay();
@@ -489,13 +518,13 @@
       const isSun = (dayOfWeek === 0);
       const isSat = (dayOfWeek === 6);
       const holidayKey = `${monthZeroIndexed + 1}-${d}`;
-      let holidayName = (showTaiwanHolidays !== false) ? (holidaysMap[holidayKey] || null) : null;
+      let holidayName = (resolvedRegion !== 'none') ? (holidaysMap[holidayKey] || null) : null;
 
       let isNationalHoliday = false;
       let isPersonalMemorial = false;
 
       if (holidayName) {
-        if (['3-8', '3-12', '5-9', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
+        if (nonHolidayKeys.includes(holidayKey)) {
           isPersonalMemorial = true;
         } else {
           isNationalHoliday = true;
@@ -637,7 +666,7 @@
     const enName = MONTH_NAMES_EN[idx];
     const isWeekStartSun = (state.weekStart === 'sun');
     const weekdays = getWeekdays(isWeekStartSun, currentLang);
-    const days = getMonthCalendarDays(state.year, idx, isWeekStartSun, state.customMemorials, state.showJkrMemorials, state.showTaiwanHolidays, currentLang);
+    const days = getMonthCalendarDays(state.year, idx, isWeekStartSun, state.customMemorials, state.showJkrMemorials, state.holidayRegion, currentLang);
     const rowCount = days.length / 7;
 
     let weekdaysHtml = weekdays.map((wd, i) => {
@@ -1040,8 +1069,10 @@
     const jkrCheckbox = document.getElementById('jkrMemorialsCheckbox');
     if (jkrCheckbox) jkrCheckbox.checked = state.showJkrMemorials !== false;
 
-    const twCheckbox = document.getElementById('taiwanHolidaysCheckbox');
-    if (twCheckbox) twCheckbox.checked = state.showTaiwanHolidays !== false;
+    const holidayRegionSelect = document.getElementById('holidayRegionSelect');
+    if (holidayRegionSelect) {
+      holidayRegionSelect.value = normalizeHolidayRegion(state.holidayRegion);
+    }
 
     const primaryColor = state.customPrimaryColor || '#2563eb';
     const bgColor = state.customBgColor || '#ffffff';
@@ -2030,7 +2061,7 @@
         isWeekStartSun,
         srcState.customMemorials,
         srcState.showJkrMemorials !== false,
-        srcState.showTaiwanHolidays !== false,
+        srcState.holidayRegion !== undefined ? srcState.holidayRegion : srcState.showTaiwanHolidays,
         renderLang
       );
       const numRows = days.length / 7;
@@ -3222,15 +3253,17 @@
     jkrMemorialsCheckbox.addEventListener('change', (e) => {
       state.showJkrMemorials = e.target.checked;
       renderApp();
+      triggerAutoSave();
     });
   }
 
-  const taiwanHolidaysCheckbox = document.getElementById('taiwanHolidaysCheckbox');
-  if (taiwanHolidaysCheckbox) {
-    taiwanHolidaysCheckbox.addEventListener('change', (e) => {
-      taiwanHolidaysTouched = true;
-      state.showTaiwanHolidays = e.target.checked;
+  const holidayRegionSelect = document.getElementById('holidayRegionSelect');
+  if (holidayRegionSelect) {
+    holidayRegionSelect.addEventListener('change', (e) => {
+      holidayRegionTouched = true;
+      state.holidayRegion = normalizeHolidayRegion(e.target.value);
       renderApp();
+      triggerAutoSave();
     });
   }
 
@@ -4240,7 +4273,7 @@
           year: 2027,
           hasBleed: false,
           showJkrMemorials: true,
-          showTaiwanHolidays: currentLang === 'zh',
+          holidayRegion: holidayRegionTouched ? state.holidayRegion : (currentLang === 'zh' ? 'tw' : 'none'),
           lang: currentLang,
           size: 'portrait',
           fontFamily: "'Huninn', sans-serif",
@@ -5366,8 +5399,8 @@
           year: state.year,
           hasBleed: state.hasBleed,
           showJkrMemorials: state.showJkrMemorials !== false,
-          showTaiwanHolidays: state.showTaiwanHolidays !== false,
-          taiwanHolidaysTouched: !!taiwanHolidaysTouched,
+          holidayRegion: normalizeHolidayRegion(state.holidayRegion),
+          holidayRegionTouched: !!holidayRegionTouched,
           size: state.size,
           fontFamily: state.fontFamily,
           theme: state.theme,
@@ -5419,12 +5452,16 @@
         state.year = projectData.year || 2027;
         state.hasBleed = !!projectData.hasBleed;
         state.showJkrMemorials = projectData.showJkrMemorials !== undefined ? !!projectData.showJkrMemorials : true;
-        if (projectData.showTaiwanHolidays !== undefined) {
-          state.showTaiwanHolidays = !!projectData.showTaiwanHolidays;
-          taiwanHolidaysTouched = projectData.taiwanHolidaysTouched !== undefined ? !!projectData.taiwanHolidaysTouched : true;
+        if (projectData.holidayRegion !== undefined) {
+          state.holidayRegion = normalizeHolidayRegion(projectData.holidayRegion);
+          holidayRegionTouched = projectData.holidayRegionTouched !== undefined ? !!projectData.holidayRegionTouched : true;
+        } else if (projectData.showTaiwanHolidays !== undefined) {
+          // 相容舊版自動存檔欄位：true -> 'tw'、false -> 'none'
+          state.holidayRegion = projectData.showTaiwanHolidays ? 'tw' : 'none';
+          holidayRegionTouched = projectData.taiwanHolidaysTouched !== undefined ? !!projectData.taiwanHolidaysTouched : true;
         } else {
-          state.showTaiwanHolidays = (currentLang === 'zh');
-          taiwanHolidaysTouched = false;
+          state.holidayRegion = (currentLang === 'zh' ? 'tw' : 'none');
+          holidayRegionTouched = false;
         }
         state.size = projectData.size || 'portrait';
         state.fontFamily = projectData.fontFamily || "'Huninn', sans-serif";
@@ -5614,8 +5651,8 @@
       state.year = 2027;
       state.hasBleed = false;
       state.showJkrMemorials = true;
-      state.showTaiwanHolidays = (currentLang === 'zh');
-      taiwanHolidaysTouched = false;
+      state.holidayRegion = (currentLang === 'zh' ? 'tw' : 'none');
+      holidayRegionTouched = false;
       state.size = 'portrait';
       state.fontFamily = "'Huninn', sans-serif";
       state.theme = 'minimal';
@@ -6407,9 +6444,9 @@
 
     currentLang = nextLang;
 
-    // 若使用者未手動勾選／取消「台灣節假日」，依語系預設規則同步（中文開啟、英文關閉）
-    if (!taiwanHolidaysTouched) {
-      state.showTaiwanHolidays = (nextLang === 'zh');
+    // 若使用者未手動選擇國定假日地區，依語系預設規則同步（中文顯示台灣、英文預設不顯示）
+    if (!holidayRegionTouched) {
+      state.holidayRegion = (nextLang === 'zh' ? 'tw' : 'none');
     }
 
     try {
