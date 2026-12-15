@@ -5975,7 +5975,12 @@
       portrait: t('size_portrait_name'),
       postcard: t('size_postcard_name')
     };
-    const layoutMap = { classic: 'A (Classic)', split: 'B (Split)', full: 'C (Full)', polaroid: 'D (Polaroid)' };
+    const layoutMap = {
+      classic: t('layout_a_title'),
+      split: t('layout_b_title'),
+      full: t('layout_c_title'),
+      polaroid: t('layout_d_title')
+    };
     const viewLabel = state.viewMode === 'all'
       ? t('env_view_all')
       : t('env_view_single', { page: formatPageLabel(state.currentPageIndex) });
