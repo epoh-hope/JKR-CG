@@ -789,6 +789,68 @@
     }).join('');
   }
 
+  let lastAutoFitZoom = 1.0;
+
+  function updateMobilePinchBadge(forceVisible = false) {
+    const badge = document.getElementById('mobilePinchZoomBadge');
+    if (!badge) return;
+    if (state.viewMode !== 'single') {
+      badge.classList.remove('visible');
+      return;
+    }
+    const zoom = state.zoomFactor || 1.0;
+    const pct = Math.round(zoom * 100);
+    const isDeviated = Math.abs(zoom - lastAutoFitZoom) > 0.04;
+    const isMobile = window.innerWidth <= 768;
+    badge.textContent = isDeviated ? `${pct}% ↺` : `${pct}%`;
+    badge.classList.toggle('visible', isMobile && (forceVisible || isDeviated));
+  }
+
+  function applyStageZoom(zoom, options = {}) {
+    if (state.viewMode !== 'single') return;
+    const clamped = Math.max(0.28, Math.min(2.0, zoom));
+    state.zoomFactor = clamped;
+
+    DOM.stage.style.setProperty('--stage-zoom', String(clamped));
+    DOM.stage.style.transform = `scale(${clamped})`;
+    DOM.stage.style.transformOrigin = 'top center';
+
+    const sheet = DOM.stage.querySelector('.cal-sheet');
+    if (sheet) {
+      const sheetW = sheet.offsetWidth;
+      const sheetH = sheet.offsetHeight;
+      DOM.stage.style.marginBottom = `${(clamped - 1) * sheetH}px`;
+
+      const vp = DOM.previewViewport;
+      if (vp && sheetW > 0) {
+        const cs = window.getComputedStyle(vp);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const innerW = Math.max(0, vp.clientWidth - padX);
+        const scaledW = clamped * sheetW;
+        const halfDeltaX = ((clamped - 1) * sheetW) / 2;
+        const extraCenterPad = Math.max(0, (innerW - scaledW) / 2);
+        const sideMargin = extraCenterPad + halfDeltaX;
+        DOM.stage.style.marginLeft = `${sideMargin}px`;
+        DOM.stage.style.marginRight = `${sideMargin}px`;
+      }
+    }
+
+    if (DOM.zoomPercentBadge) {
+      DOM.zoomPercentBadge.textContent = Math.round(clamped * 100) + '%';
+    }
+    updateMobilePinchBadge(!!options.forceBadge);
+  }
+
+  function resetPreviewZoomToFit() {
+    if (state.viewMode !== 'single') return;
+    autoFitZoom();
+    applyStageZoom(state.zoomFactor);
+    if (DOM.previewViewport) {
+      DOM.previewViewport.scrollLeft = 0;
+      DOM.previewViewport.scrollTop = 0;
+    }
+  }
+
   function renderApp() {
     DOM.stage.dataset.viewMode = state.viewMode;
     if (state.viewMode === 'single') {
@@ -807,21 +869,15 @@
 
     if (state.viewMode === 'single') {
       document.getElementById('zoomControllerGroup').style.display = 'inline-flex';
-      const zoom = state.zoomFactor || 1.0;
-      DOM.stage.style.setProperty('--stage-zoom', String(zoom));
-      DOM.stage.style.transform = `scale(${zoom})`;
-      DOM.stage.style.transformOrigin = 'top center';
-      
-      const sheet = DOM.stage.querySelector('.cal-sheet');
-      if (sheet) {
-        const height = sheet.offsetHeight;
-        DOM.stage.style.marginBottom = `${(zoom - 1) * height}px`;
-      }
+      applyStageZoom(state.zoomFactor || 1.0);
     } else {
       document.getElementById('zoomControllerGroup').style.display = 'none';
       DOM.stage.style.setProperty('--stage-zoom', '1');
       DOM.stage.style.transform = 'none';
       DOM.stage.style.marginBottom = '0px';
+      DOM.stage.style.marginLeft = 'auto';
+      DOM.stage.style.marginRight = 'auto';
+      updateMobilePinchBadge(false);
     }
 
     updateControlsState();
@@ -2419,6 +2475,48 @@
     activePhotoSection = null;
   }
 
+  function cancelPhotoDragForPinch() {
+    if (!isDraggingPhoto) return;
+    const pointerIdToRelease = activePhotoPointerId;
+    const sectionToClean = activePhotoSection;
+
+    isDraggingPhoto = false;
+    activePhotoPointerId = null;
+    document.removeEventListener('pointermove', handlePhotoPointerMove);
+    document.removeEventListener('pointerup', handlePhotoPointerUp);
+    document.removeEventListener('pointercancel', handlePhotoPointerUp);
+
+    if (state.currentPageIndex > 0 && state.months[state.currentPageIndex - 1]) {
+      const m = state.months[state.currentPageIndex - 1];
+      m.objectPositionX = photoStartOffsetX;
+      m.objectPositionY = photoStartOffsetY;
+      if (sectionToClean) {
+        const bg = sectionToClean.querySelector('.sheet-photo-bg');
+        if (bg) {
+          bg.style.backgroundPosition = `${photoStartOffsetX}% ${photoStartOffsetY}%`;
+          bg.style.transformOrigin = `${photoStartOffsetX}% ${photoStartOffsetY}%`;
+        }
+      }
+      DOM.hOffsetSlider.value = photoStartOffsetX;
+      DOM.hOffsetValue.textContent = photoStartOffsetX + '%';
+      DOM.vOffsetSlider.value = photoStartOffsetY;
+      DOM.vOffsetValue.textContent = photoStartOffsetY + '%';
+    }
+
+    if (sectionToClean) {
+      sectionToClean.classList.remove('is-panning', 'boundary-hit');
+      if (pointerIdToRelease !== null && typeof sectionToClean.releasePointerCapture === 'function') {
+        try {
+          if (sectionToClean.hasPointerCapture && sectionToClean.hasPointerCapture(pointerIdToRelease)) {
+            sectionToClean.releasePointerCapture(pointerIdToRelease);
+          }
+        } catch (_) {}
+      }
+    }
+    photoDragMoved = false;
+    activePhotoSection = null;
+  }
+
   /* =====================================================================
      Sticker Gesture Engine (Unified PointerEvents: Drag, 2-Finger Pinch/Rotate/Pan, Snap, Delete)
      ===================================================================== */
@@ -3133,20 +3231,26 @@
   }
 
   document.getElementById('zoomInBtn').addEventListener('click', () => {
-    if (state.zoomFactor < 1.8) {
-      state.zoomFactor = parseFloat((state.zoomFactor + 0.1).toFixed(1));
-      DOM.zoomPercentBadge.textContent = Math.round(state.zoomFactor * 100) + '%';
-      renderApp();
+    if (state.zoomFactor < 2.0) {
+      const next = Math.min(2.0, parseFloat((state.zoomFactor + 0.1).toFixed(2)));
+      applyStageZoom(next);
     }
   });
 
   document.getElementById('zoomOutBtn').addEventListener('click', () => {
-    if (state.zoomFactor > 0.5) {
-      state.zoomFactor = parseFloat((state.zoomFactor - 0.1).toFixed(1));
-      DOM.zoomPercentBadge.textContent = Math.round(state.zoomFactor * 100) + '%';
-      renderApp();
+    if (state.zoomFactor > 0.3) {
+      const next = Math.max(0.28, parseFloat((state.zoomFactor - 0.1).toFixed(2)));
+      applyStageZoom(next);
     }
   });
+
+  if (DOM.zoomPercentBadge) {
+    DOM.zoomPercentBadge.addEventListener('click', resetPreviewZoomToFit);
+  }
+  const mobilePinchZoomBadgeEl = document.getElementById('mobilePinchZoomBadge');
+  if (mobilePinchZoomBadgeEl) {
+    mobilePinchZoomBadgeEl.addEventListener('click', resetPreviewZoomToFit);
+  }
 
   document.querySelectorAll('#layoutSelector .font-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -4869,7 +4973,7 @@
 
     // 4. Photo Panning (Unified PointerEvents: Mouse + Touch + Pen)
     const photoSection = e.target.closest('.sheet-photo-section');
-    if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && !isDraggingPhoto) {
+    if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && !isDraggingPhoto && !previewPinchState && Date.now() >= previewPinchCooldownUntil) {
       if (!e.target.closest('.sticker-container')) {
         e.preventDefault();
         activePhotoSection = photoSection;
@@ -4895,13 +4999,108 @@
     }
   });
 
-  // Mobile Touch support (Page swipe on non-photo areas only — stickers & photo panning both use unified PointerEvents above)
+  // Mobile Touch support (Page swipe on non-photo areas + 2-finger pinch-to-zoom on preview viewport)
   let touchStartX = 0;
   let touchStartY = 0;
+  let previewPinchState = null;
+  let previewPinchCooldownUntil = 0;
+
+  function canStartPreviewPinch(e) {
+    if (state.viewMode !== 'single') return false;
+    if (state.selectedStickerId !== null || stickerGesture !== null) return false;
+    if (e.target && e.target.closest && e.target.closest('.sticker-container')) return false;
+    return true;
+  }
+
+  if (DOM.previewViewport) {
+    DOM.previewViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2 && canStartPreviewPinch(e)) {
+        const sheet = DOM.stage.querySelector('.cal-sheet');
+        if (!sheet) return;
+        e.preventDefault();
+        cancelPhotoDragForPinch();
+        touchStartX = 0;
+        touchStartY = 0;
+
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+        const midX = (t1.clientX + t2.clientX) / 2;
+        const midY = (t1.clientY + t2.clientY) / 2;
+        const sheetRect = sheet.getBoundingClientRect();
+
+        previewPinchState = {
+          startDist: dist,
+          startZoom: state.zoomFactor || 1.0,
+          relX: sheetRect.width > 0 ? (midX - sheetRect.left) / sheetRect.width : 0.5,
+          relY: sheetRect.height > 0 ? (midY - sheetRect.top) / sheetRect.height : 0.5
+        };
+        updateMobilePinchBadge(true);
+      } else if (previewPinchState && e.touches.length !== 2) {
+        previewPinchState = null;
+        previewPinchCooldownUntil = Date.now() + 260;
+        updateMobilePinchBadge(false);
+      }
+    }, { passive: false });
+
+    DOM.previewViewport.addEventListener('touchmove', (e) => {
+      if (!previewPinchState) return;
+      if (e.touches.length !== 2 || state.viewMode !== 'single') {
+        previewPinchState = null;
+        previewPinchCooldownUntil = Date.now() + 260;
+        updateMobilePinchBadge(false);
+        return;
+      }
+      e.preventDefault();
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.max(10, Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY));
+      const midX = (t1.clientX + t2.clientX) / 2;
+      const midY = (t1.clientY + t2.clientY) / 2;
+      const rawZoom = previewPinchState.startZoom * (dist / previewPinchState.startDist);
+      const nextZoom = Math.round(Math.max(0.28, Math.min(2.0, rawZoom)) * 1000) / 1000;
+
+      applyStageZoom(nextZoom, { forceBadge: true });
+
+      const sheet = DOM.stage.querySelector('.cal-sheet');
+      if (sheet) {
+        const newRect = sheet.getBoundingClientRect();
+        const targetMidX = newRect.left + previewPinchState.relX * newRect.width;
+        const targetMidY = newRect.top + previewPinchState.relY * newRect.height;
+        DOM.previewViewport.scrollLeft += (targetMidX - midX);
+        DOM.previewViewport.scrollTop += (targetMidY - midY);
+      }
+    }, { passive: false });
+
+    const endPreviewPinch = (e) => {
+      if (!previewPinchState) return;
+      if (!e.touches || e.touches.length < 2) {
+        previewPinchState = null;
+        previewPinchCooldownUntil = Date.now() + 260;
+        touchStartX = 0;
+        touchStartY = 0;
+        updateMobilePinchBadge(false);
+      }
+    };
+    DOM.previewViewport.addEventListener('touchend', endPreviewPinch, { passive: true });
+    DOM.previewViewport.addEventListener('touchcancel', endPreviewPinch, { passive: true });
+
+    // iOS Safari 專屬 gesture 事件：雙指縮放預覽時避免整個網頁跟著彈性放大
+    DOM.previewViewport.addEventListener('gesturestart', (e) => {
+      if (canStartPreviewPinch(e)) e.preventDefault();
+    }, { passive: false });
+    DOM.previewViewport.addEventListener('gesturechange', (e) => {
+      if (canStartPreviewPinch(e)) e.preventDefault();
+    }, { passive: false });
+  }
 
   DOM.stage.addEventListener('touchstart', (e) => {
-    // 貼圖編輯中、相片拖曳區內或正在拖曳相片時，停用左右滑動翻頁，避免手勢打架
+    const isZoomedBeyondFit = Math.abs((state.zoomFactor || 1.0) - lastAutoFitZoom) > 0.05;
+    // 貼圖編輯中、雙指縮放中、已放大預覽（需保留自由拖移）、相片拖曳區內或正在拖曳相片時，停用左右滑動翻頁
     if (
+      previewPinchState ||
+      Date.now() < previewPinchCooldownUntil ||
+      isZoomedBeyondFit ||
       isDraggingPhoto ||
       state.selectedStickerId !== null ||
       stickerGesture !== null ||
@@ -4922,7 +5121,8 @@
   }, { passive: true });
 
   DOM.stage.addEventListener('touchend', (e) => {
-    if (state.selectedStickerId !== null || stickerGesture !== null) {
+    const isZoomedBeyondFit = Math.abs((state.zoomFactor || 1.0) - lastAutoFitZoom) > 0.05;
+    if (previewPinchState || Date.now() < previewPinchCooldownUntil || isZoomedBeyondFit || state.selectedStickerId !== null || stickerGesture !== null) {
       touchStartX = 0;
       touchStartY = 0;
       return;
@@ -5050,8 +5250,10 @@
     idealZoom = Math.max(0.28, Math.min(1.2, idealZoom));
     idealZoom = Math.round(idealZoom * 20) / 20;
 
+    lastAutoFitZoom = idealZoom;
     state.zoomFactor = idealZoom;
     DOM.zoomPercentBadge.textContent = Math.round(idealZoom * 100) + '%';
+    updateMobilePinchBadge(false);
   }
 
   let lastWindowWidth = window.innerWidth;
