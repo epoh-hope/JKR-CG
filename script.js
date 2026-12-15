@@ -897,8 +897,18 @@
       coverFooterGroup.style.display = activeCoverStyle === 'editorial' ? 'none' : '';
     }
 
-    document.getElementById('weekStartSunBtn').classList.toggle('active', state.weekStart === 'sun');
-    document.getElementById('weekStartMonBtn').classList.toggle('active', state.weekStart === 'mon');
+    const weekStartSunBtn = document.getElementById('weekStartSunBtn');
+    const weekStartMonBtn = document.getElementById('weekStartMonBtn');
+    if (weekStartSunBtn) {
+      const isSun = (state.weekStart === 'sun');
+      weekStartSunBtn.classList.toggle('active', isSun);
+      weekStartSunBtn.setAttribute('aria-pressed', String(isSun));
+    }
+    if (weekStartMonBtn) {
+      const isMon = (state.weekStart === 'mon');
+      weekStartMonBtn.classList.toggle('active', isMon);
+      weekStartMonBtn.setAttribute('aria-pressed', String(isMon));
+    }
 
     document.body.setAttribute('data-theme', state.theme);
     document.documentElement.style.setProperty('--cal-font', buildFontStack(state.fontFamily));
@@ -4282,9 +4292,9 @@
   });
 
   const PRESET_EMOJIS = [
-    '🎂', '⭐', '❤️', '🎉', '✨', '🐾', '🌸', '💖', '🎁', '🎈',
-    '📸', '☕', '🎶', '🍀', '🦮', '🦋', '💜', '🩶', '🐻', '🍮',
-    '🌶️', '🫑', '🍅', '💅', '✌️', '🥚', '🍳'
+    '🎂', '⭐', '❤️', '🎉', '✨', '🐾', '🌸', '🎁',
+    '📸', '🎶', '🍀', '🦮', '🦋', '💜', '🩶', '🐻',
+    '🍮', '🌶️', '🫑', '🍅', '💅', '✌️', '🥚', '🍳'
   ];
 
   function initQuickEmojiPickers() {
