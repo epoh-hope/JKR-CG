@@ -2933,6 +2933,7 @@
   let mobilePreviewMode = 'pinned'; // 'pinned' | 'expanded' | 'collapsed'
   let mobilePreviewResizeTimer = null;
   let mobileStickyRafId = null;
+  let lastMobileStickyTop = null;
   const appPreviewPane = document.getElementById('appPreviewPane');
   const mobilePreviewToggleBtn = document.getElementById('mobilePreviewToggleBtn');
   const mobilePreviewExpandBtn = document.getElementById('mobilePreviewExpandBtn');
@@ -2941,7 +2942,10 @@
     const root = document.documentElement;
     if (!root) return;
     if (window.innerWidth > 768) {
-      root.style.removeProperty('--mobile-tabs-sticky-top');
+      if (lastMobileStickyTop !== null) {
+        root.style.removeProperty('--mobile-tabs-sticky-top');
+        lastMobileStickyTop = null;
+      }
       return;
     }
     const headerEl = document.querySelector('.app-header');
@@ -2949,7 +2953,10 @@
     const previewH = appPreviewPane ? appPreviewPane.getBoundingClientRect().height : 0;
     // 減 1px 緊貼預覽區下框線，避免高解析度螢幕出現 0.5px 白縫
     const stickyTop = Math.max(0, Math.floor(headerH + previewH) - 1);
-    root.style.setProperty('--mobile-tabs-sticky-top', `${stickyTop}px`);
+    if (stickyTop !== lastMobileStickyTop) {
+      lastMobileStickyTop = stickyTop;
+      root.style.setProperty('--mobile-tabs-sticky-top', `${stickyTop}px`);
+    }
   }
 
   function trackMobileStickyDuringTransition(durationMs = 260) {
@@ -5034,7 +5041,21 @@
     DOM.zoomPercentBadge.textContent = Math.round(idealZoom * 100) + '%';
   }
 
+  let lastWindowWidth = window.innerWidth;
   window.addEventListener('resize', () => {
+    const nextWidth = window.innerWidth;
+    const isMobileNow = nextWidth <= 768;
+    const wasMobile = lastWindowWidth <= 768;
+    const widthChanged = Math.abs(nextWidth - lastWindowWidth) >= 2;
+    lastWindowWidth = nextWidth;
+
+    // 手機直向捲動時網址列伸縮或鍵盤彈出僅改變高度、寬度不變，
+    // 跳過 autoFitZoom() 與 renderApp() 以避免預覽圖忽大忽小縮放。
+    if (isMobileNow && wasMobile && !widthChanged) {
+      syncMobileStickyOffsets();
+      return;
+    }
+
     syncMobilePreviewPane();
     autoFitZoom();
     renderApp();
