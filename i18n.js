@@ -9,7 +9,6 @@
    * and include the code in `supportedLangs`.
    */
   const JKR_I18N = {
-    defaultLang: 'zh',
     supportedLangs: ['zh', 'en'],
     langMeta: {
       zh: { htmlLang: 'zh-Hant', shortLabel: '正體中文', switchToLabel: 'EN', switchToTitle: 'Switch to English' },
@@ -258,7 +257,6 @@
 
         // Stickers
         label_custom_stickers: '自訂貼圖',
-        hint_custom_stickers: '上傳手繪、Emoji 或裝飾圖',
         upload_sticker_title: '點擊上傳貼圖圖片',
         upload_sticker_hint: '支援 PNG, JPG (多選上傳)',
         label_adjust_sticker: '調整貼圖',
@@ -570,7 +568,7 @@
         btn_batch_upload: 'Batch Upload',
         btn_batch_upload_title: 'Upload up to 12 photos at once to fill Jan–Dec automatically',
         pill_cover: '★ Cover (12-Month Collage)',
-        tab_monthly: 'Media & Font',
+        tab_monthly: 'Photo & Font',
         tab_style: 'Layout & Color',
         tab_decor: 'Special Days',
 
@@ -619,7 +617,6 @@
 
         // Stickers
         label_custom_stickers: 'Custom Stickers',
-        hint_custom_stickers: 'PNG / transparent icons',
         upload_sticker_title: 'Click to Upload Stickers',
         upload_sticker_hint: 'Supports PNG, JPG, WebP (multi-select)',
         label_adjust_sticker: 'Edit Sticker',

@@ -544,13 +544,6 @@ textarea.form-control {
 .theme-color-1 { flex: 2; }
 .theme-color-2 { flex: 1; }
 
-/* Font Selector Cards (also shared by Layout & Cover Style Cards) */
-.font-select-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 /* Custom Mobile-Friendly Font Preview Dropdown */
 .font-dropdown {
   position: relative;
@@ -3138,10 +3131,20 @@ textarea.form-control {
     overflow: visible !important;
   }
   .app-sidebar {
-    display: contents !important;
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 1 0 auto !important;
+    border-right: none !important;
+    overflow: visible !important;
+    z-index: 20 !important;
   }
   .sidebar-month-selector {
-    order: 1 !important;
+    position: relative;
+    z-index: 1;
     width: 100% !important;
     background: #f8fafc !important;
     padding: 8px 10px !important;
@@ -3181,7 +3184,8 @@ textarea.form-control {
     padding: 5px 12px !important;
   }
   .app-preview-pane {
-    order: 2 !important;
+    order: 1 !important;
+    position: -webkit-sticky !important;
     position: sticky !important;
     top: 58px;
     z-index: 30;
@@ -3259,14 +3263,19 @@ textarea.form-control {
     font-size: 11.5px;
   }
   .sidebar-tabs {
-    order: 3 !important;
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: var(--mobile-tabs-sticky-top, calc(58px + clamp(225px, 40dvh, 360px) - 1px)) !important;
+    z-index: 25 !important;
     width: 100% !important;
     background: #f8fafc !important;
-    border-top: 1px solid var(--border) !important;
+    border-top: none !important;
     border-bottom: 1px solid var(--border) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
   }
   .sidebar-content {
-    order: 4 !important;
+    position: relative;
+    z-index: 1;
     width: 100% !important;
     flex: none !important;
     height: auto !important;
@@ -3309,6 +3318,9 @@ textarea.form-control {
   }
   .app-preview-pane {
     top: 52px;
+  }
+  .sidebar-tabs {
+    top: var(--mobile-tabs-sticky-top, calc(52px + clamp(225px, 40dvh, 360px) - 1px)) !important;
   }
   .header-brand {
     gap: 7px;

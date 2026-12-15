@@ -2873,6 +2873,23 @@
     }
   });
 
+  function resetSidebarContentScroll() {
+    const sidebarContentEl = document.querySelector('.sidebar-content');
+    if (!sidebarContentEl) return;
+    if (window.innerWidth > 768) {
+      sidebarContentEl.scrollTop = 0;
+      return;
+    }
+    const sidebarTabsEl = document.querySelector('.sidebar-tabs');
+    if (!sidebarTabsEl) return;
+    const tabsBottom = sidebarTabsEl.getBoundingClientRect().bottom;
+    const contentTop = sidebarContentEl.getBoundingClientRect().top;
+    if (contentTop < tabsBottom - 2) {
+      const targetY = Math.max(0, window.scrollY + (contentTop - tabsBottom));
+      window.scrollTo(0, targetY);
+    }
+  }
+
   document.querySelectorAll('.sidebar-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.sidebar-tab').forEach(t => {
@@ -2884,6 +2901,7 @@
       const paneId = tab.getAttribute('data-tab');
       const paneEl = document.getElementById(paneId);
       if (paneEl) paneEl.classList.add('active');
+      resetSidebarContentScroll();
     });
   });
 
@@ -2904,9 +2922,56 @@
 
   let mobilePreviewMode = 'pinned'; // 'pinned' | 'expanded' | 'collapsed'
   let mobilePreviewResizeTimer = null;
+  let mobileStickyRafId = null;
   const appPreviewPane = document.getElementById('appPreviewPane');
   const mobilePreviewToggleBtn = document.getElementById('mobilePreviewToggleBtn');
   const mobilePreviewExpandBtn = document.getElementById('mobilePreviewExpandBtn');
+
+  function syncMobileStickyOffsets() {
+    const root = document.documentElement;
+    if (!root) return;
+    if (window.innerWidth > 768) {
+      root.style.removeProperty('--mobile-tabs-sticky-top');
+      return;
+    }
+    const headerEl = document.querySelector('.app-header');
+    const headerH = headerEl ? headerEl.getBoundingClientRect().height : (window.innerWidth <= 480 ? 52 : 58);
+    const previewH = appPreviewPane ? appPreviewPane.getBoundingClientRect().height : 0;
+    // 減 1px 緊貼預覽區下框線，避免高解析度螢幕出現 0.5px 白縫
+    const stickyTop = Math.max(0, Math.floor(headerH + previewH) - 1);
+    root.style.setProperty('--mobile-tabs-sticky-top', `${stickyTop}px`);
+  }
+
+  function trackMobileStickyDuringTransition(durationMs = 260) {
+    if (window.innerWidth > 768) return;
+    if (mobileStickyRafId !== null) {
+      cancelAnimationFrame(mobileStickyRafId);
+      mobileStickyRafId = null;
+    }
+    const start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const tick = (now) => {
+      syncMobileStickyOffsets();
+      const elapsed = now - start;
+      if (elapsed < durationMs) {
+        mobileStickyRafId = requestAnimationFrame(tick);
+      } else {
+        mobileStickyRafId = null;
+      }
+    };
+    mobileStickyRafId = requestAnimationFrame(tick);
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    const mobileStickyObserver = new ResizeObserver(() => {
+      syncMobileStickyOffsets();
+    });
+    const headerForSticky = document.querySelector('.app-header');
+    if (headerForSticky) mobileStickyObserver.observe(headerForSticky);
+    if (appPreviewPane) mobileStickyObserver.observe(appPreviewPane);
+  }
+  if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+    window.visualViewport.addEventListener('resize', syncMobileStickyOffsets);
+  }
 
   function syncMobilePreviewPane() {
     if (!appPreviewPane) return;
@@ -2928,6 +2993,8 @@
       mobilePreviewExpandBtn.classList.toggle('active', isExpanded);
       mobilePreviewExpandBtn.style.display = (isCollapsed || state.viewMode === 'all') ? 'none' : '';
     }
+    syncMobileStickyOffsets();
+    trackMobileStickyDuringTransition(260);
   }
 
   function scheduleMobilePreviewRefit() {
@@ -4744,8 +4811,7 @@
             t.setAttribute('aria-selected', String(isMonthly));
           });
           document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-monthly'));
-          const sidebarContentEl = document.querySelector('.sidebar-content');
-          if (sidebarContentEl) sidebarContentEl.scrollTop = 0;
+          resetSidebarContentScroll();
           renderApp();
           showToast(t('toast_jump_month', {
             month: targetIndex + 1,
@@ -5376,28 +5442,24 @@
   }
   const tourSteps = [
     {
-      elementId: 'batchUploadBtn',
       targetSelector: '#batchUploadBtn',
       titleKey: 'tour_step_1_title',
       bodyKey: 'tour_step_1_body',
       position: 'bottom'
     },
     {
-      elementId: 'monthEditFields',
       targetSelector: '.sidebar-tabs',
       titleKey: 'tour_step_2_title',
       bodyKey: 'tour_step_2_body',
       position: 'bottom'
     },
     {
-      elementId: 'exportPdfBtn',
       targetSelector: '#exportPdfBtn',
       titleKey: 'tour_step_3_title',
       bodyKey: 'tour_step_3_body',
       position: 'bottom'
     },
     {
-      elementId: 'quickPdfBtn',
       targetSelector: '#quickPdfBtn',
       titleKey: 'tour_step_4_title',
       bodyKey: 'tour_step_4_body',
@@ -5537,11 +5599,20 @@
       const headerEl = document.querySelector('.app-header');
       const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 60;
       let stickyBottom = headerBottom;
-      const isBelowPreview = !!(targetEl.closest('.sidebar-tabs') || targetEl.closest('.sidebar-content'));
+      const isBelowPreview = !!(targetEl.closest('.sidebar-month-selector') || targetEl.closest('.sidebar-tabs') || targetEl.closest('.sidebar-content'));
       if (isBelowPreview && appPreviewPane && window.innerWidth <= 768) {
         const previewPos = window.getComputedStyle(appPreviewPane).position;
-        if (previewPos === 'sticky') {
+        if (previewPos === 'sticky' || previewPos === '-webkit-sticky') {
           stickyBottom = Math.max(stickyBottom, appPreviewPane.getBoundingClientRect().bottom);
+        }
+        if (targetEl.closest('.sidebar-content')) {
+          const tabsEl = document.querySelector('.sidebar-tabs');
+          if (tabsEl) {
+            const tabsPos = window.getComputedStyle(tabsEl).position;
+            if (tabsPos === 'sticky' || tabsPos === '-webkit-sticky') {
+              stickyBottom = Math.max(stickyBottom, tabsEl.getBoundingClientRect().bottom);
+            }
+          }
         }
       }
       const safeTop = Math.max(16, stickyBottom + 12);
