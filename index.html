@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261215d">
+  <link rel="stylesheet" href="styles.css?v=20261215f">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -307,15 +307,15 @@
             <div class="font-dropdown" id="fontSelector">
               <button type="button" class="font-dropdown-trigger" id="fontDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontDropdownMenu">
                 <div class="font-dropdown-trigger-info">
-                  <div class="font-dropdown-current-title" id="fontDropdownCurrentTitle">思源黑體 (Noto Sans TC)</div>
-                  <div class="font-dropdown-current-sample" id="fontDropdownCurrentSample" style="font-family: 'Noto Sans TC', sans-serif;">俐落現代，清晰易讀</div>
+                  <div class="font-dropdown-current-title" id="fontDropdownCurrentTitle">jf open 粉圓 (Huninn)</div>
+                  <div class="font-dropdown-current-sample" id="fontDropdownCurrentSample" style="font-family: 'Huninn', sans-serif;">台灣在地粉圓，可愛圓潤感</div>
                 </div>
                 <svg class="font-dropdown-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </button>
 
               <div class="font-dropdown-menu" id="fontDropdownMenu" role="listbox" aria-labelledby="fontDropdownTrigger">
                 <div class="font-dropdown-group-label" data-i18n="font_group_tc">正體中文</div>
-                <button type="button" class="font-option-item active" role="option" aria-selected="true" data-font="'Noto Sans TC', sans-serif">
+                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Noto Sans TC', sans-serif">
                   <div class="font-option-info">
                     <div class="font-option-title" data-i18n="font_sans_title">思源黑體 (Noto Sans TC)</div>
                     <div class="font-option-sample" style="font-family: 'Noto Sans TC', sans-serif;" data-i18n="font_sans_sample">俐落現代，清晰易讀</div>
@@ -350,7 +350,7 @@
                   </div>
                   <svg class="font-option-check" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
                 </button>
-                <button type="button" class="font-option-item" role="option" aria-selected="false" data-font="'Huninn', sans-serif">
+                <button type="button" class="font-option-item active" role="option" aria-selected="true" data-font="'Huninn', sans-serif">
                   <div class="font-option-info">
                     <div class="font-option-title" data-i18n="font_huninn_title">jf open 粉圓 (Huninn)</div>
                     <div class="font-option-sample" style="font-family: 'Huninn', sans-serif;" data-i18n="font_huninn_sample">台灣在地粉圓，可愛圓潤感</div>
@@ -1114,7 +1114,7 @@
             <li data-i18n-html="legal_s2_li1_html"><strong>照片與人臉對焦全本機離線處理</strong>：您上傳的相片與貼圖 100% 在您的裝置瀏覽器內完成裁切、壓縮（透過畫布重繪自動清除相片 EXIF 與 GPS 拍攝定位）與 PDF 輸出，<strong>絕不會上傳至任何伺服器</strong>。</li>
             <li data-i18n-html="legal_s2_li2_html"><strong>本機自動存檔</strong>：為防誤關分頁遺失進度，專案資料僅保存在您目前裝置瀏覽器的 <code>IndexedDB</code> 中。若使用公用電腦，離開前請點選左側底部「重新開始 (重置所有變動)」即可立即清除所有本機相片與設定。</li>
             <li data-i18n-html="legal_s2_li3_html"><strong>意見回饋資料（選填）</strong>：僅在您主動送出「意見回饋」時，將回饋類型、留言、選填聯絡方式及勾選之精簡版面／裝置類別傳送至站主私密管理之 Google 試算表（Google LLC 服務），僅作為功能改進與回覆聯繫之用，不作其他用途或轉售。若需查詢或刪除您曾提交的回饋與聯絡資訊，可透過意見回饋註明「申請刪除資料」與原留聯絡方式通知站主刪除。</li>
-            <li data-i18n-html="legal_s2_li4_html"><strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、jsDelivr、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。</li>
+            <li data-i18n-html="legal_s2_li4_html"><strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫、人臉模型與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、jsDelivr、Google Cloud Storage (MediaPipe 模型)、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。</li>
           </ul>
         </section>
 
@@ -1125,7 +1125,7 @@
 
         <section class="legal-section">
           <h4 data-i18n="legal_s4_title">4. 開源元件與素材致謝</h4>
-          <p data-i18n-html="legal_s4_body_html">PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License）與 <code>tracking.js</code>（BSD-3-Clause License）離線備援；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。</p>
+          <p data-i18n-html="legal_s4_body_html">PDF 輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License，含 <code>BlazeFace</code> 模型）與 <code>tracking.js</code>（BSD-3-Clause License）備援；介面圖示採用 <code>Heroicons</code>（MIT License）；開源字型均經 Google Fonts 載入並採 <code>SIL Open Font License 1.1</code>，包含 <code>jf open 粉圓 (Huninn)</code>（justfont）、<code>芫荽體 (Iansui)</code>（But Ko）、<code>霞鶩文楷 (LXGW WenKai TC)</code>（LXGW）、<code>Noto Sans / Serif TC &amp; Thai</code>（Google &amp; Adobe）、<code>Zen Maru Gothic</code>、<code>Playfair Display</code>、<code>Cormorant Garamond</code>、<code>Bodoni Moda</code> 與 <code>Caveat</code>；預設風景範例圖片來自 Unsplash（Unsplash License）。</p>
         </section>
       </div>
 
@@ -1166,7 +1166,7 @@
     </div>
   </div>
 
-  <script defer src="i18n.js?v=20261215d"></script>
-  <script defer src="script.js?v=20261215d"></script>
+  <script defer src="i18n.js?v=20261215f"></script>
+  <script defer src="script.js?v=20261215f"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.08);
 
   /* Calendar print & preview sizes */
-  --cal-font: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
+  --cal-font: 'Huninn', 'Noto Sans Thai', sans-serif;
   --theme-bg: #ffffff;
   --theme-text: #1e293b;
   --theme-accent: #2563eb;

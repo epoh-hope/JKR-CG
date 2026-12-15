@@ -447,11 +447,11 @@
         legal_s2_li1_html: '<strong>照片與人臉對焦全本機離線處理</strong>：您上傳的相片與貼圖 100% 在您的裝置瀏覽器內完成裁切、壓縮（透過畫布重繪自動清除相片 EXIF 與 GPS 拍攝定位）與 PDF 輸出，<strong>絕不會上傳至任何伺服器</strong>。',
         legal_s2_li2_html: '<strong>本機自動存檔</strong>：為防誤關分頁遺失進度，專案資料僅保存在您目前裝置瀏覽器的 <code>IndexedDB</code> 中。若使用公用電腦，離開前請點選左側底部「重新開始 (重置所有變動)」即可立即清除所有本機相片與設定。',
         legal_s2_li3_html: '<strong>意見回饋資料（選填）</strong>：僅在您主動送出「意見回饋」時，將回饋類型、留言、選填聯絡方式及勾選之精簡版面／裝置類別傳送至站主私密管理之 Google 試算表（Google LLC 服務），僅作為功能改進與回覆聯繫之用，不作其他用途或轉售。若需查詢或刪除您曾提交的回饋與聯絡資訊，可透過意見回饋註明「申請刪除資料」與原留聯絡方式通知站主刪除。',
-        legal_s2_li4_html: '<strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、jsDelivr、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。',
+        legal_s2_li4_html: '<strong>第三方靜態資源載入</strong>：網頁載入字型、函式庫、人臉模型與預設範例圖時，瀏覽器將向 GitHub Pages、Cloudflare (cdnjs)、jsDelivr、Google Cloud Storage (MediaPipe 模型)、Google Fonts 與 Unsplash 請求靜態檔案（可能包含您的 IP 位址），本站已啟用 <code>no-referrer</code> 策略減少來源資訊暴露。',
         legal_s3_title: '3. 2027 假日資訊免責',
         legal_s3_body: '內建之 2027 年台灣國定假日、補假與紀念日僅供排版參考，實際放假日期請以行政院人事行政總處正式公告為準；送交印刷廠前建議再次核對。',
         legal_s4_title: '4. 開源元件與素材致謝',
-        legal_s4_body_html: 'PDF 向量輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License）與 <code>tracking.js</code>（BSD-3-Clause License）離線備援；字型由 Google Fonts（SIL Open Font License 1.1）提供；預設風景範例圖片來自 Unsplash。',
+        legal_s4_body_html: 'PDF 輸出採用 <code>jsPDF</code>（MIT License）；智慧人臉對焦採用 <code>MediaPipe Face Detector</code>（Apache-2.0 License，含 <code>BlazeFace</code> 模型）與 <code>tracking.js</code>（BSD-3-Clause License）備援；介面圖示採用 <code>Heroicons</code>（MIT License）；開源字型均經 Google Fonts 載入並採 <code>SIL Open Font License 1.1</code>，包含 <code>jf open 粉圓 (Huninn)</code>（justfont）、<code>芫荽體 (Iansui)</code>（But Ko）、<code>霞鶩文楷 (LXGW WenKai TC)</code>（LXGW）、<code>Noto Sans / Serif TC &amp; Thai</code>（Google &amp; Adobe）、<code>Zen Maru Gothic</code>、<code>Playfair Display</code>、<code>Cormorant Garamond</code>、<code>Bodoni Moda</code> 與 <code>Caveat</code>；預設風景範例圖片來自 Unsplash（Unsplash License）。',
         btn_got_it: '我知道了',
 
         // Loading & Tour
@@ -807,11 +807,11 @@
         legal_s2_li1_html: '<strong>100% Local Photo & Face Processing</strong>: All photo cropping, EXIF/GPS stripping (via Canvas re-encoding), face framing, and PDF rendering run strictly in your browser. <strong>Your photos are never uploaded to any server.</strong>',
         legal_s2_li2_html: '<strong>Local Auto-Save</strong>: Drafts are stored locally in your browser\'s <code>IndexedDB</code> so you don\'t lose work. On shared devices, click "Reset All Changes" at the bottom-left before leaving to wipe all local data immediately.',
         legal_s2_li3_html: '<strong>Feedback Submissions (Optional)</strong>: Only when you submit the Feedback form are your category, message, optional contact, and optional basic layout/device info sent to the maintainer\'s private Google Sheet (Google LLC) solely for improving the site or replying. To request deletion of a past submission, send a feedback note mentioning "Delete my data" with your contact info.',
-        legal_s2_li4_html: '<strong>Static Third-Party Assets</strong>: Loading fonts, libraries, and placeholder photos requests static files from GitHub Pages, Cloudflare (cdnjs), jsDelivr, Google Fonts, and Unsplash. <code>no-referrer</code> is enabled to minimize metadata exposure.',
+        legal_s2_li4_html: '<strong>Static Third-Party Assets</strong>: Loading fonts, libraries, the face model, and placeholder photos requests static files from GitHub Pages, Cloudflare (cdnjs), jsDelivr, Google Cloud Storage (MediaPipe model), Google Fonts, and Unsplash. <code>no-referrer</code> is enabled to minimize metadata exposure.',
         legal_s3_title: '3. 2027 Holiday Reference Notice',
         legal_s3_body: 'Optional built-in 2027 Taiwan public holiday dates are provided for convenience only. Please double-check official government announcements before printing.',
         legal_s4_title: '4. Open Source Credits',
-        legal_s4_body_html: 'PDF export powered by <code>jsPDF</code> (MIT); smart face framing by <code>MediaPipe Face Detector</code> (Apache-2.0) with <code>tracking.js</code> (BSD-3-Clause) offline fallback; fonts by Google Fonts (OFL 1.1); sample scenery photos from Unsplash.',
+        legal_s4_body_html: 'PDF export powered by <code>jsPDF</code> (MIT); smart face framing by <code>MediaPipe Face Detector</code> (Apache-2.0, including the <code>BlazeFace</code> model) with <code>tracking.js</code> (BSD-3-Clause) fallback; UI icons from <code>Heroicons</code> (MIT); open-source fonts served via Google Fonts under <code>SIL OFL 1.1</code>, including <code>Huninn</code> (justfont), <code>Iansui</code> (But Ko), <code>LXGW WenKai TC</code> (LXGW), <code>Noto Sans / Serif TC &amp; Thai</code> (Google &amp; Adobe), <code>Zen Maru Gothic</code>, <code>Playfair Display</code>, <code>Cormorant Garamond</code>, <code>Bodoni Moda</code>, and <code>Caveat</code>; sample scenery photos from Unsplash (Unsplash License).',
         btn_got_it: 'Got it',
 
         // Loading & Tour

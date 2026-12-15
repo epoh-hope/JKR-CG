@@ -237,7 +237,7 @@
     showJkrMemorials: true,
     showTaiwanHolidays: currentLang === 'zh',
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
-    fontFamily: "'Noto Sans TC', sans-serif",
+    fontFamily: "'Huninn', sans-serif",
     theme: 'minimal',
     customPrimaryColor: '#2563eb',
     customBgColor: '#ffffff',
@@ -334,7 +334,7 @@
   }
 
   function buildFontStack(fontFamily) {
-    const base = fontFamily || "'Noto Sans TC', sans-serif";
+    const base = fontFamily || "'Huninn', sans-serif";
     if (base.includes('Noto Sans Thai')) return base;
     const genericMatch = base.match(/,\s*(sans-serif|serif|cursive|monospace)\s*$/i);
     if (genericMatch) {
@@ -352,8 +352,21 @@
       .map(f => f.trim().replace(/^['"]|['"]$/g, ''))
       .filter(f => f && !genericSet.has(f.toLowerCase()));
 
-    // 收集月曆實際文字樣本（含封面、語錄、紀念日），讓瀏覽器精準預載所需的 CJK／泰文子集
-    const sampleParts = ['2027 JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER', '一二三四五六日週元旦春節紀念日'];
+    // 收集月曆實際文字樣本（含封面、語錄、全年度台灣節假日、JKR 紀念日、自訂紀念日與英文月名），
+    // 確保 Google Fonts 按 unicode-range 切分的所有 CJK（如粉圓／芫荽／霞鶩文楷）與泰文子集在 Canvas 繪製前全數載入
+    const renderLang = srcState.lang || currentLang;
+    const sampleParts = [
+      '2027 JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER',
+      'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec ANNUAL CALENDAR NOTES',
+      '一二三四五六日週月元旦春節紀念日',
+      getWeekdays(true, renderLang).join(' ')
+    ];
+    if (srcState.showTaiwanHolidays !== false) {
+      sampleParts.push(Object.values(getHolidaysMap(renderLang)).join(' '));
+    }
+    if (srcState.showJkrMemorials !== false) {
+      sampleParts.push(Object.values(getJkrMemorialsMap(renderLang)).join(' '));
+    }
     if (srcState.cover) {
       if (srcState.cover.title) sampleParts.push(srcState.cover.title);
       if (srcState.cover.subtitle) sampleParts.push(srcState.cover.subtitle);
@@ -383,8 +396,8 @@
       });
     });
 
-    // 3 秒安全逾時，確保離線或弱網環境不阻塞 PDF 產出
-    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 3000));
+    // 5 秒安全逾時（快取命中時 <10ms 即回傳），確保行動網路首次下載多組 CJK 子集也能完整套用至 PDF
+    const timeoutPromise = new Promise(resolve => setTimeout(resolve, 5000));
     await Promise.race([
       Promise.allSettled(loadPromises).then(() => document.fonts.ready),
       timeoutPromise
@@ -1438,8 +1451,8 @@
       }
       const extraTitleOffset = titleLines.length > 1 ? titleLineH * (titleLines.length - 1) : 0;
 
-      // Static Badge ("ANNUAL CALENDAR · 2027")
-      ctx.font = `700 ${mm2px(2.6)}px -apple-system, sans-serif`;
+      // Static Badge ("ANNUAL CALENDAR · 2027") — follows selected font stack to match preview
+      ctx.font = `700 ${mm2px(2.6)}px ${fontStack}`;
       const badgeText = "ANNUAL CALENDAR · 2027";
       const badgeW = ctx.measureText(badgeText).width + mm2px(5);
       const badgeH = mm2px(4.5);
@@ -1509,7 +1522,7 @@
 
         await drawPhotoCover(ctx, m.photo, itemX, itemY, itemW, itemH, m.objectPositionX, m.objectPositionY, m.photoZoom, itemRadius);
 
-        ctx.font = `700 ${labelFontPx}px -apple-system, sans-serif`;
+        ctx.font = `700 ${labelFontPx}px ${fontStack}`;
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
@@ -4122,7 +4135,7 @@
           showTaiwanHolidays: currentLang === 'zh',
           lang: currentLang,
           size: 'portrait',
-          fontFamily: "'Noto Sans TC', sans-serif",
+          fontFamily: "'Huninn', sans-serif",
           theme: 'minimal',
           weekStart: 'sun',
           layout: 'classic',
@@ -5204,7 +5217,7 @@
           taiwanHolidaysTouched = false;
         }
         state.size = projectData.size || 'portrait';
-        state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
+        state.fontFamily = projectData.fontFamily || "'Huninn', sans-serif";
         state.theme = projectData.theme || 'minimal';
         state.weekStart = projectData.weekStart || 'sun';
         state.layout = projectData.layout || 'classic';
@@ -5394,7 +5407,7 @@
       state.showTaiwanHolidays = (currentLang === 'zh');
       taiwanHolidaysTouched = false;
       state.size = 'portrait';
-      state.fontFamily = "'Noto Sans TC', sans-serif";
+      state.fontFamily = "'Huninn', sans-serif";
       state.theme = 'minimal';
       state.customPrimaryColor = '#2563eb';
       state.customBgColor = '#ffffff';
