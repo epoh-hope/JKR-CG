@@ -694,6 +694,10 @@
               <span>${escapeHtml(t('stage_drop_photo'))}</span>
             </div>
           </div>
+          <label for="singlePhotoInput" class="photo-change-corner-btn" data-month="${monthNum}" title="${escapeHtml(t('btn_change_photo'))}" aria-label="${escapeHtml(t('btn_change_photo'))}">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>${escapeHtml(t('btn_change_photo_short'))}</span>
+          </label>
           ` : ''}
         </div>
     `;
@@ -4753,6 +4757,9 @@
   DOM.stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
+    // 預覽照片角落的原生「換圖」label 按鈕：放行給瀏覽器原生觸發檔案選擇器，避免被相片拖曳攔截
+    if (e.target.closest('.photo-change-corner-btn')) return;
+
     // 1. Sticker Handles & Containers & Active Multi-Touch Pinch (Highest Priority)
     const deleteHandle = e.target.closest('.sticker-delete-handle');
     const resizeHandle = e.target.closest('.sticker-resize-handle');
@@ -5008,7 +5015,7 @@
   function canStartPreviewPinch(e) {
     if (state.viewMode !== 'single') return false;
     if (state.selectedStickerId !== null || stickerGesture !== null) return false;
-    if (e.target && e.target.closest && e.target.closest('.sticker-container')) return false;
+    if (e.target && e.target.closest && (e.target.closest('.sticker-container') || e.target.closest('.photo-change-corner-btn'))) return false;
     return true;
   }
 
@@ -5105,6 +5112,7 @@
       state.selectedStickerId !== null ||
       stickerGesture !== null ||
       e.target.closest('.sticker-container') ||
+      e.target.closest('.photo-change-corner-btn') ||
       (state.currentPageIndex > 0 && e.target.closest('.sheet-photo-section'))
     ) {
       touchStartX = 0;

@@ -35,7 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Huninn&family=Iansui&family=LXGW+WenKai+TC:wght@300;400;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20261215g">
+  <link rel="stylesheet" href="styles.css?v=20261215j">
 
   <!-- jsPDF & tracking.js for rendering and face detection (deferred for faster mobile first paint) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -97,14 +97,14 @@
             <label class="form-label" for="monthPillsSelect" style="margin-bottom: 0;">
               <span data-i18n="label_select_month">選擇編輯月份</span>
             </label>
-            <button type="button" class="btn btn-outline btn-sm batch-upload-inline-btn" id="batchUploadBtn" data-i18n-title="btn_batch_upload_title" title="批次上傳圖片自動依序填入 1~12 月">
+            <button type="button" class="btn btn-primary btn-sm batch-upload-inline-btn" id="batchUploadBtn" data-i18n-title="btn_batch_upload_title" title="批次上傳圖片自動依序填入 1~12 月">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               <span data-i18n="btn_batch_upload">批次上傳圖片</span>
             </button>
             <input type="file" id="batchUploadInput" multiple accept="image/jpeg,image/png,image/webp,image/gif" style="display: none;">
           </div>
           <div class="month-pills-grid" id="monthPillsSelect">
-            <button class="month-pill cover-pill active" data-month-target="cover" data-i18n="pill_cover">★ 封面 (全年合集)</button>
+            <button class="month-pill cover-pill active" data-month-target="cover" data-i18n="pill_cover">★ 封面</button>
             <button class="month-pill" data-month-target="1">1 月</button>
             <button class="month-pill" data-month-target="2">2 月</button>
             <button class="month-pill" data-month-target="3">3 月</button>
@@ -1169,7 +1169,7 @@
     </div>
   </div>
 
-  <script defer src="i18n.js?v=20261215g"></script>
-  <script defer src="script.js?v=20261215g"></script>
+  <script defer src="i18n.js?v=20261215j"></script>
+  <script defer src="script.js?v=20261215j"></script>
 </body>
 </html>

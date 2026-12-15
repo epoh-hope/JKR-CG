@@ -207,7 +207,7 @@
         label_select_month: '選擇編輯月份',
         btn_batch_upload: '批次上傳圖片',
         btn_batch_upload_title: '批次上傳圖片自動依序填入 1~12 月',
-        pill_cover: '★ 封面 (全年合集)',
+        pill_cover: '★ 封面',
         tab_monthly: '圖文字型',
         tab_style: '版型色彩',
         tab_decor: '節日紀念',
@@ -215,6 +215,7 @@
         // Month Editor
         label_month_photo: '月份主圖片設定',
         btn_change_photo: '更換圖片',
+        btn_change_photo_short: '換圖',
         btn_reset_short: '回復',
         label_photo_pos: '調整主圖片顯示位置',
         label_v_offset: '上下垂直位移',
@@ -568,7 +569,7 @@
         label_select_month: 'Select Page / Month',
         btn_batch_upload: 'Batch Upload',
         btn_batch_upload_title: 'Upload up to 12 photos at once to fill Jan–Dec automatically',
-        pill_cover: '★ Cover (12-Month Collage)',
+        pill_cover: '★ Cover',
         tab_monthly: 'Photo & Font',
         tab_style: 'Layout & Color',
         tab_decor: 'Special Days',
@@ -576,6 +577,7 @@
         // Month Editor
         label_month_photo: 'Monthly Photo',
         btn_change_photo: 'Replace Photo',
+        btn_change_photo_short: 'Photo',
         btn_reset_short: 'Reset',
         label_photo_pos: 'Photo Framing & Crop',
         label_v_offset: 'Vertical Position',

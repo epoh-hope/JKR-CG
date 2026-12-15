@@ -296,17 +296,19 @@ body {
 }
 .batch-upload-inline-btn {
   height: 30px;
-  padding: 0 10px;
+  padding: 0 11px;
   font-size: 12px;
   font-weight: 600;
-  background: white;
+  background: var(--primary);
+  border-color: var(--primary);
   border-radius: 999px;
-  color: var(--ink);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
 }
 .batch-upload-inline-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--primary-light);
+  border-color: var(--primary-hover);
+  color: #ffffff;
+  background: var(--primary-hover);
 }
 
 /* Quick PDF Pre-Flight Intro Modal */
@@ -1238,6 +1240,58 @@ textarea.form-control {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* Quick Corner "Change Photo" Pill on Month Preview Photos (Interactive preview only, never printed) */
+.photo-change-corner-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.24);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  --corner-btn-scale: clamp(0.85, calc(1 / var(--stage-zoom, 1)), 1.85);
+  transform-origin: top right;
+  transform: scale(var(--corner-btn-scale));
+  transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+.photo-change-corner-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.photo-change-corner-btn:hover,
+.photo-change-corner-btn:active {
+  background: var(--primary);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.cal-sheet[data-layout="polaroid"] .photo-change-corner-btn {
+  top: 6px;
+  right: 6px;
+}
+.calendar-stage[data-view-mode="all"] .photo-change-corner-btn,
+.sheet-photo-section.is-panning .photo-change-corner-btn,
+.cal-sheet.has-selected-sticker .photo-change-corner-btn {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ADAPTIVE FLEXIBLE HEIGHT CALENDAR SECTION */
@@ -2985,6 +3039,8 @@ textarea.form-control {
   .app-workspace,
   .toast-message,
   .sticker-quick-bar,
+  .photo-change-corner-btn,
+  .mobile-pinch-zoom-badge,
   .tour-overlay {
     display: none !important;
   }
@@ -3279,12 +3335,44 @@ textarea.form-control {
     flex-wrap: nowrap !important;
     padding: 5px 8px !important;
     gap: 5px !important;
-    min-height: 38px;
+    min-height: 44px;
   }
   .toolbar-right-group {
     flex-wrap: nowrap !important;
-    gap: 4px !important;
+    gap: 5px !important;
     min-width: 0;
+  }
+  .page-nav-controls {
+    gap: 5px;
+  }
+  .page-nav-controls .btn-sm {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    touch-action: manipulation;
+  }
+  .page-nav-controls .btn-sm svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.3;
+  }
+  .page-nav-controls .btn-sm:active:not(:disabled) {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: scale(0.95);
+  }
+  .mobile-preview-btn {
+    height: 34px;
+    padding: 0 9px;
+    touch-action: manipulation;
+  }
+  .tour-help-btn {
+    width: 32px;
+    height: 32px;
+    touch-action: manipulation;
   }
   .preview-viewport {
     padding: 8px 10px !important;
@@ -3345,13 +3433,14 @@ textarea.form-control {
     display: none;
   }
   .preview-toolbar > .view-mode-toggle:first-child .view-btn {
-    height: 28px;
-    padding: 0 8px;
+    height: 34px;
+    padding: 0 9px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     border-radius: var(--radius-sm);
     white-space: nowrap;
+    touch-action: manipulation;
   }
 }
 
@@ -3394,22 +3483,35 @@ textarea.form-control {
     padding: 4px 8px;
     font-size: 11.5px;
   }
+  .app-preview-pane.mobile-expanded #zoomControllerGroup {
+    display: none !important;
+  }
   .toolbar-right-group {
-    gap: 5px;
+    gap: 4px !important;
   }
   .page-nav-controls {
     gap: 4px;
   }
   .page-nav-controls .btn-sm {
-    padding: 4px 6px;
+    min-width: 38px;
+    min-height: 36px;
+    padding: 0;
+  }
+  .page-nav-controls .btn-sm svg {
+    width: 18px;
+    height: 18px;
   }
   .page-indicator {
-    min-width: 68px;
+    min-width: 60px;
     font-size: 11.5px;
   }
+  .mobile-preview-btn {
+    height: 34px;
+    padding: 0 8px;
+  }
   .tour-help-btn {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     font-size: 12px;
   }
   .header-actions {
